@@ -8,6 +8,7 @@ This directory contains the operational documentation needed to continue the pro
 | [`NOTEBOOK_VALIDATION.md`](NOTEBOOK_VALIDATION.md) | Required reproducible evidence for every AI/statistical component and report results |
 | [`DOCUMENTATION_AUDIT.md`](DOCUMENTATION_AUDIT.md) | Handoff-wide document inventory, reconciliation and explicit deferred artifacts |
 | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) | Current, evidence-based repository state |
+| [`SNAPSHOT_2026-11-29.md`](SNAPSHOT_2026-11-29.md) | Dated summary of what exists and what remains, after the post-MVP review |
 | [`REPORT_COMPLETION.md`](REPORT_COMPLETION.md) | Report draft markers, missing evidence, submission checklist and return to the full roadmap |
 | [`WORKFLOW.md`](WORKFLOW.md) | Session workflow, definition of done, and build commands |
 | [`PLANS.md`](PLANS.md) | Proposed/approved task plans and subtask approval state |
