@@ -1,0 +1,79 @@
+@startuml
+!include includes/theme.puml
+
+!ifdef SERBIAN
+  !define DIAGRAM_TITLE ASAP — Raspoređivanje
+  !define PHONE_LABEL Android telefon
+  !define APP_LABEL ASAP aplikacija (APK)\n+ CNN model (TFLite)
+  !define HISTORY_LABEL Lokalna istorija
+  !define VM_LABEL Cloud virtuelna mašina
+  !define PROXY_LABEL Reverse proxy (HTTPS)
+  !define BACKEND_LABEL Backend servis (JVM)
+  !define VECTOR_DB_LABEL Vektorska baza
+  !define BUNDLE_LABEL Paket artefakata
+  !define WORKSTATION_LABEL ML radna stanica
+  !define PIPELINE_LABEL Notebook-ovi + cevovod\nponovnog fitovanja
+  !define EXTERNAL_LABEL Spoljni servisi
+  !define APIS_LABEL API-ji podataka o proizvodima
+  !define IMAGES_LABEL Serveri slika
+  !define LINK_HTTPS HTTPS / JSON
+  !define LINK_LOCAL lokalno
+  !define LINK_PUBLISH objavljivanje paketa i vektora
+  !define LINK_LOOKUP upit po barkodu
+  !define LINK_IMAGES slike
+!else
+  !define DIAGRAM_TITLE ASAP — Deployment
+  !define PHONE_LABEL Android phone
+  !define APP_LABEL ASAP app (APK)\n+ CNN model (TFLite)
+  !define HISTORY_LABEL Local history
+  !define VM_LABEL Cloud virtual machine
+  !define PROXY_LABEL Reverse proxy (HTTPS)
+  !define BACKEND_LABEL Backend service (JVM)
+  !define VECTOR_DB_LABEL Vector database
+  !define BUNDLE_LABEL Artifact bundle
+  !define WORKSTATION_LABEL ML workstation
+  !define PIPELINE_LABEL Notebooks + refit pipeline
+  !define EXTERNAL_LABEL External services
+  !define APIS_LABEL Product data APIs
+  !define IMAGES_LABEL Image servers
+  !define LINK_HTTPS HTTPS / JSON
+  !define LINK_LOCAL local
+  !define LINK_PUBLISH publish bundle and vectors
+  !define LINK_LOOKUP barcode lookup
+  !define LINK_IMAGES pictures
+!endif
+
+title DIAGRAM_TITLE
+left to right direction
+
+node "PHONE_LABEL" as phone #EAF2F8 {
+  artifact "APP_LABEL" as app
+  database "HISTORY_LABEL" as history
+}
+
+node "VM_LABEL" as vm #EEF6EE {
+  component "PROXY_LABEL" as proxy
+  component "BACKEND_LABEL" as backend
+  database "VECTOR_DB_LABEL" as vector_db
+  artifact "BUNDLE_LABEL" as bundle
+}
+
+node "WORKSTATION_LABEL" as workstation #F5F0FA {
+  component "PIPELINE_LABEL" as pipeline
+}
+
+cloud "EXTERNAL_LABEL" as external {
+  component "APIS_LABEL" as apis
+  component "IMAGES_LABEL" as images
+}
+
+app --> history : LINK_LOCAL
+app --> proxy : LINK_HTTPS
+proxy --> backend
+backend --> vector_db
+backend --> bundle : LINK_LOCAL
+backend --> apis : LINK_LOOKUP
+app --> images : LINK_IMAGES
+pipeline ..> vm : LINK_PUBLISH
+
+@enduml

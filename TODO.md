@@ -16,7 +16,7 @@ T-010/S1 je prihvaćen kao nacrt; T-009/S1 čeka prihvatanje. Detalji su u `docs
 Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odobrenje i pregled korisnika pre commit-a.
 
 - [x] S0: čišćenje repozitorijuma u lokalni `.archive/` (`docs/ARCHIVE.md`).
-- [ ] S1: dokumentacija i dijagrami u planiranom konačnom stanju (bez `[...]` oznaka), dijagram slučajeva upotrebe i apstraktni dijagram raspoređivanja, `docs/USE_CASES.md`.
+- [x] S1: dokumentacija i dijagrami u planiranom konačnom stanju (bez `[...]` oznaka), dijagram slučajeva upotrebe i apstraktni dijagram raspoređivanja, `docs/USE_CASES.md`.
 - [ ] S2: merljivi kriterijumi uspeha (`docs/SUCCESS_CRITERIA.md`).
 - [ ] S3: automatski UI testovi na telefonu (Espresso + MockWebServer).
 - [ ] S4: ručni unos barkoda.

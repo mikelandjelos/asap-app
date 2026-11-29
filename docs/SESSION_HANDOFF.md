@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S0 is accepted and committed. Ask for approval of T-012/S1.
+T-012/S1 accepted and committed. T-012/S2 (success criteria) is approved and in progress.
 
 ## Environment notes
 

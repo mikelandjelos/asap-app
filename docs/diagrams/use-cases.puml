@@ -1,0 +1,89 @@
+@startuml
+!include includes/theme.puml
+
+!ifdef SERBIAN
+  !define DIAGRAM_TITLE ASAP — Slučajevi upotrebe
+  !define USER_LABEL Korisnik
+  !define SOURCES_LABEL Izvori podataka\no proizvodima
+  !define OFF_LABEL Open Food Facts
+  !define SYSTEM_LABEL ASAP
+  !define UC_SCAN Skenirati barkod
+  !define UC_MANUAL Ručno uneti barkod
+  !define UC_SEARCH Pretražiti po nazivu
+  !define UC_VIEW Pregledati proizvod
+  !define UC_RECS Pregledati preporuke\n(slični / za tebe)
+  !define UC_WHY Videti zašto je preporučeno
+  !define UC_RATE Oceniti preporuku\n(sviđa / ne sviđa)
+  !define UC_CONTRIB Dodati nepoznat proizvod\nu Open Food Facts
+  !define UC_ANALYTICS Pregledati analitiku\n(ti naspram tema)
+  !define UC_HISTORY Pregledati istoriju
+  !define UC_CLEAR Obrisati istoriju
+  !define REL_INCLUDE <<uključuje>>
+  !define REL_EXTEND <<proširuje>>
+!else
+  !define DIAGRAM_TITLE ASAP — Use cases
+  !define USER_LABEL User
+  !define SOURCES_LABEL Product data\nsources
+  !define OFF_LABEL Open Food Facts
+  !define SYSTEM_LABEL ASAP
+  !define UC_SCAN Scan barcode
+  !define UC_MANUAL Enter barcode manually
+  !define UC_SEARCH Search by name
+  !define UC_VIEW View product
+  !define UC_RECS View recommendations\n(similar / for you)
+  !define UC_WHY See why it was recommended
+  !define UC_RATE Rate a recommendation\n(like / dislike)
+  !define UC_CONTRIB Add unknown product\nto Open Food Facts
+  !define UC_ANALYTICS View analytics\n(you vs themes)
+  !define UC_HISTORY View history
+  !define UC_CLEAR Clear history
+  !define REL_INCLUDE <<include>>
+  !define REL_EXTEND <<extend>>
+!endif
+
+title DIAGRAM_TITLE
+left to right direction
+skinparam usecase {
+  BackgroundColor #EAF2F8
+  BorderColor #164D7D
+  FontColor #0F172A
+}
+
+actor "USER_LABEL" as user
+actor "SOURCES_LABEL" as sources
+actor "OFF_LABEL" as off
+
+rectangle "SYSTEM_LABEL" {
+  usecase "UC_SCAN" as scan
+  usecase "UC_MANUAL" as manual
+  usecase "UC_SEARCH" as search
+  usecase "UC_VIEW" as view
+  usecase "UC_RECS" as recs
+  usecase "UC_WHY" as why
+  usecase "UC_RATE" as rate
+  usecase "UC_CONTRIB" as contrib
+  usecase "UC_ANALYTICS" as analytics
+  usecase "UC_HISTORY" as history
+  usecase "UC_CLEAR" as clear
+}
+
+user --> scan
+user --> manual
+user --> search
+user --> analytics
+user --> history
+
+scan ..> view : REL_INCLUDE
+manual ..> view : REL_INCLUDE
+search ..> recs : REL_INCLUDE
+view ..> recs : REL_INCLUDE
+why ..> recs : REL_EXTEND
+rate ..> recs : REL_EXTEND
+contrib ..> view : REL_EXTEND
+clear ..> history : REL_EXTEND
+history ..> view : REL_EXTEND
+
+view --> sources
+contrib --> off
+
+@enduml

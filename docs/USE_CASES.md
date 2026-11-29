@@ -1,0 +1,17 @@
+# Use cases
+
+Diagram: `diagrams/use-cases.puml`. Status: ✅ implemented, ⏳ planned (T-012 subtask or later stage).
+
+| # | Use case | Main flow | Alternatives / errors | Status |
+| --- | --- | --- | --- | --- |
+| UC1 | Scan barcode | Point the camera at an EAN/UPC barcode; the app reads it and opens the product (UC4). | Unreadable or cancelled scan, unsupported format, or scanner unavailable → matching message. | ✅ Google Code Scanner; ⏳ CNN/TFLite reader (D-040) |
+| UC2 | Enter barcode manually | Type the digits; the check digit is validated, then the product opens (UC4). | Invalid length or check digit → inline error. | ⏳ T-012/S4 |
+| UC3 | Search by name | Type a product name; the app shows matching catalog products as recommendations (UC5). | No matches → empty state. | ⏳ T-012/S5 |
+| UC4 | View product | Show name, brand, category, picture, source and attribution, then the recommendations (UC5). | Unknown product → UC8 offer; sources or backend unavailable → Try again. | ✅ |
+| UC5 | View recommendations | Show 10 diverse similar products; after 3 distinct products they become "For you". Tap one to open it (UC4). | Empty or unavailable → separate state; the product stays visible. | ✅ |
+| UC6 | See why it was recommended | Each recommendation shows a short reason (same theme, similar to the query, because you viewed X). | — | ⏳ T-012/S6 (theme already shown ✅) |
+| UC7 | Rate a recommendation | Like or dislike a recommendation; the rating is stored on the phone and adjusts personalization. | — | ⏳ T-012/S7 |
+| UC8 | Add unknown product to Open Food Facts | On an unknown product, open the Open Food Facts page for adding it, with the barcode prefilled. | No browser or app → message. | ⏳ T-012/S8 |
+| UC9 | View analytics | Show "you vs themes" (PCA map), top themes, data sources and 14-day activity. | No history → empty state; map unavailable → message. | ✅ |
+| UC10 | View history | List viewed products (last 50, up to 90 days); tap one to open it (UC4). | Empty history → empty state. | ✅ |
+| UC11 | Clear history | Confirm, then delete history, analytics and personalization data on the phone. | Cancel → nothing changes. | ✅ |

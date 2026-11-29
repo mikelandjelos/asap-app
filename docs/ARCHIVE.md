@@ -11,5 +11,7 @@ Moved to the gitignored `.archive/` on 2026-11-29 (T-012/S0). Restore any file f
 - `docs/ANDROID_BASELINE.md`, `docs/BACKEND_BASELINE.md` — September version baselines; current versions are in `WORKFLOW.md`.
 - `.archive/docs/PLANS_HISTORY.md` — completed T-001…T-010 plans, formerly in `docs/PLANS.md`.
 - `.archive/docs/SESSION_HANDOFF_HISTORY.md` — the full handoff as of 2026-10-06.
+- `.archive/docs/DOMAIN_MODEL_HISTORY.md` — the full T-008 domain model with field limits (archived in T-012/S1).
+- `.archive/docs/ARCHITECTURE_HISTORY.md` — the I1-era architecture text as of 2026-10-06 (archived in T-012/S1).
 - `.archive/docs/PROJECT_STATUS_HISTORY.md` — the full status log as of 2026-10-06, including September environment details.
 - `.archive/meditations/sept_3.pdf` — scanned September notes (never tracked; transcribed in `TODO.md`).
