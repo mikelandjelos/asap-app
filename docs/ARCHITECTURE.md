@@ -6,7 +6,7 @@ Status: T-006/S2 architecture contract accepted on 2026-09-05. The Android scann
 
 T-007/S3 realizes the accepted Java 21, Spring Boot 4.1.1, Servlet Spring MVC, Maven Wrapper baseline in one project under `backend/`. The deployment and ownership boundaries below remain unchanged.
 
-The accepted product boundary is in [`MVP_SCOPE.md`](MVP_SCOPE.md). T-008/S1 accepts the source-neutral product aggregate and normalization rules in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md) without changing the implemented I1 contract; S2 accepts its interaction, recommendation, and derived-artifact extension. Canonical views are the [component/deployment](diagrams/component-architecture.puml), [scan-to-recommendation](diagrams/scan-to-recommendation-flow.puml), [domain-model](diagrams/domain-model.puml), and [AI-enrichment](diagrams/ai-enrichment-flow.puml) sources; their rendering and terminology contract is in [`diagrams/README.md`](diagrams/README.md).
+The current scope is in [`CURRENT_REQUIREMENTS.md`](CURRENT_REQUIREMENTS.md) (the earlier MVP scope document is archived, [`ARCHIVE.md`](ARCHIVE.md)). T-008/S1 accepts the source-neutral product aggregate and normalization rules in [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md) without changing the implemented I1 contract; S2 accepts its interaction, recommendation, and derived-artifact extension. Canonical views are the [component/deployment](diagrams/component-architecture.puml), [scan-to-recommendation](diagrams/scan-to-recommendation-flow.puml), [domain-model](diagrams/domain-model.puml), and [AI-enrichment](diagrams/ai-enrichment-flow.puml) sources; their rendering and terminology contract is in [`diagrams/README.md`](diagrams/README.md).
 
 ## Selected MVP topology
 
@@ -127,4 +127,4 @@ A last-K window remains the simplest candidate. T-008/S2 accepts a single `PRODU
 - Concrete resilience policy, timeouts, retries, observability, security hardening, and production operation.
 - Whether later UX evidence justifies replacing Google Code Scanner with direct ML Kit Barcode Scanning and CameraX.
 
-The historical image at `report/assets/asap-architecture.png` remains source material only. Canonical PlantUML renders replace it in formal deliverables.
+The original DOCX architecture image is archived ([`ARCHIVE.md`](ARCHIVE.md)). Canonical PlantUML renders replace it in formal deliverables.

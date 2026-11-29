@@ -21,8 +21,8 @@ Inspect the working tree before editing. Existing changes belong to the user unl
 - `docs/DECISIONS.md` records accepted decisions and their rationale.
 - `docs/PLANS.md` records proposed and approved task/subtask plans.
 - `docs/SESSION_HANDOFF.md` is short-lived operational context for the next session.
-- `report/report.tex` is the formal Serbian project report.
-- `presentation/asap-presentation.tex` is the evolving Serbian presentation.
+- The formal Serbian report and presentation will be written from scratch at the end (D-040); the earlier draft is archived (`docs/ARCHIVE.md`), and the Beamer theme remains in `presentation/theme/`.
+- `docs/ARCHIVE.md` lists material moved to the local, gitignored `.archive/`.
 
 When these disagree, do not silently choose one. Verify the repository, correct stale documentation, and record any real decision that resolves the discrepancy.
 

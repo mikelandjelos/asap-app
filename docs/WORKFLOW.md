@@ -46,23 +46,12 @@ A task may be checked off only when:
 
 ## LaTeX builds
 
-Run these commands from the repository root:
+The earlier report and presentation sources are archived (`ARCHIVE.md`); new ones are written at the end (D-040). Build them with two `pdflatex` (report) or `lualatex` (Beamer, theme in `presentation/theme/`) passes into the ignored `build/` directory:
 
 ```sh
 mkdir -p build
-
-pdflatex -interaction=nonstopmode -halt-on-error \
-  -output-directory=build report/report.tex
-pdflatex -interaction=nonstopmode -halt-on-error \
-  -output-directory=build report/report.tex
-
-lualatex -interaction=nonstopmode -halt-on-error \
-  -output-directory=build presentation/asap-presentation.tex
-lualatex -interaction=nonstopmode -halt-on-error \
-  -output-directory=build presentation/asap-presentation.tex
+lualatex -interaction=nonstopmode -halt-on-error -output-directory=build <source>.tex   # run twice
 ```
-
-The report also supports LuaLaTeX. Two passes are used so tables of contents, references, and Beamer frame totals settle correctly.
 
 ## Android workstation
 
@@ -104,9 +93,9 @@ The verified device has enabled Google Play services and declares rear/front cam
 
 ### Accepted PoC build baseline
 
-The Android project uses the exact baseline in `docs/ANDROID_BASELINE.md`: AGP 9.3.2, Gradle Wrapper 9.5.0, Gradle on OpenJDK 21, Java source/target 17, `compileSdk 36`, `targetSdk 36`, `minSdk 23`, and Build Tools 36.0.0. Configure only `google()` and `mavenCentral()` repositories and never use dynamic dependency versions.
+The Android project uses this exact baseline (September research archived, `ARCHIVE.md`): AGP 9.3.2, Gradle Wrapper 9.5.0, Gradle on OpenJDK 21, Java source/target 17, `compileSdk 36`, `targetSdk 36`, `minSdk 23`, and Build Tools 36.0.0. Configure only `google()` and `mavenCentral()` repositories and never use dynamic dependency versions.
 
-Required production coordinates are Code Scanner 16.1.0, AppCompat 1.8.0, ConstraintLayout 2.2.2, Retrofit/converter-moshi 3.0.0, and OkHttp 5.3.2; Moshi resolves to 1.15.2. The tests use JUnit 4.13.2, AndroidX JUnit 1.3.0, and Espresso 3.7.0. Material Views, direct ML Kit Barcode Scanning, and CameraX remain deferred.
+Required production coordinates are Code Scanner 16.1.0, AppCompat 1.8.0, ConstraintLayout 2.2.2, Retrofit/converter-moshi 3.0.0, and OkHttp 5.3.2; Moshi resolves to 1.15.2. The tests use JUnit 4.13.2, AndroidX JUnit 1.3.0, and Espresso 3.7.0. Material Components 1.14.0 was added in T-011/S7 (D-038); CameraX arrives with the CNN scanner.
 
 Platform 36, Build Tools 36.0.0, the Gradle Wrapper, all accepted UI/test dependencies, and Google Code Scanner 16.1.0 are installed or resolved.
 
@@ -150,6 +139,8 @@ adb shell pidof rs.ac.ni.elfak.asap
 The streamed debug installation succeeded and the launcher activity became the top resumed activity on the verified Samsung device. The user confirmed two successful real-product scans, correct decoded-value display, and the intended cancellation status after closing the scanner. This proves the scanner module was usable, although the run does not reveal whether it was newly downloaded or already present. Module/download and general failure handlers are locally tested; physical failure injection was not attempted because it would require altering an otherwise valid device environment. No barcode values or device identifier are retained in project documentation.
 
 ## Backend build and local run
+
+Baseline: OpenJDK 21, Spring Boot 4.1.1 (`spring-boot-starter-webmvc`, `-validation`), Maven 3.9.16 via Maven Wrapper 3.3.3, ONNX Runtime 1.30.0 (CPU) and DJL tokenizers (D-035); versions live in `backend/pom.xml`.
 
 The backend owns a checksum-pinned Maven Wrapper, so no global Maven installation is required:
 

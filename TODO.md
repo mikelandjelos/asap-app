@@ -1,6 +1,6 @@
 # ASAP — plan rada
 
-Radni cilj je operativan AI MVP. Plan je izveden iz beleški `meditations/sept_3.pdf` i početnog projektnog izveštaja, uz izmene D-024/D-025 od 2026-10-06: klasterizacija, personalizacija, PCA, MMR i doteran UI neophodni su za prihvatanje MVP-a. Sve AI/statističke komponente zahtevaju notebook verifikaciju i stvarne rezultate za izveštaj (`docs/CURRENT_REQUIREMENTS.md`, `docs/NOTEBOOK_VALIDATION.md`). Stara granica 80/95% više nije kriterijum prihvatanja.
+Radni cilj je operativan AI MVP. Plan je izveden iz beleški `sept_3.pdf` (arhivirane, `docs/ARCHIVE.md`) i početnog projektnog izveštaja, uz izmene D-024/D-025 od 2026-10-06: klasterizacija, personalizacija, PCA, MMR i doteran UI neophodni su za prihvatanje MVP-a. Sve AI/statističke komponente zahtevaju notebook verifikaciju i stvarne rezultate za izveštaj (`docs/CURRENT_REQUIREMENTS.md`, `docs/NOTEBOOK_VALIDATION.md`). Stara granica 80/95% više nije kriterijum prihvatanja.
 
 ## Najnoviji zahtev i predaja sesije — D-024
 
@@ -11,7 +11,22 @@ Radni cilj je operativan AI MVP. Plan je izveden iz beleški `meditations/sept_3
 
 T-010/S1 je prihvaćen kao nacrt; T-009/S1 čeka prihvatanje. Detalji su u `docs/SESSION_HANDOFF.md`.
 
-## Prioritet — T-011: AI MVP (D-026)
+## Prioritet — T-012: dorade posle pregleda MVP-a (D-043)
+
+Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odobrenje i pregled korisnika pre commit-a.
+
+- [x] S0: čišćenje repozitorijuma u lokalni `.archive/` (`docs/ARCHIVE.md`).
+- [ ] S1: dokumentacija i dijagrami u planiranom konačnom stanju (bez `[...]` oznaka), dijagram slučajeva upotrebe i apstraktni dijagram raspoređivanja, `docs/USE_CASES.md`.
+- [ ] S2: merljivi kriterijumi uspeha (`docs/SUCCESS_CRITERIA.md`).
+- [ ] S3: automatski UI testovi na telefonu (Espresso + MockWebServer).
+- [ ] S4: ručni unos barkoda.
+- [ ] S5: pretraga po nazivu (+ notebook 04).
+- [ ] S6: objašnjenje preporuke („zašto ovo“).
+- [ ] S7: povratna informacija sviđa mi se / ne sviđa mi se (+ proširenje notebook-a 03).
+- [ ] S8: „Dodaj u Open Food Facts“ za nepoznate proizvode.
+- [ ] Kasnije: bogatiji detalji proizvoda po kategoriji (hrana, kozmetika, …) — rizično zbog nepoznate strukture podataka.
+
+## T-011: AI MVP (D-026) — završeno
 
 Plan je odobren 2026-10-06; svaki podzadatak zahteva posebno odobrenje. Detalji u `docs/PLANS.md`. Izveštaj se temeljno prerađuje posle MVP-a, zatim prezentacija.
 
@@ -39,7 +54,7 @@ Plan je odobren 2026-10-06; svaki podzadatak zahteva posebno odobrenje. Detalji 
 
 ## T-010: mock MVP i nacrt izveštaja (S2–S3 odloženi, D-026)
 
-Korisnik je 2026-10-06 odobrio plan T-010 i S1 za ubrzanu pripremu nacrta izveštaja; realizacija narednih koraka i dalje zahteva posebno odobrenje. T-009 je pauziran, bez zatvaranja ili gubitka postojećeg rada. Puni AI MVP ostaje cilj nakon ovog ograničenog odstupanja. Prezentacija se završava tek na kraju. Markeri i dokazi vode se u `docs/REPORT_COMPLETION.md`.
+Korisnik je 2026-10-06 odobrio plan T-010 i S1 za ubrzanu pripremu nacrta izveštaja; realizacija narednih koraka i dalje zahteva posebno odobrenje. T-009 je pauziran, bez zatvaranja ili gubitka postojećeg rada. Puni AI MVP ostaje cilj nakon ovog ograničenog odstupanja. Prezentacija se završava tek na kraju. Nacrt izveštaja i registar markera su arhivirani (`docs/ARCHIVE.md`); izveštaj se piše iznova (D-040).
 
 - [x] T-010/S1: napisati celovit srpski nacrt izveštaja sa vidljivim markerima i spiskom nedostajućih dokaza. (Prihvaćen kao radni nacrt 2026-10-06; biće prerađen posle MVP-a.)
 - [ ] T-010/S2: pripremiti minimalan ponovljiv mock demo na postojećem Android/backend toku.

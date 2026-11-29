@@ -1,10 +1,11 @@
-meditations/*
+# Local archive of superseded material (T-012/S0); history stays in git.
+.archive/
 
-# LaTeX intermediate files; keep generated PDFs available.
-build/*
-!build/*.pdf
-# Alternate-engine verification artifact; canonical PDFs keep their normal names.
-build/report-lua.pdf
+# Editor settings
+.vscode/
+
+# LaTeX build output
+build/
 
 # TeX/LaTeX auxiliary files
 *.aux

@@ -392,3 +392,12 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Date:** 2026-10-06
 - **Decision (user: "direct pictures"):** Product and recommendation images use Open Food Facts-family front images (CC BY-SA), credited in the attribution. The phone fetches them directly from the OFF image servers over HTTPS. Both the backend and the app allow-list those hosts. UPCitemdb images are not used.
 - **Trade-off:** direct loading exposes the device's IP address to the OFF image servers; a backend image proxy would avoid that at the cost of server bandwidth. It is acceptable for the MVP and can be revisited at deployment.
+
+## D-043 — Post-MVP follow-ups, archive and documentation conventions (T-012)
+
+- **Date:** 2026-11-29
+- **Decision (user):**
+  - Build manual barcode entry, text search, recommendation explanations, like/dislike feedback and "Add to Open Food Facts" before the vector DB (D-041) and CNN scanner (D-040). Category-specific product details are deferred.
+  - Superseded material goes to the gitignored `.archive/`, listed in `docs/ARCHIVE.md`; git history keeps it. `PRODUCT_DATA_API_EVALUATION.md` stays tracked because it is the protocol behind notebook 00.
+  - Diagrams show the planned final state, with no `[...]` status tags.
+  - Top-level docs stay short and point to leaf docs.
