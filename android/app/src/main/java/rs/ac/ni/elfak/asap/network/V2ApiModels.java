@@ -123,6 +123,18 @@ public final class V2ApiModels {
         public Summary product;
         public ThemeRef theme;
         public Evidence evidence;
+        /** Why it is recommended (D-046); scan results only. */
+        public Explanation explanation;
+    }
+
+    public static final class Explanation {
+        public String kind;
+        public ProductRef relatedProduct;
+    }
+
+    public static final class ProductRef {
+        public String id;
+        public String name;
     }
 
     public static final class Summary {

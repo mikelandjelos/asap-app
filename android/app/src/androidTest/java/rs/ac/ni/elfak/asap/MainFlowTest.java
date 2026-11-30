@@ -4,10 +4,13 @@ import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.action.ViewActions.typeText;
+import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
+import static androidx.test.espresso.matcher.ViewMatchers.hasSibling;
 import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibility;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -106,6 +109,11 @@ public final class MainFlowTest {
             onView(withId(R.id.results_title)).check(matches(withText(R.string.mode_similar)));
             onView(allOf(withText(FIRST_RESULT), isDescendantOfA(withId(R.id.results_list))))
                     .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+            // the reason line (D-046) is shown and read out with the card
+            onView(withContentDescription("Rank 1: " + FIRST_RESULT + ", Ready meals. Similar to the scanned product. Double tap to open."))
+                    .check(matches(isDisplayed()));
+            onView(allOf(withId(R.id.result_reason), hasSibling(withText(FIRST_RESULT))))
+                    .check(matches(withText(R.string.reason_similar_to_query)));
         }
     }
 
@@ -140,6 +148,8 @@ public final class MainFlowTest {
             onView(withId(R.id.product_card)).check(matches(withEffectiveVisibility(Visibility.GONE)));
             Matcher<View> first = allOf(withText("Red bull"), isDescendantOfA(withId(R.id.results_list)));
             onView(first).check(matches(isDisplayed()));
+            onView(allOf(withId(R.id.result_reason), isDescendantOfA(withId(R.id.results_list)), isDisplayed()))
+                    .check(doesNotExist()); // search results carry no reason
             onView(first).perform(click()); // the fake backend answers any barcode with the known fixture
             waitFor(allOf(withId(R.id.product_name), withText(NAME)));
             onView(withId(R.id.product_card)).check(matches(isDisplayed()));

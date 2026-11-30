@@ -85,6 +85,16 @@ public class ProductUiModelTest {
     }
 
     @Test
+    public void reasonsMapToRowsAndSearchRowsHaveNone() throws Exception {
+        ProductUiModel m = ProductUiModel.from(state(ScanSession.Phase.LOADED, "1", parse(V2ClientTest.WITH_REASON), null));
+        assertEquals(ProductUiModel.Reason.BECAUSE_YOU_VIEWED, m.rows.get(0).reason);
+        assertEquals("Nutella", m.rows.get(0).reasonProduct);
+        assertNull(ProductUiModel.from(state(ScanSession.Phase.LOADED, "1", parse(V2ClientTest.KNOWN), null)).rows.get(0).reason);
+        ProductUiModel search = ProductUiModel.from(searchState(ScanSession.Phase.LOADED, "energy drink", parseSearch(V2ClientTest.SEARCH), null));
+        assertNull(search.rows.get(0).reason);
+    }
+
+    @Test
     public void coldStartAndEmptyResultsGetTheirOwnHeaders() throws Exception {
         String cold = V2ClientTest.KNOWN.replace("PERSONALIZED_HISTORY", "GENERIC_SEMANTIC").replace("\"APPLIED\"", "\"COLD_START\"");
         assertEquals(ProductUiModel.ResultsKind.SIMILAR,

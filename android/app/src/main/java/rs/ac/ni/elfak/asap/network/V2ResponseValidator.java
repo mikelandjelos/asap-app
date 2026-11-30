@@ -39,7 +39,8 @@ final class V2ResponseValidator {
     static boolean isUsable(V2ApiModels.SearchQueryResponse r) {
         return r != null && nonBlank(r.query) && nonBlank(r.attribution) && r.recommendations != null
                 && "GENERIC_SEMANTIC".equals(r.recommendations.mode) && "NOT_USED".equals(r.recommendations.historyState)
-                && nonBlank(r.recommendations.pipelineVersion) && validItems(r.recommendations, null);
+                && nonBlank(r.recommendations.pipelineVersion) && validItems(r.recommendations, null)
+                && noExplanations(r.recommendations);
     }
 
     private static boolean validRecommendations(V2ApiModels.RecommendationOutcome rec, String productId) {
@@ -66,8 +67,32 @@ final class V2ResponseValidator {
                     || !nonBlank(item.product.name) || item.product.id.equals(productId) || !ids.add(item.product.id)
                     || item.theme == null || !nonBlank(item.theme.label) || item.evidence == null
                     || !Double.isFinite(item.evidence.score) || !nonBlank(item.evidence.scoreType)
-                    || !optionalImage(item.product.imageUrl)) {
+                    || !optionalImage(item.product.imageUrl) || !validExplanation(item.explanation)) {
                 return false;
+            }
+        }
+        return true;
+    }
+
+    /** Optional; when present, a known kind, and a named related product exactly for BECAUSE_YOU_VIEWED. */
+    private static boolean validExplanation(V2ApiModels.Explanation e) {
+        if (e == null) {
+            return true;
+        }
+        if ("BECAUSE_YOU_VIEWED".equals(e.kind)) {
+            return e.relatedProduct != null && nonBlank(e.relatedProduct.id) && nonBlank(e.relatedProduct.name);
+        }
+        return e.relatedProduct == null
+                && ("FOR_VARIETY".equals(e.kind) || "SAME_THEME".equals(e.kind) || "SIMILAR_TO_QUERY".equals(e.kind));
+    }
+
+    /** Search results never carry reasons (D-046). */
+    private static boolean noExplanations(V2ApiModels.RecommendationOutcome rec) {
+        if (rec.items != null) {
+            for (V2ApiModels.Item item : rec.items) {
+                if (item != null && item.explanation != null) {
+                    return false;
+                }
             }
         }
         return true;

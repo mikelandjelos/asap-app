@@ -191,11 +191,31 @@ public final class ProductFragment extends Fragment {
             ImageLoader.get().load(row.imageUrl, item.findViewById(R.id.result_image), R.drawable.ic_image_placeholder);
             showOrHide(item.findViewById(R.id.result_subtitle), row.subtitle);
             ((TextView) item.findViewById(R.id.result_theme)).setText(row.theme);
-            item.setContentDescription(getString(R.string.result_description, row.rank, row.title, row.theme));
+            String reason = reasonText(row);
+            showOrHide(item.findViewById(R.id.result_reason), reason);
+            String description = getString(R.string.result_description, row.rank, row.title, row.theme);
+            item.setContentDescription(reason == null ? description
+                    : getString(R.string.result_description_reason, row.rank, row.title, row.theme, reason));
             if (row.barcodeValue != null) {
                 item.setOnClickListener(v -> session().open(row.barcodeValue, row.barcodeFormat));
             }
             resultsList.addView(item);
+        }
+    }
+
+    private String reasonText(ProductUiModel.Row row) {
+        if (row.reason == null) {
+            return null;
+        }
+        switch (row.reason) {
+            case BECAUSE_YOU_VIEWED:
+                return getString(R.string.reason_because_you_viewed, row.reasonProduct);
+            case FOR_VARIETY:
+                return getString(R.string.reason_for_variety);
+            case SAME_THEME:
+                return getString(R.string.reason_same_theme);
+            default:
+                return getString(R.string.reason_similar_to_query);
         }
     }
 

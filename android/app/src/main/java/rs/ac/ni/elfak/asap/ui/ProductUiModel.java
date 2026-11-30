@@ -19,6 +19,9 @@ public final class ProductUiModel {
 
     public enum ResultsKind { PERSONAL, SIMILAR, EMPTY }
 
+    /** The reason line under a result (D-046); null on search results. */
+    public enum Reason { BECAUSE_YOU_VIEWED, FOR_VARIETY, SAME_THEME, SIMILAR_TO_QUERY }
+
     public static final class Row {
         public final int rank;
         public final String title;
@@ -27,9 +30,14 @@ public final class ProductUiModel {
         public final String barcodeValue;
         public final String barcodeFormat;
         public final String imageUrl;
+        public final Reason reason;
+        /** The viewed product's name for BECAUSE_YOU_VIEWED. */
+        public final String reasonProduct;
 
         Row(int rank, String title, String subtitle, String theme, String barcodeValue, String barcodeFormat,
-                String imageUrl) {
+                String imageUrl, Reason reason, String reasonProduct) {
+            this.reason = reason;
+            this.reasonProduct = reasonProduct;
             this.rank = rank;
             this.title = title;
             this.subtitle = subtitle;
@@ -134,8 +142,10 @@ public final class ProductUiModel {
         if (rec.items != null) {
             for (V2ApiModels.Item item : rec.items) {
                 V2ApiModels.Summary s = item.product;
+                V2ApiModels.Explanation e = item.explanation;
                 rows.add(new Row(item.rank, s.name, join(s.brand, s.category), item.theme.label,
-                        s.barcode == null ? null : s.barcode.value, s.barcode == null ? null : s.barcode.format, s.imageUrl));
+                        s.barcode == null ? null : s.barcode.value, s.barcode == null ? null : s.barcode.format, s.imageUrl,
+                        e == null ? null : Reason.valueOf(e.kind), e == null || e.relatedProduct == null ? null : e.relatedProduct.name));
             }
         }
         return rows;

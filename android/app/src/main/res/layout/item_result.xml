@@ -69,6 +69,22 @@
                 android:paddingVertical="2dp"
                 android:textAppearance="?attr/textAppearanceLabelMedium"
                 android:textColor="?attr/colorOnSecondaryContainer" />
+
+            <!-- Why this recommendation (T-012/S6b); hidden on search results and in History -->
+            <TextView
+                android:id="@+id/result_reason"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:drawablePadding="4dp"
+                android:gravity="center_vertical"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_reason"
+                xmlns:app="http://schemas.android.com/apk/res-auto" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

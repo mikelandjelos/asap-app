@@ -9,7 +9,7 @@ Diagram: `diagrams/use-cases.puml`. Status: ✅ implemented, ⏳ planned (T-012 
 | UC3 | Search by name | Type a product name in the same Scan field (anything that isn't only digits); the app lists matching catalog products, and tapping one opens it (UC4). Not personalized. | No close matches → "No close matches" with a hint to try the brand or English name; offline → Try again. | ✅ T-012/S5 |
 | UC4 | View product | Show name, brand, category, picture, source and attribution, then the recommendations (UC5). | Unknown product → UC8 offer; sources or backend unavailable → Try again. | ✅ |
 | UC5 | View recommendations | Show 10 diverse similar products; after 3 distinct products they become "For you". Tap one to open it (UC4). | Empty or unavailable → separate state; the product stays visible. | ✅ |
-| UC6 | See why it was recommended | Each recommendation shows a short reason (same theme, similar to the query, because you viewed X). | — | ⏳ T-012/S6 (theme already shown ✅) |
+| UC6 | See why it was recommended | Each recommendation on a product screen shows one short reason under its card: "Because you viewed X", "Something different, for variety", "Same kind of product" or "Similar to the scanned product" (D-046). Search results have none. | — | ✅ T-012/S6 |
 | UC7 | Rate a recommendation | Like or dislike a recommendation; the rating is stored on the phone and adjusts personalization. | — | ⏳ T-012/S7 |
 | UC8 | Add unknown product to Open Food Facts | On an unknown product, open the Open Food Facts page for adding it, with the barcode prefilled. | No browser or app → message. | ⏳ T-012/S8 |
 | UC9 | View analytics | Show "you vs themes" (PCA map), top themes, data sources and 14-day activity. | No history → empty state; map unavailable → message. | ✅ |

@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S6a accepted and committed. S6b (show the reasons in the app) approved and in progress.
+T-012/S6 (explanations) is complete and committed. T-012/S7 (like/dislike) is planned and awaits approval.
 
 ## Environment notes
 

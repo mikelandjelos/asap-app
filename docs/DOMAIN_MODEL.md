@@ -16,7 +16,7 @@ Diagram: `diagrams/domain-model.puml` (final state). Wire format: `V2_CONTRACT.m
   - `mode` is `GENERIC_SEMANTIC` (cold start) or `PERSONALIZED_HISTORY` (≥ 3 distinct catalog products).
   - `historyState` is `NOT_USED` / `COLD_START` / `APPLIED`.
   - Also carries the pipeline version and MMR λ.
-- **Ranked product:** contiguous one-based rank, a product, its theme, and evidence (raw score, score type, model version). Scores are never shown as percentages. An explanation (scan results only): `BECAUSE_YOU_VIEWED` + related product, `FOR_VARIETY`, `SAME_THEME` or `SIMILAR_TO_QUERY` (D-046); ⏳ shown in the app in T-012/S6b.
+- **Ranked product:** contiguous one-based rank, a product, its theme, and evidence (raw score, score type, model version). Scores are never shown as percentages. An explanation (scan results only): `BECAUSE_YOU_VIEWED` + related product, `FOR_VARIETY`, `SAME_THEME` or `SIMILAR_TO_QUERY` (D-046), shown under each result card.
 - **Request:** a barcode plus optional history, or a text query (search, never personalized).
 
 ## Device context (anonymous, on the phone)

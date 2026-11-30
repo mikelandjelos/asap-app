@@ -61,6 +61,11 @@
     <string name="results_similar_subtitle">Scan a few different products to get personal picks</string>
     <string name="results_empty_subtitle">We found no close alternatives for this product.</string>
     <string name="result_description">Rank %1$d: %2$s, %3$s. Double tap to open.</string>
+    <string name="result_description_reason">Rank %1$d: %2$s, %3$s. %4$s. Double tap to open.</string>
+    <string name="reason_because_you_viewed">Because you viewed %1$s</string>
+    <string name="reason_for_variety">Something different, for variety</string>
+    <string name="reason_same_theme">Same kind of product</string>
+    <string name="reason_similar_to_query">Similar to the scanned product</string>
 
     <string name="analytics_map_title">You vs product themes</string>
     <string name="analytics_map_subtitle">Your top product themes, placed by similarity (PCA). Faint dots are the other themes. Tap a bubble to name it.</string>

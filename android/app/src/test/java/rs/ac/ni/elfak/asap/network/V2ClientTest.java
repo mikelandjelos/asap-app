@@ -93,6 +93,28 @@ public class V2ClientTest {
         assertFalse(V2ResponseValidator.isUsable(parseSearch(SEARCH_EMPTY.replace("\"EMPTY\"", "\"RESULTS\""))));
     }
 
+    public static final String WITH_REASON = KNOWN.replace("\"modelVersion\":\"e5@614241f\"}}]",
+            "\"modelVersion\":\"e5@614241f\"},\"explanation\":{\"kind\":\"BECAUSE_YOU_VIEWED\","
+                    + "\"relatedProduct\":{\"id\":\"off:7\",\"name\":\"Nutella\"}}}]");
+
+    @Test
+    public void explanationsAreOptionalButMustBeConsistent() throws Exception {
+        assertTrue(WITH_REASON.contains("BECAUSE_YOU_VIEWED"));
+        assertTrue(V2ResponseValidator.isUsable(parse(WITH_REASON)));
+        assertTrue(V2ResponseValidator.isUsable(parse(KNOWN))); // no explanation: still usable
+        assertFalse(V2ResponseValidator.isUsable(parse(WITH_REASON.replace(",\"relatedProduct\":{\"id\":\"off:7\",\"name\":\"Nutella\"}", ""))));
+        assertFalse(V2ResponseValidator.isUsable(parse(WITH_REASON.replace("\"name\":\"Nutella\"", "\"name\":\" \""))));
+        assertFalse(V2ResponseValidator.isUsable(parse(WITH_REASON.replace("BECAUSE_YOU_VIEWED", "SAME_THEME")))); // related only for viewed
+        assertFalse(V2ResponseValidator.isUsable(parse(WITH_REASON.replace("BECAUSE_YOU_VIEWED", "TRUST_ME"))));
+        String sameTheme = KNOWN.replace("\"modelVersion\":\"e5@614241f\"}}]",
+                "\"modelVersion\":\"e5@614241f\"},\"explanation\":{\"kind\":\"SAME_THEME\"}}]");
+        assertTrue(V2ResponseValidator.isUsable(parse(sameTheme)));
+        String searchWithReason = SEARCH.replace("\"modelVersion\":\"e5@614241f\"}}]",
+                "\"modelVersion\":\"e5@614241f\"},\"explanation\":{\"kind\":\"SAME_THEME\"}}]");
+        assertTrue(searchWithReason.contains("SAME_THEME"));
+        assertFalse(V2ResponseValidator.isUsable(parseSearch(searchWithReason))); // search results never carry reasons
+    }
+
     @Test
     public void acceptsValidKnownResponseAndRejectsMisleadingOnes() throws Exception {
         assertTrue(V2ResponseValidator.isUsable(parse(KNOWN)));
