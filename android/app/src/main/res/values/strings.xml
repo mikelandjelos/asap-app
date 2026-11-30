@@ -15,6 +15,14 @@
     <string name="scan_cancelled">Scanning was cancelled.</string>
     <string name="scan_module_unavailable">The scanner is not available right now. Check Google Play services, free storage and your connection, then try again.</string>
     <string name="scan_failed">Scanning failed. Please try again.</string>
+    <string name="manual_or">or</string>
+    <string name="manual_hint">Type a barcode</string>
+    <string name="manual_helper">8, 12 or 13 digits from under the barcode</string>
+    <string name="manual_action">Look up</string>
+    <string name="manual_error_empty">Type the digits under the barcode.</string>
+    <string name="manual_error_digits">Use digits only.</string>
+    <string name="manual_error_length">Enter 8, 12 or 13 digits.</string>
+    <string name="manual_error_check">This number\'s check digit doesn\'t match. Check for a typo.</string>
     <string name="recent_title">Recent scans</string>
     <string name="recent_empty">No scans yet. Your recent products will appear here.</string>
     <string name="recent_item_description">Open %1$s again</string>

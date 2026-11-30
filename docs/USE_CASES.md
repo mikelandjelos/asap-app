@@ -5,7 +5,7 @@ Diagram: `diagrams/use-cases.puml`. Status: ✅ implemented, ⏳ planned (T-012 
 | # | Use case | Main flow | Alternatives / errors | Status |
 | --- | --- | --- | --- | --- |
 | UC1 | Scan barcode | Point the camera at an EAN/UPC barcode; the app reads it and opens the product (UC4). | Unreadable or cancelled scan, unsupported format, or scanner unavailable → matching message. | ✅ Google Code Scanner; ⏳ CNN/TFLite reader (D-040) |
-| UC2 | Enter barcode manually | Type the digits; the check digit is validated, then the product opens (UC4). | Invalid length or check digit → inline error. | ⏳ T-012/S4 |
+| UC2 | Enter barcode manually | Type the digits on the Scan screen; the format follows from the length and the check digit is validated, then the product opens (UC4). | Invalid length, non-digits or check digit → inline error, nothing sent. | ✅ T-012/S4 |
 | UC3 | Search by name | Type a product name; the app shows matching catalog products as recommendations (UC5). | No matches → empty state. | ⏳ T-012/S5 |
 | UC4 | View product | Show name, brand, category, picture, source and attribution, then the recommendations (UC5). | Unknown product → UC8 offer; sources or backend unavailable → Try again. | ✅ |
 | UC5 | View recommendations | Show 10 diverse similar products; after 3 distinct products they become "For you". Tap one to open it (UC4). | Empty or unavailable → separate state; the product stays visible. | ✅ |

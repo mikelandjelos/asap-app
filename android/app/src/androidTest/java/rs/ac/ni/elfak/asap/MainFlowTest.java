@@ -2,6 +2,8 @@ package rs.ac.ni.elfak.asap;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
 import static androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA;
@@ -10,6 +12,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibilit
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
+import static org.junit.Assert.assertEquals;
 
 import android.content.Context;
 import android.view.View;
@@ -99,6 +102,27 @@ public final class MainFlowTest {
             onView(withId(R.id.results_title)).check(matches(withText(R.string.mode_similar)));
             onView(allOf(withText(FIRST_RESULT), isDescendantOfA(withId(R.id.results_list))))
                     .check(matches(withEffectiveVisibility(Visibility.VISIBLE)));
+        }
+    }
+
+    @Test
+    public void typedBarcodeOpensProduct() throws IOException {
+        server.start(PORT);
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.manual_input)).perform(typeText("3560070737048"), closeSoftKeyboard());
+            onView(withId(R.id.manual_button)).perform(click());
+            waitFor(allOf(withId(R.id.product_name), withText(NAME)));
+        }
+    }
+
+    @Test
+    public void typedBarcodeWithWrongCheckDigitShowsErrorAndSendsNothing() throws IOException {
+        server.start(PORT);
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.manual_input)).perform(typeText("3560070737049"), closeSoftKeyboard());
+            onView(withId(R.id.manual_button)).perform(click());
+            waitFor(withText(R.string.manual_error_check));
+            assertEquals(0, server.getRequestCount());
         }
     }
 

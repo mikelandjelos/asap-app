@@ -50,6 +50,49 @@
                     xmlns:app="http://schemas.android.com/apk/res-auto" />
 
                 <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:importantForAccessibility="no"
+                    android:text="@string/manual_or"
+                    android:textAppearance="?attr/textAppearanceLabelLarge"
+                    android:textColor="?attr/colorOnPrimaryContainer" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/manual_layout"
+                    style="?attr/textInputOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:hint="@string/manual_hint"
+                    app:helperText="@string/manual_helper"
+                    app:helperTextEnabled="true"
+                    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/manual_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:digits="0123456789 -"
+                        android:imeOptions="actionGo"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="17"
+                        android:minHeight="56dp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/manual_button"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="48dp"
+                    android:text="@string/manual_action"
+                    android:textColor="?attr/colorOnPrimaryContainer" />
+
+                <TextView
                     android:id="@+id/scan_status"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

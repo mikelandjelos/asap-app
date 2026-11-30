@@ -2,6 +2,7 @@ package rs.ac.ni.elfak.asap;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.View;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -64,6 +65,11 @@ public final class MainActivity extends AppCompatActivity {
                 .build());
 
         nav = findViewById(R.id.bottom_nav);
+        // The bottom bar would sit above the keyboard and cover the typed-barcode field's messages (T-012/S4).
+        ViewCompat.setOnApplyWindowInsetsListener(nav, (v, insets) -> {
+            v.setVisibility(insets.isVisible(WindowInsetsCompat.Type.ime()) ? View.GONE : View.VISIBLE);
+            return ViewCompat.onApplyWindowInsets(v, insets);
+        });
         nav.setOnItemSelectedListener(item -> {
             show(item.getItemId());
             return true;

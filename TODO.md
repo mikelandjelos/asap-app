@@ -19,7 +19,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [x] S1: dokumentacija i dijagrami u planiranom konačnom stanju (bez `[...]` oznaka), dijagram slučajeva upotrebe i apstraktni dijagram raspoređivanja, `docs/USE_CASES.md`.
 - [x] S2: merljivi kriterijumi uspeha (`docs/SUCCESS_CRITERIA.md`).
 - [x] S3: automatski UI testovi na telefonu (Espresso + MockWebServer).
-- [ ] S4: ručni unos barkoda.
+- [x] S4: ručni unos barkoda.
 - [ ] S5: pretraga po nazivu (+ notebook 04).
 - [ ] S6: objašnjenje preporuke („zašto ovo“).
 - [ ] S7: povratna informacija sviđa mi se / ne sviđa mi se (+ proširenje notebook-a 03).

@@ -1,28 +1,39 @@
 package rs.ac.ni.elfak.asap.ui;
 
+import android.content.Context;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import rs.ac.ni.elfak.asap.MainActivity;
+import rs.ac.ni.elfak.asap.ManualBarcode;
 import rs.ac.ni.elfak.asap.R;
 import rs.ac.ni.elfak.asap.ScanSession;
 import rs.ac.ni.elfak.asap.history.HistoryStore;
 
-/** Scan entry point plus the five most recent distinct products from the device history. */
+/** Scan entry point (camera or typed barcode, T-012/S4) plus the five most recent distinct products from the device history. */
 public final class ScanFragment extends Fragment {
 
     private static final int RECENT = 5;
     private TextView status;
     private LinearLayout recentList;
     private TextView recentEmpty;
+    private TextInputLayout manualLayout;
+    private TextInputEditText manualInput;
     private final ScanSession.Listener refresh = state -> {
         if (state.phase == ScanSession.Phase.LOADED) {
             renderRecent();
@@ -44,7 +55,64 @@ public final class ScanFragment extends Fragment {
         recentEmpty = view.findViewById(R.id.recent_empty);
         MaterialButton scan = view.findViewById(R.id.scan_button);
         scan.setOnClickListener(v -> activity().startScan());
+        manualLayout = view.findViewById(R.id.manual_layout);
+        manualInput = view.findViewById(R.id.manual_input);
+        view.findViewById(R.id.manual_button).setOnClickListener(v -> submitManual());
+        manualInput.setOnEditorActionListener((v, actionId, event) -> {
+            boolean enterKey = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (actionId == EditorInfo.IME_ACTION_GO || enterKey) {
+                submitManual();
+                return true;
+            }
+            return false;
+        });
+        manualInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                manualLayout.setError(null);
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
         renderRecent();
+    }
+
+    /** Validates the typed barcode locally; only a valid one is sent, exactly like a scan. */
+    private void submitManual() {
+        ManualBarcode.Result r = ManualBarcode.parse(manualInput.getText() == null ? null : manualInput.getText().toString());
+        if (!r.isValid()) {
+            manualLayout.setError(getString(errorText(r.error)));
+            return;
+        }
+        manualLayout.setError(null);
+        manualInput.setText(null);
+        InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) {
+            imm.hideSoftInputFromWindow(manualInput.getWindowToken(), 0);
+        }
+        manualInput.clearFocus();
+        showStatus(0);
+        activity().session().open(r.value, r.format);
+    }
+
+    private static int errorText(ManualBarcode.Error error) {
+        switch (error) {
+            case EMPTY:
+                return R.string.manual_error_empty;
+            case NOT_DIGITS:
+                return R.string.manual_error_digits;
+            case INVALID_LENGTH:
+                return R.string.manual_error_length;
+            default:
+                return R.string.manual_error_check;
+        }
     }
 
     @Override
