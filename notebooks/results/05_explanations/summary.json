@@ -1,0 +1,113 @@
+{
+  "env": {
+    "python": "3.13.0",
+    "numpy": "2.5.3",
+    "run_utc": "2026-11-30T01:07:34Z",
+    "alpha": 0.9,
+    "beta": 0.4,
+    "mmr_lambda": 0.7
+  },
+  "users": {
+    "personalized": 1000,
+    "cold_start": 300
+  },
+  "kinds": [
+    "BECAUSE_YOU_VIEWED",
+    "FOR_VARIETY",
+    "SAME_THEME",
+    "SIMILAR_TO_QUERY"
+  ],
+  "shares": {
+    "personalized (1,000 users)": {
+      "BECAUSE_YOU_VIEWED": 0.243,
+      "FOR_VARIETY": 0.142,
+      "SAME_THEME": 0.5313,
+      "SIMILAR_TO_QUERY": 0.0837
+    },
+    "cold start (300 users)": {
+      "BECAUSE_YOU_VIEWED": 0.0,
+      "FOR_VARIETY": 0.208,
+      "SAME_THEME": 0.6547,
+      "SIMILAR_TO_QUERY": 0.1373
+    }
+  },
+  "by_position": {
+    "1": {
+      "BECAUSE_YOU_VIEWED": 0.019,
+      "FOR_VARIETY": 0.0,
+      "SAME_THEME": 0.874,
+      "SIMILAR_TO_QUERY": 0.107
+    },
+    "2": {
+      "BECAUSE_YOU_VIEWED": 0.087,
+      "FOR_VARIETY": 0.054,
+      "SAME_THEME": 0.753,
+      "SIMILAR_TO_QUERY": 0.106
+    },
+    "3": {
+      "BECAUSE_YOU_VIEWED": 0.12,
+      "FOR_VARIETY": 0.073,
+      "SAME_THEME": 0.71,
+      "SIMILAR_TO_QUERY": 0.097
+    },
+    "4": {
+      "BECAUSE_YOU_VIEWED": 0.147,
+      "FOR_VARIETY": 0.096,
+      "SAME_THEME": 0.652,
+      "SIMILAR_TO_QUERY": 0.105
+    },
+    "5": {
+      "BECAUSE_YOU_VIEWED": 0.166,
+      "FOR_VARIETY": 0.136,
+      "SAME_THEME": 0.586,
+      "SIMILAR_TO_QUERY": 0.112
+    },
+    "6": {
+      "BECAUSE_YOU_VIEWED": 0.221,
+      "FOR_VARIETY": 0.182,
+      "SAME_THEME": 0.506,
+      "SIMILAR_TO_QUERY": 0.091
+    },
+    "7": {
+      "BECAUSE_YOU_VIEWED": 0.303,
+      "FOR_VARIETY": 0.205,
+      "SAME_THEME": 0.418,
+      "SIMILAR_TO_QUERY": 0.074
+    },
+    "8": {
+      "BECAUSE_YOU_VIEWED": 0.38,
+      "FOR_VARIETY": 0.229,
+      "SAME_THEME": 0.334,
+      "SIMILAR_TO_QUERY": 0.057
+    },
+    "9": {
+      "BECAUSE_YOU_VIEWED": 0.443,
+      "FOR_VARIETY": 0.221,
+      "SAME_THEME": 0.297,
+      "SIMILAR_TO_QUERY": 0.039
+    },
+    "10": {
+      "BECAUSE_YOU_VIEWED": 0.544,
+      "FOR_VARIETY": 0.224,
+      "SAME_THEME": 0.183,
+      "SIMILAR_TO_QUERY": 0.049
+    }
+  },
+  "faithfulness": {
+    "byv_items": 2430,
+    "drop_rate_named": 0.3955,
+    "drop_rate_random_other": 0.0749,
+    "difference_ci": [
+      0.3206,
+      0.3,
+      0.3428
+    ],
+    "faithful": true
+  },
+  "runtime_ms": {
+    "explain_ms": {
+      "median_ms": 0.7900545024313033,
+      "p95_ms": 0.9053476984263398
+    }
+  }
+}

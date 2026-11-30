@@ -41,7 +41,8 @@ Errors: RFC 9457 `application/problem+json` with `errors[{field, code}]`, as in 
   - `items` holds up to 10 results; the query and history products are never included, and neither are variants sharing the query's or another result's normalized name + brand (S6c.1). Each item has:
     - `rank` (1-based);
     - `product {id, barcode, name, brand, category}` and `theme`;
-    - `evidence {score, scoreType, modelVersion}`, where `scoreType` is `HYBRID_RELEVANCE` or `PERSONALIZED_HYBRID_RELEVANCE`. The score is raw, comparable only within one response, and is not a percentage (DOMAIN_MODEL rule).
+    - `evidence {score, scoreType, modelVersion}`, where `scoreType` is `HYBRID_RELEVANCE` or `PERSONALIZED_HYBRID_RELEVANCE`. The score is raw, comparable only within one response, and is not a percentage (DOMAIN_MODEL rule);
+    - `explanation {kind, relatedProduct?}` (T-012/S6, D-046): `BECAUSE_YOU_VIEWED` with `relatedProduct {id, name}` (a viewed catalog product), `FOR_VARIETY`, `SAME_THEME` or `SIMILAR_TO_QUERY`. Always present on scan results, never on search results.
 - `imageUrl` (optional) on `product.data` and on each item's `product`: a small front image, served only from HTTPS Open Food Facts-family image servers. Catalog images come from the exports (97.4 % of the catalog); live lookups use OFF's `image_front_small_url`. UPCitemdb images are never used (third-party rights). When any image is present, `attribution` adds "Images: Open Food Facts contributors (CC BY-SA)." Clients load images directly from those servers (S7c.1).
 - `you`: present when history contains catalogued products. `{historyUsed, mapPosition}` is the user's type-space centroid for the "you vs themes" map.
 - `attribution`: the ODbL notice. Clients must display it.
@@ -85,7 +86,8 @@ Text search by product name (T-012/S5b, D-045). Not personalized: the request ha
 - the catalog map;
 - v1 coexistence;
 - router resolution of an external product, and unavailable providers;
-- search results, an empty search, invalid search text, and rejected history on search.
+- search results, an empty search, invalid search text, and rejected history on search;
+- explanation kinds on cold-start and personalized results, and none on search. `ExplanationParityTest` reproduces notebook 05's reasons for 40 cases.
 
 `SourcesTest` (6) covers UPC-E expansion, restricted codes, OFF/UPCitemdb mapping and failure classes, quota/spacing, early stop, caching, field merge with provenance, and the circuit breaker.
 

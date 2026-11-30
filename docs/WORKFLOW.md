@@ -196,6 +196,13 @@ Notebook 04 (text search, ~1 min; needs notebook 01's embeddings and ONNX model)
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/04_text_search.ipynb
 ```
 
+Notebook 05 (explanations, ~2 min; writes the fixture `ExplanationParityTest` reads):
+
+```sh
+.venv/bin/python ml/build_nb05.py
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/05_explanations.ipynb
+```
+
 Runtime bundle for the backend (after notebooks 01–04 have run):
 
 ```sh

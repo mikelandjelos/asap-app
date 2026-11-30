@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S5 (text search) is complete and committed. T-012/S6 (recommendation explanations) is planned and awaits approval.
+T-012/S6a accepted and committed. S6b (show the reasons in the app) approved and in progress.
 
 ## Environment notes
 

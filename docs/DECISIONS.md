@@ -414,3 +414,10 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Decision (pre-declared notebook rules; user decisions: search is not personalized, one combined field):** typed queries use the hybrid score with **α = 0.8** (product-to-product similarity keeps α = 0.9, D-030), a "no results" gate on the **top-1 hybrid score ≥ 0.756**, variant collapse, and **MMR λ = 0.7**. They are in the runtime bundle from `20261130-933b4ef0` on (`params.search`); the backend refuses a bundle without them.
 - **Evidence:** `notebooks/04_text_search.ipynb`; test MRR 0.787 (better than both single methods), category nDCG@10 tied with char TF-IDF, 0 % nonsense accepted and 6.8 % real queries rejected.
 - **Limitation:** catalog-derived relevance favours lexical matching; the gate rejects some cross-lingual (e.g. Serbian) queries.
+
+## D-046 — Recommendation explanations from the pipeline (T-012/S6a)
+
+- **Date:** 2026-11-30
+- **Decision (user-approved plan and wording):** each scan result carries one reason, first matching rule wins: `BECAUSE_YOU_VIEWED` + the most similar viewed product (personalized, and the item is missing from the same pipeline without the history profile), `FOR_VARIETY` (not in the top 10 by score alone, so MMR brought it in), `SAME_THEME`, `SIMILAR_TO_QUERY`. Search results get no reason. Python reference `ml/asap_ml/ranking.py::explain`; the backend matches it exactly.
+- **Evidence:** notebook 05 on notebook 03's synthetic users; removing the named product drops the item in 39.6 % of cases vs 7.5 % for a random other viewed product (CI of the difference [0.30, 0.34]).
+- **Limitation:** the named product simplifies a profile built from several products; usefulness to people needs the user test.

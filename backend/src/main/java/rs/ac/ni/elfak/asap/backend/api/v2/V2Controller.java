@@ -27,9 +27,11 @@ import rs.ac.ni.elfak.asap.backend.api.ApiContract.Provenance;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.CatalogMapResponse;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.Diversification;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.Evidence;
+import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ExplanationData;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.MapPoint;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ProductData;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ProductPoint;
+import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ProductRef;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ProductResponse;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ProductSummary;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.RecommendationItem;
@@ -106,7 +108,7 @@ public class V2Controller {
                     new Provenance("EXTERNAL_PROVIDER", r.source()), resolution.fieldSources(), theme(cluster),
                     point(engine.mapPosition(typeVector)), r.imageUrl());
             result = engine.recommendUncatalogued(encoder.encode(fullText), fullText,
-                    ProductText.variantKey(r.name(), r.brand()), history);
+                    ProductText.variantKey(r.name(), r.brand()), cluster, history);
             if (resolution.sources().contains("upcitemdb")) {
                 responseAttribution = attribution + UPC_ATTRIBUTION;
             }
@@ -116,7 +118,8 @@ public class V2Controller {
         List<RecommendationItem> items = new ArrayList<>();
         for (int i = 0; i < result.items().size(); i++) {
             RecommendationEngine.Ranked ranked = result.items().get(i);
-            items.add(item(i + 1, engine.bundle().catalog().get(ranked.index()), ranked.score(), scoreType));
+            items.add(item(i + 1, engine.bundle().catalog().get(ranked.index()), ranked.score(), scoreType,
+                    explanation(ranked.explanation())));
         }
         String status = items.isEmpty() ? "EMPTY" : "RESULTS";
         if (productData.imageUrl() != null || items.stream().anyMatch(i -> i.product().imageUrl() != null)) {
@@ -138,7 +141,7 @@ public class V2Controller {
         List<RecommendationItem> items = new ArrayList<>();
         for (int i = 0; i < result.items().size(); i++) {
             RecommendationEngine.Ranked ranked = result.items().get(i);
-            items.add(item(i + 1, engine.bundle().catalog().get(ranked.index()), ranked.score(), "SEARCH_HYBRID_RELEVANCE"));
+            items.add(item(i + 1, engine.bundle().catalog().get(ranked.index()), ranked.score(), "SEARCH_HYBRID_RELEVANCE", null));
         }
         String responseAttribution = items.stream().anyMatch(i -> i.product().imageUrl() != null)
                 ? attribution + IMAGE_ATTRIBUTION : attribution;
@@ -163,11 +166,22 @@ public class V2Controller {
         return text;
     }
 
-    private RecommendationItem item(int rank, CatalogEntry item, double score, String scoreType) {
+    private RecommendationItem item(int rank, CatalogEntry item, double score, String scoreType, ExplanationData explanation) {
         return new RecommendationItem(rank,
                 new ProductSummary(item.id(), barcode(item), item.name(), item.brand(), item.category(),
                         engine.bundle().imageUrl(item.id())),
-                theme(item.cluster()), new Evidence(round(score), scoreType, modelVersion));
+                theme(item.cluster()), new Evidence(round(score), scoreType, modelVersion), explanation);
+    }
+
+    private ExplanationData explanation(RecommendationEngine.Explanation e) {
+        if (e == null) {
+            return null;
+        }
+        if (e.relatedIndex() == null) {
+            return new ExplanationData(e.kind(), null);
+        }
+        CatalogEntry related = engine.bundle().catalog().get(e.relatedIndex());
+        return new ExplanationData(e.kind(), new ProductRef(related.id(), related.name()));
     }
 
     @GetMapping(path = "/catalog-map", produces = MediaType.APPLICATION_JSON_VALUE)

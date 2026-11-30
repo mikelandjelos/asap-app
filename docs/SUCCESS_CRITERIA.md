@@ -17,6 +17,7 @@ Targets the project is judged against (T-012/S2, D-043). Notebook rules were dec
 | Latency | Backend AI pipeline per request | p95 < 50 ms | Notebook 03 | ✅ p95 15 ms |
 | Text search | nDCG@10 (category queries) and MRR (known-item queries), hybrid vs single methods | α chosen on tuning; reported with paired bootstrap CIs (notebook 04 rule) | Notebook 04 | ✅ α = 0.8: MRR 0.787, better than TF-IDF (+0.058, CI [0.047, 0.071]) and e5 (+0.022); category nDCG@10 0.789, tied with TF-IDF (CI [−0.025, 0.006]) |
 | Text search | "No results" gate keeps real queries, rejects nonsense | ≥ 95 % real kept on tuning; nonsense rate reported | Notebook 04 | ✅ Test: 0 % nonsense accepted, 6.8 % real queries rejected |
+| Explanations | "Because you viewed X": removing X drops the item more often than removing a random other viewed product | Paired bootstrap 95 % CI > 0 (notebook 05 rule) | Notebook 05 | ✅ 39.6 % vs 7.5 % (+0.32, CI [0.30, 0.34]; 2,430 items) |
 | Feedback | Effect of like/dislike on ranking | Rule declared in the notebook 03 extension (T-012/S7) | Notebook 03 | Not built |
 | User test | Task success (scan, open, search, rate) | ≥ 80 % of tasks without help | User test | Not run (after the report, D-040) |
 | User test | Usability (SUS) | ≥ 68 (average usability) | User test | Not run |

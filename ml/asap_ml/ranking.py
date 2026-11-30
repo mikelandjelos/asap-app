@@ -101,3 +101,38 @@ def collapsed_candidates(scores, exclude, keys, query_key, pool=50):
             if len(out) == pool:
                 break
     return np.array(out, dtype=int)
+
+
+EXPLANATION_KINDS = ("BECAUSE_YOU_VIEWED", "FOR_VARIETY", "SAME_THEME", "SIMILAR_TO_QUERY")
+
+
+def explain(top, scores, relevance, exclude, keys, query_key, E, clusters, query_cluster, history_idx, personal, lam,
+            n=10, pool=50):
+    """One reason per recommended item, from what the pipeline did (T-012/S6, D-046); first matching rule wins.
+
+    1. BECAUSE_YOU_VIEWED: personalized, and the item is not in the counterfactual list without the history profile
+       (same exclusions, relevance only, same collapse and MMR). Related = the viewed product most similar to the item
+       (cosine of embeddings; ties -> the newest event).
+    2. FOR_VARIETY: MMR brought it in; it is not in the top n of the same scores by relevance alone.
+    3. SAME_THEME: same type cluster as the query.
+    4. SIMILAR_TO_QUERY: otherwise.
+    Returns a list of (kind, related_index or None) aligned with `top`.
+    """
+    without_history = set()
+    if personal:
+        without_history = set(mmr(collapsed_candidates(relevance, exclude, keys, query_key, pool), relevance, E, lam, n).tolist())
+    relevance_only = set(collapsed_candidates(scores, exclude, keys, query_key, pool)[:n].tolist())
+    hist = list(dict.fromkeys(int(h) for h in history_idx))  # distinct, newest first
+    out = []
+    for i in top:
+        i = int(i)
+        if personal and i not in without_history:
+            sims = E[hist] @ E[i]
+            out.append(("BECAUSE_YOU_VIEWED", hist[int(np.argmax(sims))]))
+        elif i not in relevance_only:
+            out.append(("FOR_VARIETY", None))
+        elif clusters[i] == query_cluster:
+            out.append(("SAME_THEME", None))
+        else:
+            out.append(("SIMILAR_TO_QUERY", None))
+    return out

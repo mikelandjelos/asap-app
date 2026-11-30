@@ -3,6 +3,7 @@ package rs.ac.ni.elfak.asap.backend.ai;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,7 +18,15 @@ public final class RecommendationEngine {
 
     public enum HistoryState { COLD_START, APPLIED }
 
-    public record Ranked(int index, double score) {
+    /** One recommended product; {@code explanation} is set for scan results and null for search results. */
+    public record Ranked(int index, double score, Explanation explanation) {
+        public Ranked(int index, double score) {
+            this(index, score, null);
+        }
+    }
+
+    /** Why an item is recommended (T-012/S6, D-046); {@code relatedIndex} only for BECAUSE_YOU_VIEWED. */
+    public record Explanation(String kind, Integer relatedIndex) {
     }
 
     /** Search outcome: {@code accepted} is false when the top-1 score is below the gate (no close matches). */
@@ -81,7 +90,13 @@ public final class RecommendationEngine {
 
     /** Pipeline for a product outside the catalog, given its encoded vector, full text and variant key. */
     public Result recommendUncatalogued(float[] queryVector, String fullText, String variantKey, List<Integer> history) {
-        return rank(-1, variantKey, queryVector, retriever.relevance(queryVector, fullText), history);
+        return recommendUncatalogued(queryVector, fullText, variantKey, -1, history);
+    }
+
+    /** As above, with the product's type cluster so SAME_THEME reasons can be given. */
+    public Result recommendUncatalogued(float[] queryVector, String fullText, String variantKey, int queryCluster,
+            List<Integer> history) {
+        return rank(-1, variantKey, queryCluster, queryVector, retriever.relevance(queryVector, fullText), history);
     }
 
     /**
@@ -108,10 +123,11 @@ public final class RecommendationEngine {
     }
 
     private Result rank(int queryIndex, float[] queryVector, double[] relevance, List<Integer> history) {
-        return rank(queryIndex, variantKeys[queryIndex], queryVector, relevance, history);
+        return rank(queryIndex, variantKeys[queryIndex], clusters[queryIndex], queryVector, relevance, history);
     }
 
-    private Result rank(int queryIndex, String queryKey, float[] queryVector, double[] relevance, List<Integer> history) {
+    private Result rank(int queryIndex, String queryKey, int queryCluster, float[] queryVector, double[] relevance,
+            List<Integer> history) {
         boolean personal = PersonalRanker.sufficient(history, params.minDistinctHistory());
         double[] scores = relevance;
         if (personal) {
@@ -124,13 +140,59 @@ public final class RecommendationEngine {
         }
         int[] candidates = collapseVariants(HybridRetriever.candidates(scores, exclude, params.variantPool()), queryKey);
         int[] top = PersonalRanker.mmr(candidates, scores, bundle.embeddings(), params.mmrLambda(), params.results());
+        List<Explanation> reasons = explain(top, candidates, relevance, exclude, queryKey, queryCluster, history, personal);
         List<Ranked> items = new ArrayList<>(top.length);
-        for (int index : top) {
-            items.add(new Ranked(index, scores[index]));
+        for (int i = 0; i < top.length; i++) {
+            items.add(new Ranked(top[i], scores[top[i]], reasons.get(i)));
         }
         double[] you = history.isEmpty() ? null : mapPosition(PersonalRanker.youVector(bundle.typeEmbeddings(), history));
         return new Result(personal ? Mode.PERSONALIZED_HISTORY : Mode.GENERIC_SEMANTIC,
                 personal ? HistoryState.APPLIED : HistoryState.COLD_START, List.copyOf(items), you);
+    }
+
+    /**
+     * One reason per item, first matching rule wins (mirrors {@code ml/asap_ml/ranking.py::explain}, notebook 05):
+     * BECAUSE_YOU_VIEWED when personalized and the item is missing from the same pipeline without the profile (related =
+     * most similar viewed product, ties to the newest); FOR_VARIETY when it is not in the top results by score alone (MMR
+     * brought it in); SAME_THEME for the query's cluster; otherwise SIMILAR_TO_QUERY.
+     */
+    private List<Explanation> explain(int[] top, int[] candidates, double[] relevance, Set<Integer> exclude, String queryKey,
+            int queryCluster, List<Integer> history, boolean personal) {
+        Set<Integer> withoutHistory = new HashSet<>();
+        if (personal) {
+            int[] plain = collapseVariants(HybridRetriever.candidates(relevance, exclude, params.variantPool()), queryKey);
+            for (int index : PersonalRanker.mmr(plain, relevance, bundle.embeddings(), params.mmrLambda(), params.results())) {
+                withoutHistory.add(index);
+            }
+        }
+        Set<Integer> byScoreOnly = new HashSet<>();
+        for (int i = 0; i < Math.min(params.results(), candidates.length); i++) {
+            byScoreOnly.add(candidates[i]);
+        }
+        List<Integer> viewed = new ArrayList<>(new LinkedHashSet<>(history));
+        List<Explanation> out = new ArrayList<>(top.length);
+        for (int item : top) {
+            if (personal && !withoutHistory.contains(item)) {
+                float[] v = bundle.embeddings().row(item);
+                int related = viewed.get(0);
+                double best = Double.NEGATIVE_INFINITY;
+                for (int h : viewed) {
+                    double sim = bundle.embeddings().dot(h, v);
+                    if (sim > best) {
+                        best = sim;
+                        related = h;
+                    }
+                }
+                out.add(new Explanation("BECAUSE_YOU_VIEWED", related));
+            } else if (!byScoreOnly.contains(item)) {
+                out.add(new Explanation("FOR_VARIETY", null));
+            } else if (clusters[item] == queryCluster) {
+                out.add(new Explanation("SAME_THEME", null));
+            } else {
+                out.add(new Explanation("SIMILAR_TO_QUERY", null));
+            }
+        }
+        return out;
     }
 
     /** One candidate per (name, brand) variant group, best score first; the query's own variants are dropped (S6c.1). */

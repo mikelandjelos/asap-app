@@ -75,7 +75,15 @@ public final class V2Contract {
     public record Diversification(String method, double lambda) {
     }
 
-    public record RecommendationItem(int rank, ProductSummary product, ThemeRef theme, Evidence evidence) {
+    public record RecommendationItem(int rank, ProductSummary product, ThemeRef theme, Evidence evidence,
+            ExplanationData explanation) {
+    }
+
+    /** Why the item is recommended (T-012/S6, D-046); scan results only. */
+    public record ExplanationData(String kind, ProductRef relatedProduct) {
+    }
+
+    public record ProductRef(String id, String name) {
     }
 
     public record ProductSummary(String id, BarcodeData barcode, String name, String brand, String category,

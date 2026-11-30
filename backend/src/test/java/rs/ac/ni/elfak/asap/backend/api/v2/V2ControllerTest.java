@@ -163,8 +163,10 @@ class V2ControllerTest {
         assertThat(body.at("/recommendations/items/0/evidence/scoreType").asString()).isEqualTo("PERSONALIZED_HYBRID_RELEVANCE");
         assertThat(body.at("/you/historyUsed").asInt()).isEqualTo(5);
         assertThat(body.at("/you/mapPosition/y").isNumber()).isTrue();
+        Set<String> recommended = new HashSet<>();
+        body.at("/recommendations/items").forEach(item -> recommended.add(item.at("/product/id").asString()));
         for (int i : new int[] {10, 20, 30, 40, 50}) {
-            assertThat(body.at("/recommendations/items").toString()).doesNotContain("\"" + product(i).id() + "\"");
+            assertThat(recommended).doesNotContain(product(i).id()); // viewed products may only appear as a reason
         }
     }
 
@@ -268,6 +270,31 @@ class V2ControllerTest {
                     + item.at("/product/brand").asString().toLowerCase())).as("one item per variant").isTrue();
         }
         assertThat(body.at("/attribution").asString()).contains("Open Food Facts");
+    }
+
+    @Test
+    void scanResultsCarryOneReasonAndSearchResultsNone() throws Exception {
+        Set<String> generic = Set.of("FOR_VARIETY", "SAME_THEME", "SIMILAR_TO_QUERY");
+        JsonNode cold = objectMapper.readTree(post(QUERY, request(product(123), null)).body());
+        for (JsonNode item : cold.at("/recommendations/items")) {
+            assertThat(generic).contains(item.at("/explanation/kind").asString());
+            assertThat(item.at("/explanation/relatedProduct").isMissingNode()).isTrue();
+        }
+        JsonNode personal = objectMapper.readTree(post(QUERY, request(product(123), history(5, 6, 7, 8))).body());
+        Set<String> viewed = Set.of(product(5).id(), product(6).id(), product(7).id(), product(8).id());
+        for (JsonNode item : personal.at("/recommendations/items")) {
+            String kind = item.at("/explanation/kind").asString();
+            if ("BECAUSE_YOU_VIEWED".equals(kind)) {
+                assertThat(viewed).contains(item.at("/explanation/relatedProduct/id").asString());
+                assertThat(item.at("/explanation/relatedProduct/name").asString()).isNotBlank();
+            } else {
+                assertThat(generic).contains(kind);
+            }
+        }
+        JsonNode search = objectMapper.readTree(post(SEARCH, "{\"text\":\"energy drink\"}").body());
+        for (JsonNode item : search.at("/recommendations/items")) {
+            assertThat(item.at("/explanation").isMissingNode()).isTrue();
+        }
     }
 
     @Test
