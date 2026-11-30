@@ -16,6 +16,7 @@ This directory contains the operational documentation needed to continue the pro
 | [`I1_CONTRACT.md`](I1_CONTRACT.md) | Accepted T-007/S2 HTTP/JSON contract, fixture scenarios, and acceptance cases |
 | [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md) | Products, outcomes, device history and AI-derived artifacts |
 | [`PRODUCT_DATA_API_EVALUATION.md`](PRODUCT_DATA_API_EVALUATION.md) | T-009 provider research and the probe protocol behind notebook 00 |
+| [`SUCCESS_CRITERIA.md`](SUCCESS_CRITERIA.md) | Measurable targets per component and the user test, with current values |
 | [`MVP_VERIFICATION.md`](MVP_VERIFICATION.md) | S8 end-to-end verification: suites, notebook reproducibility, phone latency and outcomes |
 | [`POST_MVP_ARCHITECTURE.md`](POST_MVP_ARCHITECTURE.md) | Post-MVP vision: scraper adapters, consolidator, drift/refit pipeline (not scheduled) |
 | [`V2_CONTRACT.md`](V2_CONTRACT.md) | Implemented AI v2 scan-query and catalog-map HTTP contract |

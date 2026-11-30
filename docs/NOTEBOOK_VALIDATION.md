@@ -6,7 +6,7 @@ Every AI/statistical component must have reproducible notebook evidence before i
 
 ## Evidence matrix
 
-These are planning criteria, not measured values or finalized thresholds.
+Minimum evidence per component. Targets and current values: `SUCCESS_CRITERIA.md`.
 
 | Component | Minimum experiment questions and evidence to plan |
 | --- | --- |
@@ -28,4 +28,4 @@ These are planning criteria, not measured values or finalized thresholds.
 - Distinguish correctness, quality, runtime and resource use. Give units, repetition count and cold/warm conditions; report uncertainty/limitations where warranted. Never equate desktop timing to phone timing.
 - Map every report figure/table/claim to notebook path, component, configuration, dataset and run. Record unsuccessful runs and limitations; no invented measurements or user feedback.
 - Production implementations must match the tested method/configuration, with parity checks where notebook and runtime languages differ. Automated API tests and device tests remain required alongside notebooks.
-- Concrete datasets, metrics, thresholds and notebook decomposition require the revised plan and per-subtask approval. There are currently **no measured AI performance results** to insert into the report.
+- New notebooks and changed thresholds require an approved plan. Measured results for notebooks 00–03 are summarized in `SUCCESS_CRITERIA.md`.

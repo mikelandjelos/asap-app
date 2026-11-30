@@ -17,7 +17,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 
 - [x] S0: čišćenje repozitorijuma u lokalni `.archive/` (`docs/ARCHIVE.md`).
 - [x] S1: dokumentacija i dijagrami u planiranom konačnom stanju (bez `[...]` oznaka), dijagram slučajeva upotrebe i apstraktni dijagram raspoređivanja, `docs/USE_CASES.md`.
-- [ ] S2: merljivi kriterijumi uspeha (`docs/SUCCESS_CRITERIA.md`).
+- [x] S2: merljivi kriterijumi uspeha (`docs/SUCCESS_CRITERIA.md`).
 - [ ] S3: automatski UI testovi na telefonu (Espresso + MockWebServer).
 - [ ] S4: ručni unos barkoda.
 - [ ] S5: pretraga po nazivu (+ notebook 04).

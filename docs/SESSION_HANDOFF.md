@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S1 accepted and committed. T-012/S2 (success criteria) is approved and in progress.
+T-012/S2 accepted and committed. Next: plan T-012/S3 (on-device UI tests) and ask for its approval.
 
 ## Environment notes
 
