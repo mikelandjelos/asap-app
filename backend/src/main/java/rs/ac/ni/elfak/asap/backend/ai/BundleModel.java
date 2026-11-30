@@ -39,7 +39,17 @@ public final class BundleModel {
             @JsonProperty("candidate_pool") int candidatePool,
             int results,
             int k,
-            @JsonProperty("variant_pool") int variantPool) {
+            @JsonProperty("variant_pool") int variantPool,
+            Search search) {
+    }
+
+    /** Text-search settings from notebook 04 (D-045); search is not personalized. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Search(
+            double alpha,
+            @JsonProperty("gate_signal") String gateSignal,
+            @JsonProperty("gate_threshold") double gateThreshold,
+            @JsonProperty("mmr_lambda") double mmrLambda) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

@@ -38,10 +38,19 @@ public final class HybridRetriever {
         return combine(embeddings.times(queryVector), lexical.scores(tfidf.transform(fullText)));
     }
 
+    /** Relevance of a typed search text with its own weight (D-045). */
+    public double[] relevance(float[] queryVector, String text, double searchAlpha) {
+        return combine(embeddings.times(queryVector), lexical.scores(tfidf.transform(text)), searchAlpha);
+    }
+
     private double[] combine(double[] semantic, double[] lexicalScores) {
+        return combine(semantic, lexicalScores, alpha);
+    }
+
+    private static double[] combine(double[] semantic, double[] lexicalScores, double weight) {
         double[] out = new double[semantic.length];
         for (int i = 0; i < out.length; i++) {
-            out[i] = alpha * semantic[i] + (1 - alpha) * lexicalScores[i];
+            out[i] = weight * semantic[i] + (1 - weight) * lexicalScores[i];
         }
         return out;
     }

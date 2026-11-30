@@ -20,6 +20,10 @@ public final class RecommendationEngine {
     public record Ranked(int index, double score) {
     }
 
+    /** Search outcome: {@code accepted} is false when the top-1 score is below the gate (no close matches). */
+    public record SearchResult(boolean accepted, double gateScore, List<Ranked> items) {
+    }
+
     public record Result(Mode mode, HistoryState historyState, List<Ranked> items, double[] you) {
     }
 
@@ -78,6 +82,29 @@ public final class RecommendationEngine {
     /** Pipeline for a product outside the catalog, given its encoded vector, full text and variant key. */
     public Result recommendUncatalogued(float[] queryVector, String fullText, String variantKey, List<Integer> history) {
         return rank(-1, variantKey, queryVector, retriever.relevance(queryVector, fullText), history);
+    }
+
+    /**
+     * Text search (T-012/S5b, D-045): hybrid relevance with the search α, a gate on the top-1 score, variant collapse and
+     * MMR. Not personalized. {@code text} is used exactly as given; callers normalize it.
+     */
+    public SearchResult search(float[] queryVector, String text) {
+        BundleModel.Search s = params.search();
+        double[] scores = retriever.relevance(queryVector, text, s.alpha());
+        double best = Double.NEGATIVE_INFINITY;
+        for (double v : scores) {
+            best = Math.max(best, v);
+        }
+        if (best < s.gateThreshold()) {
+            return new SearchResult(false, best, List.of());
+        }
+        int[] candidates = collapseVariants(HybridRetriever.candidates(scores, Set.of(), params.variantPool()), null);
+        int[] top = PersonalRanker.mmr(candidates, scores, bundle.embeddings(), s.mmrLambda(), params.results());
+        List<Ranked> items = new ArrayList<>(top.length);
+        for (int index : top) {
+            items.add(new Ranked(index, scores[index]));
+        }
+        return new SearchResult(true, best, List.copyOf(items));
     }
 
     private Result rank(int queryIndex, float[] queryVector, double[] relevance, List<Integer> history) {

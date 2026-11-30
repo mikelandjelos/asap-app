@@ -245,6 +245,63 @@ class V2ControllerTest {
         assertThat(body.at("/errors").toString()).contains("\"field\":\"" + field + "\"").contains("\"code\":\"" + code + "\"");
     }
 
+    private static final String SEARCH = "/api/v2/search-queries";
+
+    @Test
+    void searchByNameReturnsGenericRankedResults() throws Exception {
+        HttpResponse<String> response = post(SEARCH, "{\"text\":\"  Energy   drink \"}");
+        JsonNode body = objectMapper.readTree(response.body());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(body.at("/query").asString()).isEqualTo("Energy drink");
+        assertThat(body.at("/recommendations/status").asString()).isEqualTo("RESULTS");
+        assertThat(body.at("/recommendations/mode").asString()).isEqualTo("GENERIC_SEMANTIC");
+        assertThat(body.at("/recommendations/historyState").asString()).isEqualTo("NOT_USED");
+        assertThat(body.at("/recommendations/diversification/lambda").asDouble())
+                .isEqualTo(engine.bundle().manifest().params().search().mmrLambda());
+        assertThat(body.at("/recommendations/items")).hasSize(10);
+        assertThat(body.at("/recommendations/items/0/rank").asInt()).isEqualTo(1);
+        assertThat(body.at("/recommendations/items/0/evidence/scoreType").asString()).isEqualTo("SEARCH_HYBRID_RELEVANCE");
+        assertThat(body.at("/recommendations/items/0/theme/label").asString()).isNotBlank();
+        Set<String> variants = new HashSet<>();
+        for (JsonNode item : body.at("/recommendations/items")) {
+            assertThat(variants.add(item.at("/product/name").asString().toLowerCase() + "|"
+                    + item.at("/product/brand").asString().toLowerCase())).as("one item per variant").isTrue();
+        }
+        assertThat(body.at("/attribution").asString()).contains("Open Food Facts");
+    }
+
+    @Test
+    void nonsenseSearchIsEmptyNotAnError() throws Exception {
+        HttpResponse<String> response = post(SEARCH, "{\"text\":\"xqzvbt\"}");
+        JsonNode body = objectMapper.readTree(response.body());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(body.at("/recommendations/status").asString()).isEqualTo("EMPTY");
+        assertThat(body.at("/recommendations/items")).isEmpty();
+    }
+
+    @Test
+    void invalidSearchTextIsRejected() throws Exception {
+        assertSearchError("{}", "REQUIRED");
+        assertSearchError("{\"text\":\"   \"}", "REQUIRED");
+        assertSearchError("{\"text\":\" a \"}", "TOO_SHORT");
+        assertSearchError("{\"text\":\"" + "x".repeat(101) + "\"}", "TOO_LONG");
+    }
+
+    @Test
+    void searchDoesNotAcceptHistory() throws Exception {
+        HttpResponse<String> response = post(SEARCH, "{\"text\":\"tea\",\"history\":[]}");
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(objectMapper.readTree(response.body()).at("/errors/0/code").asString()).isEqualTo("UNKNOWN_FIELD");
+    }
+
+    private void assertSearchError(String json, String code) throws Exception {
+        HttpResponse<String> response = post(SEARCH, json);
+        JsonNode body = objectMapper.readTree(response.body());
+        assertThat(response.statusCode()).as(json).isEqualTo(400);
+        assertThat(body.at("/errors/0/field").asString()).isEqualTo("text");
+        assertThat(body.at("/errors/0/code").asString()).as(json).isEqualTo(code);
+    }
+
     private HttpResponse<String> post(String path, String json) throws Exception {
         return http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                 .header("Content-Type", "application/json")

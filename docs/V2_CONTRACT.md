@@ -57,13 +57,25 @@ Timeouts: `asap.sources.per-source-timeout` (default 8 s) and `asap.sources.tota
 - The first 1.5 s / 3 s limits turned every UPCitemdb-dependent scan into `UNAVAILABLE`: the provider's latency varies from about 0.8 s to more than 4 s.
 - Each source lookup is logged as `source=… barcode=… outcome=… ms=…`. OFF results are cached (found 24 h, not found 1 h); UPCitemdb results are never cached. A source's circuit opens for 60 s after 3 consecutive failures.
 
+## `POST /api/v2/search-queries`
+
+Text search by product name (T-012/S5b, D-045). Not personalized: the request has no history.
+
+- **Request:** `{"text": "olive oil"}`. The text is normalized (Unicode NFC, trimmed, inner whitespace collapsed) and must then have 2–100 characters.
+  - Errors (`400`, field `text`): `REQUIRED` (missing or blank), `TOO_SHORT`, `TOO_LONG`; any other field, including `history`, is `UNKNOWN_FIELD`.
+- **Response (200):** `{query, recommendations, attribution}`.
+  - `query`: the normalized text.
+  - `recommendations`: the same shape as for a scan, with `mode: GENERIC_SEMANTIC`, `historyState: NOT_USED`, `diversification {MMR, lambda}` and items with `evidence.scoreType: SEARCH_HYBRID_RELEVANCE`.
+  - `status: RESULTS` (10 items) or `EMPTY` when the best hybrid score is below the gate (no close matches). `EMPTY` is not an error.
+- **Ranking:** hybrid score with the search α, gate on the top-1 score, one item per name + brand variant, MMR. The settings come from `manifest.json` → `params.search` (notebook 04).
+
 ## `GET /api/v2/catalog-map`
 
 `{pipelineVersion, attribution, themes[{id, label, size, x, y}], points[{id, theme, x, y}]}`: the 60 theme centroids and a 1,500-product sample (25 per theme) in PCA(2) coordinates.
 
 ## Verification
 
-`V2ControllerTest` (10 HTTP tests, with a scripted fetcher and no network) covers:
+`SearchParityTest` reproduces notebook 04's gate decisions, top 10 and scores for 20 fixture queries. `V2ControllerTest` (14 HTTP tests, with a scripted fetcher and no network) covers:
 - generic results;
 - personalized results with the "you" map position;
 - cold start with repeats;
@@ -72,7 +84,8 @@ Timeouts: `asap.sources.per-source-timeout` (default 8 s) and `asap.sources.tota
 - barcode rules;
 - the catalog map;
 - v1 coexistence;
-- router resolution of an external product, and unavailable providers.
+- router resolution of an external product, and unavailable providers;
+- search results, an empty search, invalid search text, and rejected history on search.
 
 `SourcesTest` (6) covers UPC-E expansion, restricted codes, OFF/UPCitemdb mapping and failure classes, quota/spacing, early stop, caching, field merge with provenance, and the circuit breaker.
 

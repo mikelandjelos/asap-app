@@ -196,7 +196,7 @@ Notebook 04 (text search, ~1 min; needs notebook 01's embeddings and ONNX model)
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/04_text_search.ipynb
 ```
 
-Runtime bundle for the backend (after notebooks 01–03 have run):
+Runtime bundle for the backend (after notebooks 01–04 have run):
 
 ```sh
 .venv/bin/python ml/export_bundle.py   # -> data/processed/bundle/<version>/ + CURRENT

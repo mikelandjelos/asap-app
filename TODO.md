@@ -20,7 +20,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [x] S2: merljivi kriterijumi uspeha (`docs/SUCCESS_CRITERIA.md`).
 - [x] S3: automatski UI testovi na telefonu (Espresso + MockWebServer).
 - [x] S4: ručni unos barkoda.
-- [ ] S5: pretraga po nazivu, u tri dela: S5a notebook 04 (urađeno), S5b backend, S5c aplikacija (jedno polje za barkod ili naziv; pretraga nije personalizovana).
+- [ ] S5: pretraga po nazivu, u tri dela: S5a notebook 04 (urađeno), S5b backend (urađeno), S5c aplikacija (jedno polje za barkod ili naziv; pretraga nije personalizovana).
 - [ ] S6: objašnjenje preporuke („zašto ovo“).
 - [ ] S7: povratna informacija sviđa mi se / ne sviđa mi se (+ proširenje notebook-a 03).
 - [ ] S8: „Dodaj u Open Food Facts“ za nepoznate proizvode.

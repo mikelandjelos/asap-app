@@ -109,6 +109,10 @@ public final class RuntimeBundle {
                 || tfidf.vocabulary().size() != tfidf.idf().length || themes.size() != manifest.params().k()) {
             throw new IllegalStateException("Bundle shapes are inconsistent");
         }
+        BundleModel.Search search = manifest.params().search();
+        if (search == null || !"hybrid_top1".equals(search.gateSignal())) {
+            throw new IllegalStateException("Bundle lacks the text-search settings (notebook 04, D-045); re-export it");
+        }
     }
 
     public Path dir() {

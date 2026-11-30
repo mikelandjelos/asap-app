@@ -1,6 +1,7 @@
 package rs.ac.ni.elfak.asap.backend.api.v2;
 
 import jakarta.validation.Valid;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,8 @@ import rs.ac.ni.elfak.asap.backend.ai.PersonalRanker;
 import rs.ac.ni.elfak.asap.backend.ai.ProductText;
 import rs.ac.ni.elfak.asap.backend.ai.RecommendationEngine;
 import rs.ac.ni.elfak.asap.backend.api.ApiContract.BarcodeData;
+import rs.ac.ni.elfak.asap.backend.api.ApiContract.FieldError;
+import rs.ac.ni.elfak.asap.backend.api.InvalidRequestException;
 import rs.ac.ni.elfak.asap.backend.api.ApiContract.Provenance;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.CatalogMapResponse;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.Diversification;
@@ -33,6 +36,8 @@ import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.RecommendationItem;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.RecommendationResponse;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ScanQueryRequest;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ScanQueryResponse;
+import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.SearchQueryRequest;
+import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.SearchQueryResponse;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ThemePoint;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.ThemeRef;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.You;
@@ -47,6 +52,8 @@ import rs.ac.ni.elfak.asap.backend.sources.SourceTypes.SourceRecord;
 public class V2Controller {
 
     private static final String UPC_ATTRIBUTION = " Some product data from UPCitemdb.";
+    static final int SEARCH_MIN_LENGTH = 2;
+    static final int SEARCH_MAX_LENGTH = 100;
     private static final String IMAGE_ATTRIBUTION = " Images: Open Food Facts contributors (CC BY-SA).";
 
     private final RecommendationEngine engine;
@@ -109,11 +116,7 @@ public class V2Controller {
         List<RecommendationItem> items = new ArrayList<>();
         for (int i = 0; i < result.items().size(); i++) {
             RecommendationEngine.Ranked ranked = result.items().get(i);
-            CatalogEntry item = engine.bundle().catalog().get(ranked.index());
-            items.add(new RecommendationItem(i + 1,
-                    new ProductSummary(item.id(), barcode(item), item.name(), item.brand(), item.category(),
-                            engine.bundle().imageUrl(item.id())),
-                    theme(item.cluster()), new Evidence(round(ranked.score()), scoreType, modelVersion)));
+            items.add(item(i + 1, engine.bundle().catalog().get(ranked.index()), ranked.score(), scoreType));
         }
         String status = items.isEmpty() ? "EMPTY" : "RESULTS";
         if (productData.imageUrl() != null || items.stream().anyMatch(i -> i.product().imageUrl() != null)) {
@@ -125,6 +128,46 @@ public class V2Controller {
                         new Diversification("MMR", engine.bundle().manifest().params().mmrLambda()), items),
                 result.you() == null ? null : new You(history.size(), point(result.you())),
                 responseAttribution);
+    }
+
+    /** Text search by product name (T-012/S5b, D-045): generic hybrid ranking, gate, variant collapse, MMR. */
+    @PostMapping(path = "/search-queries", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    public SearchQueryResponse search(@RequestBody SearchQueryRequest request) {
+        String text = normalizedSearchText(request.text());
+        RecommendationEngine.SearchResult result = engine.search(encoder.encode(text), text);
+        List<RecommendationItem> items = new ArrayList<>();
+        for (int i = 0; i < result.items().size(); i++) {
+            RecommendationEngine.Ranked ranked = result.items().get(i);
+            items.add(item(i + 1, engine.bundle().catalog().get(ranked.index()), ranked.score(), "SEARCH_HYBRID_RELEVANCE"));
+        }
+        String responseAttribution = items.stream().anyMatch(i -> i.product().imageUrl() != null)
+                ? attribution + IMAGE_ATTRIBUTION : attribution;
+        return new SearchQueryResponse(text,
+                new RecommendationResponse(items.isEmpty() ? "EMPTY" : "RESULTS", "GENERIC_SEMANTIC", "NOT_USED", pipelineVersion,
+                        new Diversification("MMR", engine.bundle().manifest().params().search().mmrLambda()), items),
+                responseAttribution);
+    }
+
+    /** NFC, trimmed, inner whitespace collapsed; 2-100 characters. */
+    static String normalizedSearchText(String raw) {
+        if (raw == null || raw.isBlank()) {
+            throw new InvalidRequestException(List.of(new FieldError("text", "REQUIRED")));
+        }
+        String text = Normalizer.normalize(raw, Normalizer.Form.NFC).strip().replaceAll("\\s+", " ");
+        if (text.codePointCount(0, text.length()) < SEARCH_MIN_LENGTH) {
+            throw new InvalidRequestException(List.of(new FieldError("text", "TOO_SHORT")));
+        }
+        if (text.codePointCount(0, text.length()) > SEARCH_MAX_LENGTH) {
+            throw new InvalidRequestException(List.of(new FieldError("text", "TOO_LONG")));
+        }
+        return text;
+    }
+
+    private RecommendationItem item(int rank, CatalogEntry item, double score, String scoreType) {
+        return new RecommendationItem(rank,
+                new ProductSummary(item.id(), barcode(item), item.name(), item.brand(), item.category(),
+                        engine.bundle().imageUrl(item.id())),
+                theme(item.cluster()), new Evidence(round(score), scoreType, modelVersion));
     }
 
     @GetMapping(path = "/catalog-map", produces = MediaType.APPLICATION_JSON_VALUE)

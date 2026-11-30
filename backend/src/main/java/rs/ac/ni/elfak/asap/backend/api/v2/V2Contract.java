@@ -19,6 +19,16 @@ public final class V2Contract {
             List<HistoryEvent> history) {
     }
 
+    /** Text search by product name (T-012/S5b); not personalized, so no history. */
+    public record SearchQueryRequest(String text) {
+    }
+
+    public record SearchQueryResponse(
+            String query,
+            RecommendationResponse recommendations,
+            String attribution) {
+    }
+
     public record HistoryEvent(String id, String productId, String kind, String occurredAt) {
     }
 

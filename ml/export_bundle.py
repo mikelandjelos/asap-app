@@ -1,7 +1,7 @@
 """Export the versioned runtime bundle the Java backend loads (T-011/S6a).
 
 Everything is recomputed from the committed code and git-ignored artifacts produced by notebooks 01-03, then
-checked against the notebook summaries. Binary matrices are little-endian float32/int32, row-major.
+checked against the notebook summaries (01-04; 04 adds the text-search settings, T-012/S5b). Binary matrices are little-endian float32/int32, row-major.
 Contains data from Open Food Facts, available under the Open Database License (ODbL 1.0).
 """
 import hashlib
@@ -42,7 +42,7 @@ def sparse_row(X, i):
 
 def main(out_root=P / "bundle"):
     nb = {n: json.loads((RES / d / "summary.json").read_text()) for n, d in
-          [("01", "01_data_embeddings_retrieval"), ("02", "02_clustering_pca"), ("03", "03_personalization_mmr")]}
+          [("01", "01_data_embeddings_retrieval"), ("02", "02_clustering_pca"), ("03", "03_personalization_mmr"), ("04", "04_text_search")]}
     cat = R.load_catalog()
     N = len(cat)
     E = np.load(P / "embeddings_e5-small.npy")
@@ -62,6 +62,10 @@ def main(out_root=P / "bundle"):
               "history_window": ch["history_window"], "min_distinct_history": ch["min_distinct_history"],
               "candidate_pool": ch["candidate_pool"], "results": ch["results"], "k": nb["02"]["k"],
               "variant_collapse": True, "variant_pool": K.VARIANT_POOL}
+    s4 = nb["04"]["chosen"]
+    assert s4["gate_signal"] == "hybrid_top1" and not s4["personalized"], s4  # the backend implements only this gate
+    params["search"] = {"alpha": s4["alpha"], "gate_signal": s4["gate_signal"], "gate_threshold": s4["gate_threshold"],
+                        "mmr_lambda": s4["mmr_lambda"]}
     assert "variant_collapse" in nb["03"], "notebook 03 must include the S6c.1 variant-collapse evaluation"
     assert params["profile"] == "multi_interest" and params["half_life"] is None, params
 
@@ -74,7 +78,7 @@ def main(out_root=P / "bundle"):
     hf_id, rev, prefix = R.MODELS["e5-small"]
 
     content = E.tobytes() + centroids.tobytes() + json.dumps(params, sort_keys=True).encode() + sha(ROOT / "ml/theme_labels.json").encode() + sha(P / "images.json").encode() + "".join(
-        sha(RES / d / "summary.json") for d in ("01_data_embeddings_retrieval", "02_clustering_pca", "03_personalization_mmr")).encode()
+        sha(RES / d / "summary.json") for d in ("01_data_embeddings_retrieval", "02_clustering_pca", "03_personalization_mmr", "04_text_search")).encode()
     version = time.strftime("%Y%m%d") + "-" + hashlib.sha256(content).hexdigest()[:8]
     out = Path(out_root) / version
     if out.exists():
@@ -172,6 +176,7 @@ def main(out_root=P / "bundle"):
                 "embedding": embed_cases, "tfidf": tfidf_cases, "retrieval": retrieval_cases, "users": users,
                 "newProducts": new_cases, "variantKeyNote": "name + U+241F + brand, each lowercased and whitespace-collapsed", "assignment": assign_cases}
     (out / "fixtures/parity.json").write_text(json.dumps(fixtures, ensure_ascii=False))
+    shutil.copy(RES / "04_text_search/search_parity.json", out / "fixtures/search_parity.json")
 
     files = sorted(p for p in out.rglob("*") if p.is_file())
     manifest = {
@@ -187,7 +192,8 @@ def main(out_root=P / "bundle"):
                      "pca_components.f32": list(pca["components"].shape)},
         "sources": {"catalogManifestSha256": sha(ROOT / "data/catalog_manifest.json"),
                     "notebookSummariesSha256": {k: sha(RES / d / "summary.json") for k, d in
-                                                [("01", "01_data_embeddings_retrieval"), ("02", "02_clustering_pca"), ("03", "03_personalization_mmr")]}},
+                                                [("01", "01_data_embeddings_retrieval"), ("02", "02_clustering_pca"), ("03", "03_personalization_mmr"),
+                                                 ("04", "04_text_search")]}},
         "files": {str(p.relative_to(out)): {"bytes": p.stat().st_size, "sha256": sha(p)} for p in files},
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))
