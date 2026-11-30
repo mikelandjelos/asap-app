@@ -54,6 +54,15 @@ public final class ScanFragment extends Fragment {
         activity().session().addListener(refresh);
     }
 
+    /** Tabs are hidden, not destroyed: refresh Recent when shown again (history may have been cleared). */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden) {
+            renderRecent();
+        }
+    }
+
     @Override
     public void onStop() {
         activity().session().removeListener(refresh);

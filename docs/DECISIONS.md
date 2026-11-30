@@ -401,3 +401,9 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
   - Superseded material goes to the gitignored `.archive/`, listed in `docs/ARCHIVE.md`; git history keeps it. `PRODUCT_DATA_API_EVALUATION.md` stays tracked because it is the protocol behind notebook 00.
   - Diagrams show the planned final state, with no `[...]` status tags.
   - Top-level docs stay short and point to leaf docs.
+
+## D-044 — On-device UI tests against a fake backend (T-012/S3)
+
+- **Date:** 2026-11-30
+- **Decision (user-approved S3):** Espresso tests in `android/app/src/androidTest/` run on the phone against MockWebServer (`mockwebserver3` 5.3.2, test-only, matching OkHttp) on device port 8080, which the debug build already calls. Fixtures are real `/api/v2` responses captured from the backend, without image URLs. `android.injected.androidTest.leaveApksInstalledAfterRun=true` keeps the app and its history installed after a run; the tests back up and restore `history.json`.
+- **Rationale:** protects the existing screens before the T-012 features; no emulator is available (no KVM).
