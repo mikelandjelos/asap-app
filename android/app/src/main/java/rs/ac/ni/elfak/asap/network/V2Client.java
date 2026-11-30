@@ -28,12 +28,14 @@ public final class V2Client {
     private final V2ApiService service;
     private final JsonAdapter<V2ApiModels.ScanQueryResponse> queryAdapter;
     private final JsonAdapter<V2ApiModels.CatalogMap> mapAdapter;
+    private final JsonAdapter<V2ApiModels.SearchQueryResponse> searchAdapter;
 
     V2Client(V2ApiService service) {
         Moshi moshi = new Moshi.Builder().build();
         this.service = service;
         this.queryAdapter = moshi.adapter(V2ApiModels.ScanQueryResponse.class);
         this.mapAdapter = moshi.adapter(V2ApiModels.CatalogMap.class);
+        this.searchAdapter = moshi.adapter(V2ApiModels.SearchQueryResponse.class);
     }
 
     public static V2Client create(String baseUrl) {
@@ -48,6 +50,11 @@ public final class V2Client {
     public CallHandle query(String value, String format, List<V2ApiModels.HistoryEvent> history,
             Callback<V2ApiModels.ScanQueryResponse> callback) {
         return enqueue(service.query(new V2ApiModels.ScanQueryRequest(value, format, history)), queryAdapter,
+                V2ResponseValidator::isUsable, callback);
+    }
+
+    public CallHandle search(String text, Callback<V2ApiModels.SearchQueryResponse> callback) {
+        return enqueue(service.search(new V2ApiModels.SearchQueryRequest(text)), searchAdapter,
                 V2ResponseValidator::isUsable, callback);
     }
 

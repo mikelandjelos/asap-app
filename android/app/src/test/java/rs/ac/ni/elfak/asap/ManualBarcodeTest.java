@@ -44,6 +44,17 @@ public final class ManualBarcodeTest {
     }
 
     @Test
+    public void classifiesBarcodeLikeInputForTheCombinedField() {
+        assertTrue(ManualBarcode.looksLikeBarcode("3560070737048"));
+        assertTrue(ManualBarcode.looksLikeBarcode(" 356 0070-737048 "));
+        assertTrue(ManualBarcode.looksLikeBarcode("123")); // goes to barcode validation: "enter 8, 12 or 13 digits"
+        assertFalse(ManualBarcode.looksLikeBarcode("olive oil"));
+        assertFalse(ManualBarcode.looksLikeBarcode("7up"));
+        assertFalse(ManualBarcode.looksLikeBarcode(" - "));
+        assertFalse(ManualBarcode.looksLikeBarcode(null));
+    }
+
+    @Test
     public void rejectsEmptyInput() {
         assertError(null, ManualBarcode.Error.EMPTY);
         assertError("  - ", ManualBarcode.Error.EMPTY);

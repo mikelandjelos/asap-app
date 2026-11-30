@@ -84,13 +84,36 @@ public final class ScanFragment extends Fragment {
         renderRecent();
     }
 
-    /** Validates the typed barcode locally; only a valid one is sent, exactly like a scan. */
+    /**
+     * One field for both (T-012/S5c): digits, spaces and dashes are a barcode, validated locally and sent exactly like a
+     * scan; anything else is a name search.
+     */
     private void submitManual() {
-        ManualBarcode.Result r = ManualBarcode.parse(manualInput.getText() == null ? null : manualInput.getText().toString());
-        if (!r.isValid()) {
-            manualLayout.setError(getString(errorText(r.error)));
+        String input = manualInput.getText() == null ? "" : manualInput.getText().toString();
+        if (ManualBarcode.looksLikeBarcode(input)) {
+            ManualBarcode.Result r = ManualBarcode.parse(input);
+            if (!r.isValid()) {
+                manualLayout.setError(getString(errorText(r.error)));
+                return;
+            }
+            finishInput();
+            activity().session().open(r.value, r.format);
             return;
         }
+        String text = input.trim();
+        if (text.isEmpty()) {
+            manualLayout.setError(getString(R.string.manual_error_empty));
+            return;
+        }
+        if (text.codePointCount(0, text.length()) < 2) {
+            manualLayout.setError(getString(R.string.manual_error_short));
+            return;
+        }
+        finishInput();
+        activity().session().search(text);
+    }
+
+    private void finishInput() {
         manualLayout.setError(null);
         manualInput.setText(null);
         InputMethodManager imm = (InputMethodManager) requireContext().getSystemService(Context.INPUT_METHOD_SERVICE);
@@ -99,7 +122,6 @@ public final class ScanFragment extends Fragment {
         }
         manualInput.clearFocus();
         showStatus(0);
-        activity().session().open(r.value, r.format);
     }
 
     private static int errorText(ManualBarcode.Error error) {

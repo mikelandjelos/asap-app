@@ -20,6 +20,7 @@ public final class ProductFragment extends Fragment {
 
     private View stateBlock;
     private View productBlock;
+    private View productCard;
     private View progress;
     private ImageView icon;
     private TextView stateTitle;
@@ -45,6 +46,7 @@ public final class ProductFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         stateBlock = view.findViewById(R.id.state_block);
         productBlock = view.findViewById(R.id.product_block);
+        productCard = view.findViewById(R.id.product_card);
         progress = view.findViewById(R.id.state_progress);
         icon = view.findViewById(R.id.state_icon);
         stateTitle = view.findViewById(R.id.state_title);
@@ -83,7 +85,7 @@ public final class ProductFragment extends Fragment {
     }
 
     private void render(ProductUiModel m) {
-        boolean product = m.screen == ProductUiModel.Screen.PRODUCT;
+        boolean product = m.screen == ProductUiModel.Screen.PRODUCT || m.screen == ProductUiModel.Screen.SEARCH_RESULTS;
         productBlock.setVisibility(product ? View.VISIBLE : View.GONE);
         stateBlock.setVisibility(product ? View.GONE : View.VISIBLE);
         if (product) {
@@ -103,7 +105,14 @@ public final class ProductFragment extends Fragment {
                 if (getView() != null) {
                     getView().scrollTo(0, 0);
                 }
-                set(R.string.state_loading_title, getString(R.string.state_loading_message, m.barcode), R.drawable.ic_product);
+                if (m.query != null) {
+                    set(getString(R.string.search_loading_title), getString(R.string.search_quoted, m.query), R.drawable.ic_product);
+                } else {
+                    set(R.string.state_loading_title, getString(R.string.state_loading_message, m.barcode), R.drawable.ic_product);
+                }
+                break;
+            case SEARCH_EMPTY:
+                set(getString(R.string.search_empty_title, m.query), getString(R.string.search_empty_message), R.drawable.ic_search_off);
                 break;
             case NOT_FOUND:
                 set(R.string.state_not_found_title, getString(R.string.state_not_found_message, m.barcode), R.drawable.ic_search_off);
@@ -126,12 +135,28 @@ public final class ProductFragment extends Fragment {
     }
 
     private void set(int title, String message, int iconRes) {
+        set(getString(title), message, iconRes);
+    }
+
+    private void set(CharSequence title, String message, int iconRes) {
         stateTitle.setText(title);
         stateMessage.setText(message);
         icon.setImageResource(iconRes);
     }
 
     private void renderProduct(ProductUiModel m) {
+        boolean search = m.screen == ProductUiModel.Screen.SEARCH_RESULTS;
+        productCard.setVisibility(search ? View.GONE : View.VISIBLE);
+        attribution.setText(m.attribution);
+        if (search) {
+            if (getView() != null) {
+                getView().scrollTo(0, 0);
+            }
+            resultsTitle.setText(getString(R.string.search_results_title, m.query));
+            resultsSubtitle.setText(R.string.search_results_subtitle);
+            renderRows(m);
+            return;
+        }
         name.setText(m.name);
         ImageLoader.get().load(m.imageUrl, image, R.drawable.ic_image_placeholder);
         showOrHide(details, m.details);
@@ -139,7 +164,6 @@ public final class ProductFragment extends Fragment {
         theme.setText(m.theme);
         theme.setContentDescription(getString(R.string.theme_description, m.theme));
         meta.setText(getString(R.string.product_meta, m.barcode, m.source));
-        attribution.setText(m.attribution);
         switch (m.resultsKind) {
             case PERSONAL:
                 resultsTitle.setText(R.string.mode_personal);
@@ -154,6 +178,10 @@ public final class ProductFragment extends Fragment {
                 resultsTitle.setText(R.string.mode_empty);
                 resultsSubtitle.setText(R.string.results_empty_subtitle);
         }
+        renderRows(m);
+    }
+
+    private void renderRows(ProductUiModel m) {
         resultsList.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (ProductUiModel.Row row : m.rows) {

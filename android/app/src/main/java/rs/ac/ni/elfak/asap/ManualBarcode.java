@@ -29,6 +29,23 @@ public final class ManualBarcode {
     private ManualBarcode() {
     }
 
+    /** True when the input has a digit and only digits, spaces and dashes: the Scan field treats it as a barcode. */
+    public static boolean looksLikeBarcode(String input) {
+        if (input == null) {
+            return false;
+        }
+        boolean digit = false;
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            if (c >= '0' && c <= '9') {
+                digit = true;
+            } else if (c != '-' && !Character.isWhitespace(c)) {
+                return false;
+            }
+        }
+        return digit;
+    }
+
     public static Result parse(String input) {
         String value = input == null ? "" : input.replaceAll("[\\s-]", "");
         if (value.isEmpty()) {

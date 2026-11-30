@@ -1,0 +1,1 @@
+{"query":"kafa","recommendations":{"status":"EMPTY","mode":"GENERIC_SEMANTIC","historyState":"NOT_USED","pipelineVersion":"20261130-933b4ef0","diversification":{"method":"MMR","lambda":0.7},"items":[]},"attribution":"Contains data from Open Food Facts, available under the Open Database License (ODbL 1.0)."}

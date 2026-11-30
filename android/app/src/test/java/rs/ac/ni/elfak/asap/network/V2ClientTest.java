@@ -53,6 +53,46 @@ public class V2ClientTest {
         assertEquals("/api/v2/catalog-map", service.catalogMap().request().url().encodedPath());
     }
 
+    public static final String SEARCH = "{\"query\":\"energy drink\",\"recommendations\":{\"status\":\"RESULTS\","
+            + "\"mode\":\"GENERIC_SEMANTIC\",\"historyState\":\"NOT_USED\",\"pipelineVersion\":\"20261130-933b4ef0\","
+            + "\"diversification\":{\"method\":\"MMR\",\"lambda\":0.7},\"items\":["
+            + "{\"rank\":1,\"product\":{\"id\":\"off:9\",\"barcode\":{\"value\":\"9002490100070\",\"format\":\"EAN_13\"},"
+            + "\"name\":\"Red bull\",\"brand\":\"Red Bull\"},\"theme\":{\"id\":3,\"label\":\"Energy drinks\"},"
+            + "\"evidence\":{\"score\":0.86,\"scoreType\":\"SEARCH_HYBRID_RELEVANCE\",\"modelVersion\":\"e5@614241f\"}}]},"
+            + "\"attribution\":\"Contains data from Open Food Facts\"}";
+
+    public static final String SEARCH_EMPTY = "{\"query\":\"kafa\",\"recommendations\":{\"status\":\"EMPTY\","
+            + "\"mode\":\"GENERIC_SEMANTIC\",\"historyState\":\"NOT_USED\",\"pipelineVersion\":\"20261130-933b4ef0\","
+            + "\"diversification\":{\"method\":\"MMR\",\"lambda\":0.7},\"items\":[]},"
+            + "\"attribution\":\"Contains data from Open Food Facts\"}";
+
+    private static V2ApiModels.SearchQueryResponse parseSearch(String json) throws Exception {
+        return new Moshi.Builder().build().adapter(V2ApiModels.SearchQueryResponse.class).fromJson(json);
+    }
+
+    @Test
+    public void searchRequestHasTextOnlyAndItsOwnPath() throws Exception {
+        V2ApiService service = new Retrofit.Builder().baseUrl("https://example.invalid/")
+                .addConverterFactory(MoshiConverterFactory.create(new Moshi.Builder().build())).build()
+                .create(V2ApiService.class);
+        Request request = service.search(new V2ApiModels.SearchQueryRequest("olive oil")).request();
+        Buffer body = new Buffer();
+        request.body().writeTo(body);
+        assertEquals("/api/v2/search-queries", request.url().encodedPath());
+        assertEquals("{\"text\":\"olive oil\"}", body.readUtf8());
+    }
+
+    @Test
+    public void acceptsGenericSearchResultsAndEmptyAndRejectsMisleadingOnes() throws Exception {
+        assertTrue(V2ResponseValidator.isUsable(parseSearch(SEARCH)));
+        assertTrue(V2ResponseValidator.isUsable(parseSearch(SEARCH_EMPTY)));
+        assertFalse(V2ResponseValidator.isUsable(parseSearch(SEARCH.replace("GENERIC_SEMANTIC", "PERSONALIZED_HISTORY"))));
+        assertFalse(V2ResponseValidator.isUsable(parseSearch(SEARCH.replace("\"NOT_USED\"", "\"COLD_START\""))));
+        assertFalse(V2ResponseValidator.isUsable(parseSearch(SEARCH.replace("\"query\":\"energy drink\"", "\"query\":\" \""))));
+        assertFalse(V2ResponseValidator.isUsable(parseSearch(SEARCH.replace("\"rank\":1", "\"rank\":2"))));
+        assertFalse(V2ResponseValidator.isUsable(parseSearch(SEARCH_EMPTY.replace("\"EMPTY\"", "\"RESULTS\""))));
+    }
+
     @Test
     public void acceptsValidKnownResponseAndRejectsMisleadingOnes() throws Exception {
         assertTrue(V2ResponseValidator.isUsable(parse(KNOWN)));
@@ -95,6 +135,11 @@ public class V2ClientTest {
         V2Client client = new V2Client(new V2ApiService() {
             @Override
             public Call<ResponseBody> query(V2ApiModels.ScanQueryRequest request) {
+                return new StubCall(response);
+            }
+
+            @Override
+            public Call<ResponseBody> search(V2ApiModels.SearchQueryRequest request) {
                 return new StubCall(response);
             }
 

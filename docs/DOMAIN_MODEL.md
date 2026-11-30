@@ -17,7 +17,7 @@ Diagram: `diagrams/domain-model.puml` (final state). Wire format: `V2_CONTRACT.m
   - `historyState` is `NOT_USED` / `COLD_START` / `APPLIED`.
   - Also carries the pipeline version and MMR λ.
 - **Ranked product:** contiguous one-based rank, a product, its theme, and evidence (raw score, score type, model version). Scores are never shown as percentages. ⏳ An explanation: `SAME_THEME`, `SIMILAR_TO_QUERY` or `BECAUSE_YOU_VIEWED` + related product.
-- **Request:** a barcode, ⏳ or a text query, plus optional history.
+- **Request:** a barcode plus optional history, or a text query (search, never personalized).
 
 ## Device context (anonymous, on the phone)
 

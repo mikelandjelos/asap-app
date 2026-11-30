@@ -35,6 +35,21 @@ public final class V2ApiModels {
         }
     }
 
+    /** Text search by name (T-012/S5c); not personalized, so no history. */
+    public static final class SearchQueryRequest {
+        public final String text;
+
+        public SearchQueryRequest(String text) {
+            this.text = text;
+        }
+    }
+
+    public static final class SearchQueryResponse {
+        public String query;
+        public RecommendationOutcome recommendations;
+        public String attribution;
+    }
+
     public static final class HistoryEvent {
         public String id;
         public String productId;

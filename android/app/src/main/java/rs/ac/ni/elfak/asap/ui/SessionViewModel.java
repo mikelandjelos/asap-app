@@ -47,6 +47,23 @@ public final class SessionViewModel extends AndroidViewModel {
                         }
                     });
                 },
+                (text, callback) -> {
+                    long started = SystemClock.elapsedRealtime();
+                    return client.search(text, new V2Client.Callback<V2ApiModels.SearchQueryResponse>() {
+                        @Override
+                        public void onSuccess(V2ApiModels.SearchQueryResponse response) {
+                            Log.i(TAG, "search status=" + response.recommendations.status
+                                    + " ms=" + (SystemClock.elapsedRealtime() - started));
+                            callback.onSuccess(response);
+                        }
+
+                        @Override
+                        public void onFailure(ScanQueryClient.Failure failure) {
+                            Log.i(TAG, "search failure=" + failure.kind() + " ms=" + (SystemClock.elapsedRealtime() - started));
+                            callback.onFailure(failure);
+                        }
+                    });
+                },
                 HistoryStore.create(application.getFilesDir()),
                 main::post);
     }

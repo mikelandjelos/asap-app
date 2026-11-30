@@ -47,6 +47,43 @@ public class ScanSessionTest {
         session.addListener(s -> phases.add(s.phase));
     }
 
+    @Test
+    public void searchIsDeliveredRecordsNothingAndRetriesTheSameText() throws Exception {
+        List<String> texts = new ArrayList<>();
+        List<ScanSession.SearchCallback> callbacks = new ArrayList<>();
+        ScanSession s = new ScanSession((value, format, h, callback) -> () -> { }, (text, callback) -> {
+            texts.add(text);
+            callbacks.add(callback);
+            return () -> { };
+        }, history, Runnable::run);
+        s.search("dog food");
+        assertEquals(ScanSession.Phase.LOADING, s.state().phase);
+        assertEquals("dog food", s.state().query);
+        callbacks.get(0).onFailure(rs.ac.ni.elfak.asap.network.ScanQueryClient.Failure.transport());
+        assertEquals(ScanSession.Phase.FAILED, s.state().phase);
+        s.retry();
+        assertEquals(java.util.Arrays.asList("dog food", "dog food"), texts);
+        V2ApiModels.SearchQueryResponse r = new V2ApiModels.SearchQueryResponse();
+        r.query = "dog food";
+        callbacks.get(1).onSuccess(r);
+        assertEquals(ScanSession.Phase.LOADED, s.state().phase);
+        assertEquals(r, s.state().search);
+        assertTrue(history.entries().isEmpty()); // a search opens no single product
+        V2ApiModels.SearchQueryResponse stale = new V2ApiModels.SearchQueryResponse();
+        callbacks.get(0).onSuccess(stale); // the first attempt's late callback is ignored
+        assertEquals(r, s.state().search);
+    }
+
+    @Test
+    public void scanAfterSearchClearsTheQuery() {
+        ScanSession s = new ScanSession((value, format, h, callback) -> () -> { }, (text, callback) -> () -> { },
+                history, Runnable::run);
+        s.search("tea");
+        s.open("3017620422003", "EAN_13");
+        assertEquals(null, s.state().query);
+        assertEquals("3017620422003", s.state().barcode);
+    }
+
     static V2ApiModels.ScanQueryResponse known(String id) {
         V2ApiModels.ScanQueryResponse r = new V2ApiModels.ScanQueryResponse();
         r.product = new V2ApiModels.ProductOutcome();

@@ -11,7 +11,11 @@ import rs.ac.ni.elfak.asap.network.V2ApiModels;
 /** Pure mapping from a {@link ScanSession.State} to what the Product screen shows (unit-tested, no Android types). */
 public final class ProductUiModel {
 
-    public enum Screen { NONE, LOADING, PRODUCT, NOT_FOUND, UNAVAILABLE, OFFLINE, SERVER_ERROR, INVALID_RESPONSE }
+    public enum Screen {
+        NONE, LOADING, PRODUCT, NOT_FOUND, UNAVAILABLE, OFFLINE, SERVER_ERROR, INVALID_RESPONSE,
+        /** Text search (T-012/S5c): ranked catalog products, or no close matches. */
+        SEARCH_RESULTS, SEARCH_EMPTY
+    }
 
     public enum ResultsKind { PERSONAL, SIMILAR, EMPTY }
 
@@ -50,10 +54,20 @@ public final class ProductUiModel {
     public final List<Row> rows;
     public final String attribution;
     public final String imageUrl;
+    /** The search text for search screens and search loading/failure; null for barcode screens. */
+    public final String query;
 
     private ProductUiModel(Screen screen, String barcode, boolean retry, Integer httpStatus, String name, String details,
             String description, String theme, String source, ResultsKind resultsKind, int historyUsed, List<Row> rows,
             String attribution, String imageUrl) {
+        this(screen, barcode, retry, httpStatus, name, details, description, theme, source, resultsKind, historyUsed, rows,
+                attribution, imageUrl, null);
+    }
+
+    private ProductUiModel(Screen screen, String barcode, boolean retry, Integer httpStatus, String name, String details,
+            String description, String theme, String source, ResultsKind resultsKind, int historyUsed, List<Row> rows,
+            String attribution, String imageUrl, String query) {
+        this.query = query;
         this.screen = screen;
         this.barcode = barcode;
         this.retry = retry;
@@ -76,6 +90,9 @@ public final class ProductUiModel {
     }
 
     public static ProductUiModel from(ScanSession.State state) {
+        if (state.query != null) {
+            return fromSearch(state);
+        }
         switch (state.phase) {
             case LOADING:
                 return simple(Screen.LOADING, state.barcode, false, null);
@@ -86,6 +103,42 @@ public final class ProductUiModel {
             default:
                 return simple(Screen.NONE, null, false, null);
         }
+    }
+
+    private static ProductUiModel fromSearch(ScanSession.State state) {
+        String q = state.query.trim().replaceAll("\\s+", " ");
+        switch (state.phase) {
+            case LOADING:
+                return searchState(Screen.LOADING, q, false, null);
+            case FAILED:
+                ProductUiModel f = failure(null, state.failure);
+                return searchState(f.screen, q, f.retry, f.httpStatus);
+            default:
+                V2ApiModels.SearchQueryResponse r = state.search;
+                List<Row> rows = rows(r.recommendations);
+                if (rows.isEmpty()) {
+                    return searchState(Screen.SEARCH_EMPTY, r.query, false, null);
+                }
+                return new ProductUiModel(Screen.SEARCH_RESULTS, null, false, null, null, null, null, null, null,
+                        ResultsKind.SIMILAR, 0, Collections.unmodifiableList(rows), r.attribution, null, r.query);
+        }
+    }
+
+    private static ProductUiModel searchState(Screen screen, String query, boolean retry, Integer status) {
+        return new ProductUiModel(screen, null, retry, status, null, null, null, null, null, null, 0,
+                Collections.<Row>emptyList(), null, null, query);
+    }
+
+    private static List<Row> rows(V2ApiModels.RecommendationOutcome rec) {
+        List<Row> rows = new ArrayList<>();
+        if (rec.items != null) {
+            for (V2ApiModels.Item item : rec.items) {
+                V2ApiModels.Summary s = item.product;
+                rows.add(new Row(item.rank, s.name, join(s.brand, s.category), item.theme.label,
+                        s.barcode == null ? null : s.barcode.value, s.barcode == null ? null : s.barcode.format, s.imageUrl));
+            }
+        }
+        return rows;
     }
 
     private static ProductUiModel failure(String barcode, ScanQueryClient.Failure failure) {
@@ -107,14 +160,7 @@ public final class ProductUiModel {
             return simple(Screen.UNAVAILABLE, barcode, true, null);
         }
         V2ApiModels.ProductData p = r.product.data;
-        List<Row> rows = new ArrayList<>();
-        if (r.recommendations.items != null) {
-            for (V2ApiModels.Item item : r.recommendations.items) {
-                V2ApiModels.Summary s = item.product;
-                rows.add(new Row(item.rank, s.name, join(s.brand, s.category), item.theme.label,
-                        s.barcode == null ? null : s.barcode.value, s.barcode == null ? null : s.barcode.format, s.imageUrl));
-            }
-        }
+        List<Row> rows = rows(r.recommendations);
         ResultsKind kind = rows.isEmpty() ? ResultsKind.EMPTY
                 : "PERSONALIZED_HISTORY".equals(r.recommendations.mode) ? ResultsKind.PERSONAL : ResultsKind.SIMILAR;
         return new ProductUiModel(Screen.PRODUCT, barcode, false, null, p.name, join(p.brand, p.category), p.description,

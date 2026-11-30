@@ -11,7 +11,8 @@ import rs.ac.ni.elfak.asap.network.V2ApiModels;
 /**
  * Holds the current scan query state for all screens. Only the newest request may deliver (stale callbacks are
  * dropped, the previous call is cancelled); a {@code PRODUCT_VIEWED} event is recorded only after a KNOWN product
- * is delivered (DOMAIN_MODEL.md).
+ * is delivered (DOMAIN_MODEL.md). A text search (T-012/S5c) shares the phases; it records nothing, because no single
+ * product was opened.
  */
 public final class ScanSession {
 
@@ -23,12 +24,22 @@ public final class ScanSession {
         public final String barcode;
         public final V2ApiModels.ScanQueryResponse response;
         public final ScanQueryClient.Failure failure;
+        /** Non-null for a text search; then {@code barcode} and {@code response} are null. */
+        public final String query;
+        public final V2ApiModels.SearchQueryResponse search;
 
         State(Phase phase, String barcode, V2ApiModels.ScanQueryResponse response, ScanQueryClient.Failure failure) {
+            this(phase, barcode, response, failure, null, null);
+        }
+
+        State(Phase phase, String barcode, V2ApiModels.ScanQueryResponse response, ScanQueryClient.Failure failure,
+                String query, V2ApiModels.SearchQueryResponse search) {
             this.phase = phase;
             this.barcode = barcode;
             this.response = response;
             this.failure = failure;
+            this.query = query;
+            this.search = search;
         }
     }
 
@@ -42,6 +53,17 @@ public final class ScanSession {
                 Callback callback);
     }
 
+    /** Port of {@code V2Client.search}. */
+    public interface SearchApi {
+        ScanQueryClient.CallHandle search(String text, SearchCallback callback);
+    }
+
+    public interface SearchCallback {
+        void onSuccess(V2ApiModels.SearchQueryResponse response);
+
+        void onFailure(ScanQueryClient.Failure failure);
+    }
+
     public interface Callback {
         void onSuccess(V2ApiModels.ScanQueryResponse response);
 
@@ -49,6 +71,7 @@ public final class ScanSession {
     }
 
     private final Api api;
+    private final SearchApi searchApi;
     private final HistoryStore history;
     private final Executor main;
     private final List<Listener> listeners = new ArrayList<>();
@@ -58,6 +81,11 @@ public final class ScanSession {
     private String lastFormat;
 
     public ScanSession(Api api, HistoryStore history, Executor main) {
+        this(api, null, history, main);
+    }
+
+    public ScanSession(Api api, SearchApi searchApi, HistoryStore history, Executor main) {
+        this.searchApi = searchApi;
         this.api = api;
         this.history = history;
         this.main = main;
@@ -135,9 +163,46 @@ public final class ScanSession {
         }
     }
 
+    /** Searches catalog products by name; the text is sent as typed (the backend normalizes it). */
+    public void search(String text) {
+        if (searchApi == null) {
+            return;
+        }
+        cancel();
+        Object token = new Object();
+        active = token;
+        publish(new State(Phase.LOADING, null, null, null, text, null));
+        ScanQueryClient.CallHandle handle = searchApi.search(text, new SearchCallback() {
+            @Override
+            public void onSuccess(V2ApiModels.SearchQueryResponse response) {
+                main.execute(() -> {
+                    if (active == token) {
+                        active = null;
+                        publish(new State(Phase.LOADED, null, null, null, text, response));
+                    }
+                });
+            }
+
+            @Override
+            public void onFailure(ScanQueryClient.Failure failure) {
+                main.execute(() -> {
+                    if (active == token) {
+                        active = null;
+                        publish(new State(Phase.FAILED, null, null, failure, text, null));
+                    }
+                });
+            }
+        });
+        if (active == token) {
+            activeHandle = handle;
+        }
+    }
+
     /** Repeats the last request (error state "Try again"). */
     public void retry() {
-        if (state.barcode != null && lastFormat != null) {
+        if (state.query != null) {
+            search(state.query);
+        } else if (state.barcode != null && lastFormat != null) {
             open(state.barcode, lastFormat);
         }
     }

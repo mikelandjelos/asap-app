@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S5b accepted and committed (bundle `20261130-933b4ef0`). S5c (app: one field for barcode or name) approved and in progress.
+T-012/S5 (text search) is complete and committed. T-012/S6 (recommendation explanations) is planned and awaits approval.
 
 ## Environment notes
 

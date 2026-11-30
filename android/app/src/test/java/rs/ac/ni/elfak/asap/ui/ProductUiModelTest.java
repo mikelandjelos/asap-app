@@ -24,6 +24,46 @@ public class ProductUiModelTest {
         return c.newInstance(phase, barcode, r, f);
     }
 
+    private static ScanSession.State searchState(ScanSession.Phase phase, String query, V2ApiModels.SearchQueryResponse r,
+            ScanQueryClient.Failure f) throws Exception {
+        Constructor<ScanSession.State> c = ScanSession.State.class.getDeclaredConstructor(ScanSession.Phase.class,
+                String.class, V2ApiModels.ScanQueryResponse.class, ScanQueryClient.Failure.class, String.class,
+                V2ApiModels.SearchQueryResponse.class);
+        c.setAccessible(true);
+        return c.newInstance(phase, null, null, f, query, r);
+    }
+
+    private static V2ApiModels.SearchQueryResponse parseSearch(String json) throws Exception {
+        return new Moshi.Builder().build().adapter(V2ApiModels.SearchQueryResponse.class).fromJson(json);
+    }
+
+    @Test
+    public void searchResultsUseTheResultRowsWithoutAProductCard() throws Exception {
+        ProductUiModel m = ProductUiModel.from(searchState(ScanSession.Phase.LOADED, "energy  drink ", parseSearch(V2ClientTest.SEARCH), null));
+        assertEquals(ProductUiModel.Screen.SEARCH_RESULTS, m.screen);
+        assertEquals("energy drink", m.query);
+        assertNull(m.name);
+        assertEquals(1, m.rows.size());
+        assertEquals("Red bull", m.rows.get(0).title);
+        assertEquals("9002490100070", m.rows.get(0).barcodeValue);
+        assertEquals("Contains data from Open Food Facts", m.attribution);
+    }
+
+    @Test
+    public void emptySearchLoadingAndFailuresKeepTheQuery() throws Exception {
+        ProductUiModel empty = ProductUiModel.from(searchState(ScanSession.Phase.LOADED, "kafa", parseSearch(V2ClientTest.SEARCH_EMPTY), null));
+        assertEquals(ProductUiModel.Screen.SEARCH_EMPTY, empty.screen);
+        assertEquals("kafa", empty.query);
+        assertFalse(empty.retry);
+        ProductUiModel loading = ProductUiModel.from(searchState(ScanSession.Phase.LOADING, " dog   food", null, null));
+        assertEquals(ProductUiModel.Screen.LOADING, loading.screen);
+        assertEquals("dog food", loading.query);
+        ProductUiModel offline = ProductUiModel.from(searchState(ScanSession.Phase.FAILED, "tea", null, ScanQueryClient.Failure.transport()));
+        assertEquals(ProductUiModel.Screen.OFFLINE, offline.screen);
+        assertEquals("tea", offline.query);
+        assertTrue(offline.retry);
+    }
+
     private static V2ApiModels.ScanQueryResponse parse(String json) throws Exception {
         return new Moshi.Builder().build().adapter(V2ApiModels.ScanQueryResponse.class).fromJson(json);
     }

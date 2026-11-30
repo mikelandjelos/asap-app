@@ -53,6 +53,7 @@ public final class MainFlowTest {
 
     private MockWebServer server;
     private volatile String scanFixture = "scan_known.json";
+    private volatile String searchFixture = "search_results.json";
     private File history;
     private File backup;
 
@@ -74,6 +75,9 @@ public final class MainFlowTest {
                 }
                 if (path.equals("/api/v2/scan-queries")) {
                     return json(fixture(scanFixture));
+                }
+                if (path.equals("/api/v2/search-queries")) {
+                    return json(fixture(searchFixture));
                 }
                 return new MockResponse.Builder().code(404).build();
             }
@@ -123,6 +127,35 @@ public final class MainFlowTest {
             onView(withId(R.id.manual_button)).perform(click());
             waitFor(withText(R.string.manual_error_check));
             assertEquals(0, server.getRequestCount());
+        }
+    }
+
+    @Test
+    public void searchByNameShowsResultsAndOpensOne() throws IOException {
+        server.start(PORT);
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.manual_input)).perform(typeText("energy drink"), closeSoftKeyboard());
+            onView(withId(R.id.manual_button)).perform(click());
+            waitFor(allOf(withId(R.id.results_title), withText("Results for “energy drink”")));
+            onView(withId(R.id.product_card)).check(matches(withEffectiveVisibility(Visibility.GONE)));
+            Matcher<View> first = allOf(withText("Red bull"), isDescendantOfA(withId(R.id.results_list)));
+            onView(first).check(matches(isDisplayed()));
+            onView(first).perform(click()); // the fake backend answers any barcode with the known fixture
+            waitFor(allOf(withId(R.id.product_name), withText(NAME)));
+            onView(withId(R.id.product_card)).check(matches(isDisplayed()));
+        }
+    }
+
+    @Test
+    public void searchWithoutCloseMatchesShowsAHelpfulMessage() throws IOException {
+        searchFixture = "search_empty.json";
+        server.start(PORT);
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.manual_input)).perform(typeText("kafa"), closeSoftKeyboard());
+            onView(withId(R.id.manual_button)).perform(click());
+            waitFor(allOf(withId(R.id.state_title), withText("No close matches for “kafa”")));
+            onView(withId(R.id.state_message)).check(matches(withText(R.string.search_empty_message)));
+            onView(withId(R.id.state_retry)).check(matches(withEffectiveVisibility(Visibility.GONE)));
         }
     }
 

@@ -35,12 +35,23 @@ final class V2ResponseValidator {
                 && p.theme != null && nonBlank(p.theme.label) && finite(p.mapPosition) && optionalImage(p.imageUrl);
     }
 
+    /** Search results are generic (never personalized); EMPTY means no close matches. */
+    static boolean isUsable(V2ApiModels.SearchQueryResponse r) {
+        return r != null && nonBlank(r.query) && nonBlank(r.attribution) && r.recommendations != null
+                && "GENERIC_SEMANTIC".equals(r.recommendations.mode) && "NOT_USED".equals(r.recommendations.historyState)
+                && nonBlank(r.recommendations.pipelineVersion) && validItems(r.recommendations, null);
+    }
+
     private static boolean validRecommendations(V2ApiModels.RecommendationOutcome rec, String productId) {
         boolean personalized = "PERSONALIZED_HISTORY".equals(rec.mode) && "APPLIED".equals(rec.historyState);
         boolean generic = "GENERIC_SEMANTIC".equals(rec.mode) && "COLD_START".equals(rec.historyState);
         if (!(personalized || generic) || !nonBlank(rec.pipelineVersion)) {
             return false;
         }
+        return validItems(rec, productId);
+    }
+
+    private static boolean validItems(V2ApiModels.RecommendationOutcome rec, String productId) {
         List<V2ApiModels.Item> items = rec.items == null ? Collections.<V2ApiModels.Item>emptyList() : rec.items;
         if ("EMPTY".equals(rec.status)) {
             return items.isEmpty();
