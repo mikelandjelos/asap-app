@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S4 accepted and committed. T-012/S5 (text search + notebook 04) is planned and awaits approval.
+T-012/S5a accepted and committed. S5b (backend search endpoint) approved and in progress.
 
 ## Environment notes
 

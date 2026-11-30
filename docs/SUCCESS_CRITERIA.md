@@ -15,7 +15,8 @@ Targets the project is judged against (T-012/S2, D-043). Notebook rules were dec
 | MMR | Relevance loss vs λ = 1 (rule: smallest λ keeping ≥ 95 % tuning nDCG@10); diversity gain | ≤ 5 % loss, higher diversity | Notebook 03 | ✅ λ = 0.7: −1.3 % nDCG@10; ILD 0.105 → 0.119, clusters in top 10 1.9 → 2.3 |
 | Latency | Phone request → validated response | p95 < 1 s for catalog products, < 3 s with live lookup | Phone log (`AsapTiming`) | ✅ Catalog 45–170 ms (n = 10); live 0.4–2.0 s (n = 4) |
 | Latency | Backend AI pipeline per request | p95 < 50 ms | Notebook 03 | ✅ p95 15 ms |
-| Text search | Typed-name query quality | Rule declared in notebook 04 before its run (T-012/S5) | Notebook 04 | Not built |
+| Text search | nDCG@10 (category queries) and MRR (known-item queries), hybrid vs single methods | α chosen on tuning; reported with paired bootstrap CIs (notebook 04 rule) | Notebook 04 | ✅ α = 0.8: MRR 0.787, better than TF-IDF (+0.058, CI [0.047, 0.071]) and e5 (+0.022); category nDCG@10 0.789, tied with TF-IDF (CI [−0.025, 0.006]) |
+| Text search | "No results" gate keeps real queries, rejects nonsense | ≥ 95 % real kept on tuning; nonsense rate reported | Notebook 04 | ✅ Test: 0 % nonsense accepted, 6.8 % real queries rejected |
 | Feedback | Effect of like/dislike on ranking | Rule declared in the notebook 03 extension (T-012/S7) | Notebook 03 | Not built |
 | User test | Task success (scan, open, search, rate) | ≥ 80 % of tasks without help | User test | Not run (after the report, D-040) |
 | User test | Usability (SUS) | ≥ 68 (average usability) | User test | Not run |

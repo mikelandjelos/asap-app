@@ -189,6 +189,13 @@ python3 -m venv .venv && .venv/bin/pip install -r ml/requirements.txt --extra-in
   notebooks/01_data_embeddings_retrieval.ipynb    # ~10 min CPU; writes data/processed/{embeddings_e5-small.npy,models/e5-small/}
 ```
 
+Notebook 04 (text search, ~1 min; needs notebook 01's embeddings and ONNX model):
+
+```sh
+.venv/bin/python ml/build_nb04.py
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/04_text_search.ipynb
+```
+
 Runtime bundle for the backend (after notebooks 01–03 have run):
 
 ```sh

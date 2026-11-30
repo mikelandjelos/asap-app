@@ -407,3 +407,10 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Date:** 2026-11-30
 - **Decision (user-approved S3):** Espresso tests in `android/app/src/androidTest/` run on the phone against MockWebServer (`mockwebserver3` 5.3.2, test-only, matching OkHttp) on device port 8080, which the debug build already calls. Fixtures are real `/api/v2` responses captured from the backend, without image URLs. `android.injected.androidTest.leaveApksInstalledAfterRun=true` keeps the app and its history installed after a run; the tests back up and restore `history.json`.
 - **Rationale:** protects the existing screens before the T-012 features; no emulator is available (no KVM).
+
+## D-045 — Text search settings from notebook 04 (T-012/S5a)
+
+- **Date:** 2026-11-30
+- **Decision (pre-declared notebook rules; user decisions: search is not personalized, one combined field):** typed queries use the hybrid score with **α = 0.8** (product-to-product similarity keeps α = 0.9, D-030), a "no results" gate on the **top-1 hybrid score ≥ 0.756**, variant collapse, and **MMR λ = 0.7**. The values go into the next runtime bundle version in S5b.
+- **Evidence:** `notebooks/04_text_search.ipynb`; test MRR 0.787 (better than both single methods), category nDCG@10 tied with char TF-IDF, 0 % nonsense accepted and 6.8 % real queries rejected.
+- **Limitation:** catalog-derived relevance favours lexical matching; the gate rejects some cross-lingual (e.g. Serbian) queries.
