@@ -1,30 +1,44 @@
-# ASAP
+# ASAP — Automatska Semantička Analiza Proizvoda
 
-**Automatska Semantička Analiza Proizvoda** je mobilna AI aplikacija: korisnik skenira barkod proizvoda, dobija podatke o proizvodu i personalizovane, raznovrsne preporuke sličnih proizvoda.
+Kupac u prodavnici često drži proizvod o kojem ne zna dovoljno: deklaracija je na stranom jeziku, a slični proizvodi
+drugih brendova nisu na vidiku. Postojeće aplikacije za skeniranje uglavnom ocenjuju sastav, a aplikacije trgovinskih
+lanaca vezane su za jednu prodavnicu i nalog. **ASAP** je Android aplikacija koja posle skeniranja barkoda (ili
+upisa cifara ili naziva) prikazuje podatke o proizvodu i deset raznovrsnih sličnih proizvoda, a posle tri pregledana
+proizvoda i lične preporuke sa kratkim objašnjenjem.
 
-AI MVP je završen i proveren na telefonu (`docs/MVP_VERIFICATION.md`):
-- **Android** (Java/XML, Material 3): skeniranje, proizvod sa slikom, preporuke, analitika i istorija.
-- **Backend** (Spring Boot, `/api/v2`): katalog od 10.000 proizvoda; hibridna semantička pretraga (e5-small + char TF-IDF); k-means teme; personalizacija na osnovu istorije; MMR diversifikacija; PCA mapa tema; živo razrešavanje preko Open Food Facts i UPCitemdb.
-- **ML** (`ml/`, `notebooks/`): ponovljivi notebook-ovi 00–03 za svaku AI/statističku komponentu.
+Proizvodi su predstavljeni po značenju: hibridna sličnost kombinuje višejezične semantičke vektore
+(*multilingual-e5-small*, ONNX u Java backend-u) i karakterski TF-IDF. Katalog od 40.000 proizvoda izabran je iz
+otvorenih izvoza Open Food, Beauty, Pet Food i Products Facts; proizvodi van kataloga razrešavaju se uživo (Open Food
+Facts, UPCitemdb). Sferični k-means deli katalog u 150 kategorija, PCA ih prikazuje na mapi „you vs themes“,
+personalizacija koristi profil sa više interesovanja sa vremenskim opadanjem i ocenama 👍/👎, a MMR obezbeđuje
+raznovrsnost. pgvector (HNSW) je prva faza pretrage, uz egzaktno preračunavanje kandidata. Istorija ostaje na
+telefonu; server ne čuva ništa o korisniku.
 
-Pregled stanja je u [`docs/SNAPSHOT_2026-11-29.md`](docs/SNAPSHOT_2026-11-29.md), plan rada u [`TODO.md`](TODO.md), a operativna dokumentacija počinje u [`docs/README.md`](docs/README.md). Pravila za agente su u [`AGENTS.md`](AGENTS.md).
+Svaki parametar bira se u ponovljivim Jupyter notebook-ovima (00–07) po pravilu zapisanom pre pokretanja, a Java
+implementacija proverava se prema Python referenci. Hibridna pretraga je bolja od oba pojedinačna metoda
+(nDCG@10 0,328 prema 0,318 i 0,302, 95 % CI razlike > 0), personalizacija i ocene daju mali ali statistički značajan
+dobitak, MMR gubi 1,7 % relevantnosti uz veću raznovrsnost, objašnjenja su verna rangiranju, a backend odgovara za
+p95 24 ms. CNN čitač barkoda na telefonu je planiran; do tada se koristi Google Code Scanner.
+
+## Struktura
+
+| Deo | Sadržaj |
+|---|---|
+| `android/` | aplikacija (Java/XML, Material 3) |
+| `backend/` | Spring Boot servis, `/api/v2` |
+| `ml/`, `notebooks/` | offline *pipeline*: katalog, vektori, kategorije, evaluacija, izvoz paketa |
+| `report/` | izveštaj (LaTeX, srpski) |
+| `docs/` | stanje, odluke, arhitektura, uputstva; počinje od [`docs/README.md`](docs/README.md) |
+
+Rad se vodi u [`TODO.md`](TODO.md); pravila za agente su u [`AGENTS.md`](AGENTS.md).
 
 ## Pokretanje
 
 ```sh
-# Backend sa AI paketom (paket se generiše prema docs/WORKFLOW.md)
+docker compose up -d vectordb                       # opciono: pgvector
 cd backend && ./mvnw verify
-java -jar target/asap-backend-0.0.1-SNAPSHOT.jar --asap.bundle.dir=../data/processed/bundle
-
-# Android
-cd android
-ANDROID_HOME=/home/mih/Android/Sdk ./gradlew testDebugUnitTest lintDebug assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-adb reverse tcp:8080 tcp:8080
+java -jar target/asap-backend-0.0.1-SNAPSHOT.jar --asap.bundle.dir=../data/processed/bundle  # [--asap.vector.store=pgvector]
+cd ../android && ANDROID_HOME=/home/mih/Android/Sdk ./gradlew installDebug && adb reverse tcp:8080 tcp:8080
 ```
 
-Detalji su u [`docs/WORKFLOW.md`](docs/WORKFLOW.md).
-
-## Izveštaj i prezentacija
-
-Novi srpski izveštaj i prezentacija pišu se na kraju projekta (D-040). Raniji nacrt je arhiviran ([`docs/ARCHIVE.md`](docs/ARCHIVE.md)); ELFak Beamer tema ostaje u `presentation/theme/`.
+AI paket, vektorska baza i testovi: [`docs/WORKFLOW.md`](docs/WORKFLOW.md).
