@@ -73,6 +73,7 @@ public class ProductUiModelTest {
         ProductUiModel m = ProductUiModel.from(state(ScanSession.Phase.LOADED, "3017620422003", parse(V2ClientTest.KNOWN), null));
         assertEquals(ProductUiModel.Screen.PRODUCT, m.screen);
         assertEquals("Nutella", m.name);
+        assertEquals("off:1", m.productId); // the shown product can be rated too
         assertEquals("Ferrero · Spreads", m.details);
         assertEquals("Chocolate & hazelnut spreads", m.theme);
         assertEquals("ASAP catalog · Open Food Facts", m.source);

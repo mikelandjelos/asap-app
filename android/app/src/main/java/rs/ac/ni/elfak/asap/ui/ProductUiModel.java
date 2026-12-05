@@ -33,9 +33,12 @@ public final class ProductUiModel {
         public final Reason reason;
         /** The viewed product's name for BECAUSE_YOU_VIEWED. */
         public final String reasonProduct;
+        /** Catalog product id, for rating it. */
+        public final String productId;
 
         Row(int rank, String title, String subtitle, String theme, String barcodeValue, String barcodeFormat,
-                String imageUrl, Reason reason, String reasonProduct) {
+                String imageUrl, Reason reason, String reasonProduct, String productId) {
+            this.productId = productId;
             this.reason = reason;
             this.reasonProduct = reasonProduct;
             this.rank = rank;
@@ -64,18 +67,21 @@ public final class ProductUiModel {
     public final String imageUrl;
     /** The search text for search screens and search loading/failure; null for barcode screens. */
     public final String query;
+    /** The shown product's id (PRODUCT screen), for rating it. */
+    public final String productId;
 
     private ProductUiModel(Screen screen, String barcode, boolean retry, Integer httpStatus, String name, String details,
             String description, String theme, String source, ResultsKind resultsKind, int historyUsed, List<Row> rows,
             String attribution, String imageUrl) {
         this(screen, barcode, retry, httpStatus, name, details, description, theme, source, resultsKind, historyUsed, rows,
-                attribution, imageUrl, null);
+                attribution, imageUrl, null, null);
     }
 
     private ProductUiModel(Screen screen, String barcode, boolean retry, Integer httpStatus, String name, String details,
             String description, String theme, String source, ResultsKind resultsKind, int historyUsed, List<Row> rows,
-            String attribution, String imageUrl, String query) {
+            String attribution, String imageUrl, String query, String productId) {
         this.query = query;
+        this.productId = productId;
         this.screen = screen;
         this.barcode = barcode;
         this.retry = retry;
@@ -128,13 +134,13 @@ public final class ProductUiModel {
                     return searchState(Screen.SEARCH_EMPTY, r.query, false, null);
                 }
                 return new ProductUiModel(Screen.SEARCH_RESULTS, null, false, null, null, null, null, null, null,
-                        ResultsKind.SIMILAR, 0, Collections.unmodifiableList(rows), r.attribution, null, r.query);
+                        ResultsKind.SIMILAR, 0, Collections.unmodifiableList(rows), r.attribution, null, r.query, null);
         }
     }
 
     private static ProductUiModel searchState(Screen screen, String query, boolean retry, Integer status) {
         return new ProductUiModel(screen, null, retry, status, null, null, null, null, null, null, 0,
-                Collections.<Row>emptyList(), null, null, query);
+                Collections.<Row>emptyList(), null, null, query, null);
     }
 
     private static List<Row> rows(V2ApiModels.RecommendationOutcome rec) {
@@ -145,7 +151,8 @@ public final class ProductUiModel {
                 V2ApiModels.Explanation e = item.explanation;
                 rows.add(new Row(item.rank, s.name, join(s.brand, s.category), item.theme.label,
                         s.barcode == null ? null : s.barcode.value, s.barcode == null ? null : s.barcode.format, s.imageUrl,
-                        e == null ? null : Reason.valueOf(e.kind), e == null || e.relatedProduct == null ? null : e.relatedProduct.name));
+                        e == null ? null : Reason.valueOf(e.kind), e == null || e.relatedProduct == null ? null : e.relatedProduct.name,
+                        s.id));
             }
         }
         return rows;
@@ -175,7 +182,7 @@ public final class ProductUiModel {
                 : "PERSONALIZED_HISTORY".equals(r.recommendations.mode) ? ResultsKind.PERSONAL : ResultsKind.SIMILAR;
         return new ProductUiModel(Screen.PRODUCT, barcode, false, null, p.name, join(p.brand, p.category), p.description,
                 p.theme.label, sourceLabel(p.provenance), kind, r.you == null ? 0 : r.you.historyUsed,
-                Collections.unmodifiableList(rows), r.attribution, p.imageUrl);
+                Collections.unmodifiableList(rows), r.attribution, p.imageUrl, null, p.id);
     }
 
     /** Human-readable data origin: catalog vs live provider(s). */

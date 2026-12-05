@@ -15,6 +15,10 @@ import static androidx.test.espresso.matcher.ViewMatchers.withEffectiveVisibilit
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.startsWith;
+import static androidx.test.espresso.matcher.ViewMatchers.isChecked;
+import static androidx.test.espresso.matcher.ViewMatchers.isNotChecked;
+import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static org.junit.Assert.assertEquals;
 
 import android.content.Context;
@@ -59,6 +63,9 @@ public final class MainFlowTest {
     private volatile String searchFixture = "search_results.json";
     private File history;
     private File backup;
+    private File ratings;
+    private File ratingsBackup;
+    private volatile String lastScanBody = "";
 
     @Before
     public void setUp() throws IOException {
@@ -67,6 +74,11 @@ public final class MainFlowTest {
         backup = new File(app.getFilesDir(), "history.json.uitest-backup");
         if (history.exists()) {
             move(history, backup);
+        }
+        ratings = new File(app.getFilesDir(), "ratings.json");
+        ratingsBackup = new File(app.getFilesDir(), "ratings.json.uitest-backup");
+        if (ratings.exists()) {
+            move(ratings, ratingsBackup);
         }
         server = new MockWebServer();
         server.setDispatcher(new Dispatcher() {
@@ -77,6 +89,7 @@ public final class MainFlowTest {
                     return json(fixture("catalog_map.json"));
                 }
                 if (path.equals("/api/v2/scan-queries")) {
+                    lastScanBody = request.getBody() == null ? "" : request.getBody().utf8();
                     return json(fixture(scanFixture));
                 }
                 if (path.equals("/api/v2/search-queries")) {
@@ -95,6 +108,12 @@ public final class MainFlowTest {
         }
         if (backup.exists()) {
             move(backup, history);
+        }
+        if (ratings.exists() && !ratings.delete()) {
+            throw new IOException("Cannot delete test ratings");
+        }
+        if (ratingsBackup.exists()) {
+            move(ratingsBackup, ratings);
         }
     }
 
@@ -166,6 +185,32 @@ public final class MainFlowTest {
             waitFor(allOf(withId(R.id.state_title), withText("No close matches for “kafa”")));
             onView(withId(R.id.state_message)).check(matches(withText(R.string.search_empty_message)));
             onView(withId(R.id.state_retry)).check(matches(withEffectiveVisibility(Visibility.GONE)));
+        }
+    }
+
+    @Test
+    public void likeIsStoredOnTheDeviceAndSentWithTheNextRequest() throws IOException {
+        server.start(PORT);
+        seedHistory();
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            openRecent();
+            waitFor(allOf(withId(R.id.product_name), withText(NAME)));
+            onView(withId(R.id.product_like)).perform(click()); // the shown product itself
+            onView(withId(R.id.product_like)).check(matches(isChecked()));
+            onView(withId(R.id.product_dislike)).perform(click()); // switching to dislike replaces the like
+            onView(withId(R.id.product_like)).check(matches(isNotChecked()));
+            onView(withId(R.id.product_dislike)).check(matches(withContentDescription(startsWith("Disliked " + NAME))));
+            Matcher<View> like = allOf(withId(R.id.result_like), isDescendantOfA(withContentDescription(startsWith("Rank 1: "))));
+            onView(like).perform(scrollTo(), click());
+            onView(like).check(matches(isChecked()));
+            onView(like).check(matches(withContentDescription(startsWith("Liked " + FIRST_RESULT))));
+            onView(allOf(withText(FIRST_RESULT), isDescendantOfA(withId(R.id.results_list)))).perform(scrollTo(), click());
+            long deadline = System.currentTimeMillis() + TIMEOUT_MS;
+            while (!lastScanBody.contains("LIKED") && System.currentTimeMillis() < deadline) {
+                Thread.yield();
+            }
+            org.junit.Assert.assertTrue(lastScanBody, lastScanBody.contains("\"kind\":\"LIKED\""));
+            org.junit.Assert.assertTrue(lastScanBody, lastScanBody.contains("off:3560070823291")); // the liked result's id
         }
     }
 

@@ -103,4 +103,34 @@ public class HistoryStoreTest {
         V2ApiModels.ScanQueryRequest request = new V2ApiModels.ScanQueryRequest("1", "EAN_13", store().requestContext());
         assertNull(request.history);
     }
+
+    @Test
+    public void ratingsPersistToggleAndMergeIntoTheRequestNewestFirst() {
+        HistoryStore h = store();
+        h.recordView(product("off:1"));
+        now += 1000;
+        h.rate("off:2", "LIKED");
+        h.rate("off:3", "DISLIKED");
+        h.rate("off:2", "DISLIKED"); // the newest rating replaces the older one
+        assertEquals("DISLIKED", h.rating("off:2"));
+        assertEquals(1, h.entries().size()); // History shows views only
+
+        HistoryStore reloaded = store();
+        assertEquals("DISLIKED", reloaded.rating("off:3"));
+        java.util.List<V2ApiModels.HistoryEvent> events = reloaded.requestContext();
+        assertEquals(3, events.size());
+        assertEquals("off:2", events.get(0).productId);
+        assertEquals("DISLIKED", events.get(0).kind);
+        assertEquals("off:3", events.get(1).productId);
+        assertEquals("PRODUCT_VIEWED", events.get(2).kind);
+        for (int i = 1; i < events.size(); i++) {
+            assertTrue(events.get(i - 1).occurredAt.compareTo(events.get(i).occurredAt) > 0); // strictly descending
+        }
+
+        reloaded.rate("off:2", null);
+        assertNull(reloaded.rating("off:2"));
+        reloaded.clear();
+        assertNull(store().rating("off:3")); // clearing history clears ratings too
+        assertTrue(store().requestContext().isEmpty());
+    }
 }

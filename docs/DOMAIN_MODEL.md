@@ -21,7 +21,7 @@ Diagram: `diagrams/domain-model.puml` (final state). Wire format: `V2_CONTRACT.m
 
 ## Device context (anonymous, on the phone)
 
-- **Interaction:** `id`, `productId`, `kind`, `occurredAt`. Kind is `PRODUCT_VIEWED`, `LIKED` or `DISLIKED` (D-047; the backend accepts ratings, ⏳ the app sends them from T-012/S7c).
+- **Interaction:** `id`, `productId`, `kind`, `occurredAt`. Kind is `PRODUCT_VIEWED`, `LIKED` or `DISLIKED` (D-047). Ratings live in a separate on-device file, one per product (newest wins), with the same bounds; the History screen lists views only.
 - **History:** newest first, at most 50 events and 90 days, clearable. The newest 20 are sent with each request; the server keeps nothing (D-038).
 - **Validation:** the backend rejects malformed, duplicate or out-of-order history rather than reinterpreting it.
 

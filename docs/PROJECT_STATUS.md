@@ -8,11 +8,11 @@ The AI MVP (T-011) is complete. T-012 (post-MVP review follow-ups) is in progres
 
 ## What exists
 
-- **Android app** (Java/XML, Material 3): scan (camera, typed barcode or name search), product, recommendations with a reason each, analytics, history; 57 unit tests, 9 on-device UI tests, lint 0. → `DECISIONS.md` D-038/D-039/D-042
+- **Android app** (Java/XML, Material 3): scan (camera, typed barcode or name search), product, recommendations with a reason and 👍/👎 each, analytics, history; 58 unit tests, 10 on-device UI tests, lint 0. → `DECISIONS.md` D-038/D-039/D-042
 - **Backend** (Spring Boot): `/api/v2` AI pipeline, search by name and live product sources; `/api/v1` deterministic fixture kept; 66 tests. → `V2_CONTRACT.md`, `I1_CONTRACT.md`
 - **Catalog:** 10,000 products from Open Food/Beauty/Pet Food Facts exports. → D-029, `data/catalog_manifest.json`
 - **AI components:** hybrid retrieval, k-means themes, multi-interest personalization, MMR, PCA map. → `AI_MVP_DESIGN.md`, D-030–D-036
-- **Notebooks** 00–06 (04: text search; 05: explanations; 06: like/dislike, in the backend, not yet in the app), executed and reproducible; runtime bundle `20261205-86f6aa95` (adds the search and like/dislike settings). → `NOTEBOOK_VALIDATION.md`
+- **Notebooks** 00–06 (04: text search; 05: explanations; 06: like/dislike), executed and reproducible; runtime bundle `20261205-86f6aa95` (adds the search and like/dislike settings). → `NOTEBOOK_VALIDATION.md`
 - **End-to-end phone verification.** → `MVP_VERIFICATION.md`
 - **Success criteria** with current values. → `SUCCESS_CRITERIA.md`
 - **Overview of what remains.** → `SNAPSHOT_2026-11-29.md`

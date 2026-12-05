@@ -60,9 +60,14 @@ public final class V2ApiModels {
         }
 
         public HistoryEvent(String id, String productId, String occurredAt) {
+            this(id, productId, "PRODUCT_VIEWED", occurredAt);
+        }
+
+        /** {@code kind}: PRODUCT_VIEWED, LIKED or DISLIKED (T-012/S7c, D-047). */
+        public HistoryEvent(String id, String productId, String kind, String occurredAt) {
             this.id = id;
             this.productId = productId;
-            this.kind = "PRODUCT_VIEWED";
+            this.kind = kind;
             this.occurredAt = occurredAt;
         }
     }

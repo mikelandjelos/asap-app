@@ -1,5 +1,6 @@
 package rs.ac.ni.elfak.asap.ui;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,7 +11,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.color.MaterialColors;
 import rs.ac.ni.elfak.asap.MainActivity;
 import rs.ac.ni.elfak.asap.R;
 import rs.ac.ni.elfak.asap.ScanSession;
@@ -21,6 +24,8 @@ public final class ProductFragment extends Fragment {
     private View stateBlock;
     private View productBlock;
     private View productCard;
+    private MaterialButton productLike;
+    private MaterialButton productDislike;
     private View progress;
     private ImageView icon;
     private TextView stateTitle;
@@ -47,6 +52,8 @@ public final class ProductFragment extends Fragment {
         stateBlock = view.findViewById(R.id.state_block);
         productBlock = view.findViewById(R.id.product_block);
         productCard = view.findViewById(R.id.product_card);
+        productLike = view.findViewById(R.id.product_like);
+        productDislike = view.findViewById(R.id.product_dislike);
         progress = view.findViewById(R.id.state_progress);
         icon = view.findViewById(R.id.state_icon);
         stateTitle = view.findViewById(R.id.state_title);
@@ -158,6 +165,7 @@ public final class ProductFragment extends Fragment {
             return;
         }
         name.setText(m.name);
+        bindRating(productLike, productDislike, m.productId, m.name);
         ImageLoader.get().load(m.imageUrl, image, R.drawable.ic_image_placeholder);
         showOrHide(details, m.details);
         showOrHide(description, m.description);
@@ -199,8 +207,40 @@ public final class ProductFragment extends Fragment {
             if (row.barcodeValue != null) {
                 item.setOnClickListener(v -> session().open(row.barcodeValue, row.barcodeFormat));
             }
+            if (row.productId != null) {
+                item.findViewById(R.id.result_rating).setVisibility(View.VISIBLE);
+                bindRating(item.findViewById(R.id.result_like), item.findViewById(R.id.result_dislike), row.productId, row.title);
+            }
             resultsList.addView(item);
         }
+    }
+
+    /** 👍/👎 stored on the device (D-047); tapping the active one again removes the rating. Used by the next request. */
+    private void bindRating(MaterialButton like, MaterialButton dislike, String productId, String title) {
+        Runnable refresh = () -> {
+            String rating = session().history().rating(productId);
+            like.setChecked("LIKED".equals(rating));
+            dislike.setChecked("DISLIKED".equals(rating));
+            like.setIconTint(ColorStateList.valueOf(color(like.isChecked() ? androidx.appcompat.R.attr.colorPrimary
+                    : com.google.android.material.R.attr.colorOnSurfaceVariant)));
+            dislike.setIconTint(ColorStateList.valueOf(color(dislike.isChecked() ? androidx.appcompat.R.attr.colorError
+                    : com.google.android.material.R.attr.colorOnSurfaceVariant)));
+            like.setContentDescription(getString(like.isChecked() ? R.string.rating_liked : R.string.rating_like, title));
+            dislike.setContentDescription(getString(dislike.isChecked() ? R.string.rating_disliked : R.string.rating_dislike, title));
+        };
+        like.setOnClickListener(v -> {
+            session().history().rate(productId, "LIKED".equals(session().history().rating(productId)) ? null : "LIKED");
+            refresh.run();
+        });
+        dislike.setOnClickListener(v -> {
+            session().history().rate(productId, "DISLIKED".equals(session().history().rating(productId)) ? null : "DISLIKED");
+            refresh.run();
+        });
+        refresh.run();
+    }
+
+    private int color(int attr) {
+        return MaterialColors.getColor(requireView(), attr);
     }
 
     private String reasonText(ProductUiModel.Row row) {

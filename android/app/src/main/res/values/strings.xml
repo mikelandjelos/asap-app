@@ -62,6 +62,10 @@
     <string name="results_empty_subtitle">We found no close alternatives for this product.</string>
     <string name="result_description">Rank %1$d: %2$s, %3$s. Double tap to open.</string>
     <string name="result_description_reason">Rank %1$d: %2$s, %3$s. %4$s. Double tap to open.</string>
+    <string name="rating_like">Like %1$s</string>
+    <string name="rating_liked">Liked %1$s. Double tap to remove.</string>
+    <string name="rating_dislike">Dislike %1$s</string>
+    <string name="rating_disliked">Disliked %1$s, it will not be recommended. Double tap to remove.</string>
     <string name="reason_because_you_viewed">Because you viewed %1$s</string>
     <string name="reason_for_variety">Something different, for variety</string>
     <string name="reason_same_theme">Same kind of product</string>
