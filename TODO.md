@@ -44,8 +44,10 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 
 - [x] S1: katalog 40k (+ Open Products Facts kao četvrti izvor), ponovo notebook-i 00–06 (k = 150, recency), paket `20261205-ed566a4c`.
 - [x] S2: nazivi 150 kategorija odobreni (2026-12-05), paket `20261205-65f6b0dd`.
-- [ ] S3: pgvector u Docker-u, backend ANN + egzaktna referenca.
+- [x] S3: pgvector u Docker-u kao prva faza pretrage, notebook 07 (K = 100), egzaktna pretraga ostaje referenca (D-051).
+- [ ] S4: ekran Analytics je pretrpan sa 150 kategorija (primedba korisnika posle provere na telefonu) — prikazati ga pregledno.
 - [ ] Proširenje (ako ostane vremena, posle lean varijante): do ~100k, pgvector vs Qdrant, istražiti još izvora (i scraping lokalnih marketa uz proveru uslova korišćenja).
+- [ ] Proširenje: 333 proizvoda (0,8 %) imaju naziv baze kao kategoriju (npr. "Open-beauty-facts") iz izvoza; očistiti u `catalog.py` (menja tekst za embedding, pa traži ponovno pokretanje notebook-a).
 6. CNN/TFLite skener samo ako ostane vremena, pa popuniti njegovu sekciju izveštaja.
 
 Bez testiranja sa korisnicima.

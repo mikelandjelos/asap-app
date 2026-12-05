@@ -9,7 +9,7 @@
   !define VM_LABEL Cloud virtuelna mašina
   !define PROXY_LABEL Reverse proxy (HTTPS)
   !define BACKEND_LABEL Backend servis (JVM)
-  !define VECTOR_DB_LABEL Vektorska baza
+  !define VECTOR_DB_LABEL Vektorska baza\n(PostgreSQL + pgvector)
   !define BUNDLE_LABEL Paket artefakata
   !define WORKSTATION_LABEL ML radna stanica
   !define PIPELINE_LABEL Notebook-ovi + pipeline\nponovnog fitovanja
@@ -29,7 +29,7 @@
   !define VM_LABEL Cloud virtual machine
   !define PROXY_LABEL Reverse proxy (HTTPS)
   !define BACKEND_LABEL Backend service (JVM)
-  !define VECTOR_DB_LABEL Vector database
+  !define VECTOR_DB_LABEL Vector database\n(PostgreSQL + pgvector)
   !define BUNDLE_LABEL Artifact bundle
   !define WORKSTATION_LABEL ML workstation
   !define PIPELINE_LABEL Notebooks + refit pipeline

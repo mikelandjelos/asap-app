@@ -24,7 +24,7 @@
   !define RANKING_LABEL Profil (istorija + ocene) + MMR
   !define EXPLAIN_LABEL Objašnjenja preporuka
   !define PROJECTION_LABEL Kategorije (klasteri) + PCA projekcija
-  !define VECTOR_DB_LABEL Katalog + vektorska baza
+  !define VECTOR_DB_LABEL Katalog + vektorska baza\n(PostgreSQL + pgvector)
   !define BUNDLE_LABEL Paket artefakata\n(TF-IDF, klasteri, PCA, parametri)
   !define OFFLINE_LABEL Offline ML pipeline
   !define EXPORT_LABEL Izvozi otvorenih podataka\n(Open Food/Beauty/Pet Food/Products Facts)
@@ -71,7 +71,7 @@
   !define RANKING_LABEL Profile (history + ratings) + MMR
   !define EXPLAIN_LABEL Recommendation explanations
   !define PROJECTION_LABEL Themes (clusters) + PCA projection
-  !define VECTOR_DB_LABEL Catalog + vector database
+  !define VECTOR_DB_LABEL Catalog + vector database\n(PostgreSQL + pgvector)
   !define BUNDLE_LABEL Artifact bundle\n(TF-IDF, clusters, PCA, parameters)
   !define OFFLINE_LABEL Offline ML pipeline
   !define EXPORT_LABEL Open data exports\n(Open Food/Beauty/Pet Food/Products Facts)

@@ -10,7 +10,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 - T-012 is closed. T-013 (lean vector DB + larger catalog, D-048 item 2) is in progress; T-014 (new report) was started in parallel by the user's choice.
 - T-013/S1 (`12a73a0`) and S2 accepted: 40k catalog with Open Products Facts (D-050), k = 150 with approved names, recency weighting (D-052); bundle `20261205-65f6b0dd`.
-- T-013/S3 code exists ahead of approval-by-subtask (user said "do 1 and 2"): pgvector container (`docker-compose.yml`, port 5433), `ml/load_pgvector.py`, `VectorIndex`/`PgVectorIndex`, notebook 07 generator. The database still holds the 10k bundle; reload before notebook 07.
+- T-013/S3 accepted: pgvector first stage (D-051), notebook 07, database loaded with bundle `20261205-65f6b0dd`. Android builds need `ANDROID_HOME=/home/mih/Android/Sdk` (no local.properties).
 - T-014/S1 draft: `report/` (two versions from shared `sadrzaj/`), Izveštaji 1–3 written; 4–5 are stubs. Terminology rule: italic *pipeline*, never "cevovod".
 
 ## Working rules confirmed by the user
@@ -21,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-013/S3 — reload pgvector with the 40k bundle, run notebook 07, time the Java backend, phone smoke test, D-051.
+T-013/S1–S3 are committed. Next: plan T-013/S4 (Analytics screen cluttered with 150 categories) for approval; then close T-013. T-014 report: Izveštaji 1–3 drafted (`report/`, uncommitted until the user's review); the user has a structure in mind for the rest.
 
 ## Environment notes
 

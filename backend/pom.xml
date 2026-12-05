@@ -43,6 +43,15 @@
       <version>${djl.version}</version>
     </dependency>
     <dependency>
+      <!-- Vector database client (D-051); versions managed by Spring Boot -->
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.zaxxer</groupId>
+      <artifactId>HikariCP</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-test</artifactId>
       <scope>test</scope>

@@ -1,0 +1,68 @@
+{
+ "env": {
+  "python": "3.13.0",
+  "numpy": "2.5.3",
+  "pgvector": "0.8.1",
+  "bundle": "20261205-65f6b0dd",
+  "products": 40000,
+  "run_utc": "2026-12-05T15:41:32Z"
+ },
+ "hnsw": {
+  "m": 16,
+  "ef_construction": 64,
+  "metric": "inner product"
+ },
+ "queries": {
+  "tune": 500,
+  "test": 1000
+ },
+ "rule1_candidates": {
+  "K": 100,
+  "passed": true,
+  "tune_overlap": 0.9948,
+  "test_overlap": 0.9937,
+  "test_ci95": [
+   0.9918,
+   0.9954
+  ],
+  "test_by_mode": {
+   "generic": 0.9945,
+   "personal": 0.9929
+  }
+ },
+ "rule2_recall": {
+  "ef_search": 100,
+  "recall_at_K": 0.9638,
+  "passed": true,
+  "tried": {
+   "100": 0.9638
+  }
+ },
+ "rule3_latency": {
+  "db_p95_ms": 1.97,
+  "passed": true
+ },
+ "latency": {
+  "db_K100": {
+   "p50_ms": 1.55,
+   "p95_ms": 1.97
+  },
+  "db_K200": {
+   "p50_ms": 2.57,
+   "p95_ms": 3.65
+  },
+  "db_K400": {
+   "p50_ms": 4.24,
+   "p95_ms": 5.34
+  },
+  "db_K800": {
+   "p50_ms": 7.81,
+   "p95_ms": 9.47
+  },
+  "numpy_exact_e5": {
+   "p50_ms": 4.27,
+   "p95_ms": 9.05
+  }
+ },
+ "all_rules_passed": true
+}

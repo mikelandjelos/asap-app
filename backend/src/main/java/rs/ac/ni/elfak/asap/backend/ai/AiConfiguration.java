@@ -31,9 +31,25 @@ public class AiConfiguration {
         return RuntimeBundle.load(Files.exists(path.resolve("CURRENT")) ? RuntimeBundle.current(path) : path);
     }
 
-    @Bean
-    HybridRetriever hybridRetriever(RuntimeBundle bundle) {
-        return HybridRetriever.of(bundle);
+    /**
+     * {@code asap.vector.store=memory} (default): exact scoring of the whole catalog. {@code pgvector}: the vector
+     * database supplies candidates (D-051); start it with {@code docker compose up -d vectordb} and load the bundle.
+     */
+    @Bean(destroyMethod = "close")
+    HybridRetriever hybridRetriever(
+            RuntimeBundle bundle,
+            @Value("${asap.vector.store:memory}") String store,
+            @Value("${asap.vector.url:jdbc:postgresql://127.0.0.1:5433/asap}") String url,
+            @Value("${asap.vector.user:asap}") String user,
+            @Value("${asap.vector.password:asap-local}") String password,
+            @Value("${asap.vector.candidates:100}") int candidates,
+            @Value("${asap.vector.ef-search:100}") int efSearch) {
+        return switch (store) {
+            case "memory" -> HybridRetriever.of(bundle);
+            case "pgvector" -> HybridRetriever.of(bundle, new PgVectorIndex(url, user, password, Math.max(efSearch, candidates),
+                    bundle.manifest().version(), bundle.manifest().products()), candidates);
+            default -> throw new IllegalArgumentException("asap.vector.store must be memory or pgvector, not " + store);
+        };
     }
 
     @Bean(destroyMethod = "close")

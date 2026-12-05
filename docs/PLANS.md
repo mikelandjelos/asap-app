@@ -199,6 +199,9 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 
 - **S1 result (2026-12-05, awaiting user review):** catalog 40,000 (OFF 31,000 / OBF 4,500 / OPF 2,500 / OPrF 2,000; images 95.8 %). Notebooks 00–06 re-run with their rules unchanged, except notebook 02's k range extended to 150 (D-052, user: "some new clusters should be formed"), which chose k = 150 (range edge; seed ARI 0.705). New settings: search α 0.7, gate 0.724; β 0.2, recency half-life 5 (now supported in Java and Python), MMR λ 0.6; w_like 3, γ 0.1. All criteria pass except: text-search category nDCG slightly below TF-IDF (reported) and the Python per-request time (92 ms vs 50 ms; Java timed in S3). Bundle `20261205-ed566a4c`, verifier 10/10 (verifier gained recency), backend 71 tests, 0 failures (2 pgvector tests skipped until reload). Theme labels: 150 drafts in `ml/theme_labels.json` + `ml/theme_labels_review.md` for S2.
 - **S1 accepted and committed** (`12a73a0`, user: "you can commit and continue").
+- **S3 accepted 2026-12-05** (user tested on the phone: "everything else is cool"): notebook 07 rules pass with K = 100 (overlap 0.994, recall 0.964, p95 2 ms); Java backend personalized p95 24 ms with pgvector vs 37 ms exact; backend 71/71 incl. pgvector tests; D-051. Phone check: Open Products Facts products, books, food, search and ratings work.
+- **S4 (new, from the S3 phone check):** the Analytics screen is cluttered with 150 categories; to be planned and approved.
+- **Logged for widening:** 333 products whose category is a source-database name (export data issue).
 - **S2 accepted 2026-12-05** (user: "150 is ok, and enough"): 150 names approved as drafted (`ml/theme_labels_review.md`); bundle `20261205-65f6b0dd`, verifier 10/10.
 
 | Subtask | Scope | Acceptance evidence |
@@ -214,7 +217,8 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 - **User decisions (2026-12-05):**
   1. There were and will be no MVP presentations: Izveštaj 4 states that instead of listing dates/comments.
   2. **Two versions**, fuller (~15–25 pages, pipeline, formulas, result tables) and compact (~10 pages); the user picks one.
-  3. Izveštaj 1 keeps the original proposal wording with short "what changed" notes; rewritten to the final state if the user dislikes it.
+  3. Izveštaj 1 keeps the original proposal wording and the original simplified architecture sketch. No "what changed" notes anywhere (user, 2026-12-05: the project has not diverged from the proposal in principle).
+  4. Wording (user): italic *pipeline*, never "cevovod"; clusters are "kategorije"; the report is self-contained (no repo paths, decision/task IDs or template references); the title page keeps the GitHub link.
 - **Fixed content rules:** one CNN/TFLite section only, as a placeholder (D-048); no user test, stated honestly in Izveštaj 5 with the technical verification and limitations; final diagrams from `docs/diagrams/rendered` (Serbian); faculty logo from `presentation/theme/`.
 
 | Subtask | Scope | Acceptance evidence |

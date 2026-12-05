@@ -14,11 +14,12 @@ Targets the project is judged against (T-012/S2, D-043). Notebook rules were dec
 | Cold start | Fewer than 3 distinct products gives exactly the generic ranking | All cases | Notebook 03, backend tests | ✅ 5/5 cases |
 | MMR | Relevance loss vs λ = 1 (rule: smallest λ keeping ≥ 95 % tuning nDCG@10); diversity gain | ≤ 5 % loss, higher diversity | Notebook 03 | ✅ λ = 0.6: −1.7 % nDCG@10; ILD 0.095 → 0.114, themes in top 10 2.0 → 2.4 |
 | Latency | Phone request → validated response | p95 < 1 s for catalog products, < 3 s with live lookup | Phone log (`AsapTiming`) | Re-measure on the phone in T-013/S3 [10k: catalog 45–170 ms, live 0.4–2.0 s] |
-| Latency | Backend AI pipeline per request | p95 < 50 ms | Notebook 03 | ❌ Python reference p95 92 ms at 40k [10k: 15 ms]; Java backend timing in T-013/S3 |
+| Latency | Backend AI pipeline per request | p95 < 50 ms | Notebook 03, backend timing | ✅ Java backend, personalized: p95 24 ms with pgvector, 37 ms exact (localhost, 40k); Python reference 92 ms |
 | Text search | nDCG@10 (category queries) and MRR (known-item queries), hybrid vs single methods | α chosen on tuning; reported with paired bootstrap CIs (notebook 04 rule) | Notebook 04 | ✅ α = 0.7: MRR 0.667, better than TF-IDF (+0.056, CI [0.045, 0.067]); vs e5 +0.013, CI [−0.005, 0.030] (not significant); category nDCG@10 0.783, slightly below TF-IDF (−0.006, CI [−0.012, −0.001]) |
 | Text search | "No results" gate keeps real queries, rejects nonsense | ≥ 95 % real kept on tuning; nonsense rate reported | Notebook 04 | ✅ Test: 0 % nonsense accepted, 7.8 % real queries rejected |
 | Explanations | "Because you viewed X": removing X drops the item more often than removing a random other viewed product | Paired bootstrap 95 % CI > 0 (notebook 05 rule) | Notebook 05 | ✅ 28.2 % vs 5.2 % (+0.23, CI [0.21, 0.25]; 1,630 items) |
 | Feedback | nDCG@10 with ratings vs without; disliked kind in the top 10 | CI > 0 and a lower disliked share (notebook 06 rule) | Notebook 06 | ✅ w_like 3, γ 0.1: +0.006, CI [0.002, 0.010]; disliked kind 3.6 % → 3.0 %; disliked products shown 2.7 % → 0 % |
+| Vector database | pgvector candidates vs exact: top-10 overlap, HNSW recall, query p95 | ≥ 0.95, ≥ 0.95, < 50 ms (notebook 07 rule) | Notebook 07 | ✅ K = 100: overlap 0.994 (CI [0.992, 0.995]), recall@100 0.964, p95 2.0 ms |
 
 Notes:
 - e5 alone only ties char TF-IDF (notebook 01); the hybrid is what passes the retrieval rule.
