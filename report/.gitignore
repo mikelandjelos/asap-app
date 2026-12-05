@@ -1,0 +1,18 @@
+# LaTeX build artifacts (root .gitignore already covers *.aux, *.fdb_latexmk, *.synctex.gz)
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.bbl
+*.blg
+*.fls
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.bcf
+*.run.xml
+*.synctex(busy)
+# Draft PDFs; the chosen final version is added deliberately with `git add -f` (T-014/S3).
+*.pdf

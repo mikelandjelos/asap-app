@@ -1,0 +1,41 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[provide=*,serbian-latin]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{array,tabularx,booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{slike/}{../docs/diagrams/rendered/sr/}{../presentation/theme/}{../notebooks/results/}}
+\hypersetup{pdftitle={ASAP -- Projektovanje i implementacija AI MVP}, pdfauthor={Mihajlo Madić 2119}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=0.25em,topsep=0.3em}
+\captionsetup{font=small,labelfont=bf}
+
+% "Izveštaj N" je glavni nivo, kao u šablonu predmeta; podnaslovi šablona su odeljci.
+\titleformat{\section}{\Large\bfseries}{}{0pt}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}}
+\newcommand{\izvestaj}[2]{\clearpage\section[Izveštaj #1 -- #2]{Izveštaj #1\\[0.2em]\normalsize\normalfont(faza: #2)}}
+\newcommand{\odluka}[1]{\textsf{#1}}
+\newcommand{\enquote}[1]{„#1“}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ASAP -- Automatska Semantička Analiza Proizvoda}
+\fancyhead[R]{\small Inteligentni sistemi}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}

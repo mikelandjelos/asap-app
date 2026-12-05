@@ -1,0 +1,85 @@
+\izvestaj{3}{Izbor tehnologija i skupova podataka}
+
+\subsection{Izbor tehnologija}
+
+\textbf{Tehnologije:}
+\begin{itemize}
+  \item \textbf{Android aplikacija:} Java 17, XML prikazi i Material 3 komponente; Retrofit~3, Moshi i OkHttp~5 za
+    komunikaciju sa backend-om; Google Code Scanner (ML Kit) za čitanje barkoda do zamene CNN modelom. Ciljna verzija
+    Android 16 (API 36), najniža Android 6 (API 23).
+  \item \textbf{Backend:} Java 21 i Spring Boot~4.1 kao jedan modularni monolit sa REST API-jem (\texttt{/api/v2}); Maven.
+  \item \textbf{Vektorska baza:} PostgreSQL~17 sa proširenjem pgvector~0.8 (HNSW indeks), pokrenuta u Docker kontejneru.
+  \item \textbf{Offline ML \textit{pipeline}:} Python~3.13, Jupyter notebook-ovi, NumPy, pandas, scikit-learn, PyTorch (CPU),
+    sentence-transformers i ONNX.
+  \item \textbf{Dokumentacija:} PlantUML dijagrami i \LaTeX.
+\end{itemize}
+
+\textbf{AI tehnologije:}
+\begin{itemize}
+  \item \textbf{Semantički vektori:} \textit{intfloat/multilingual-e5-small} \cite{e5} (384 dimenzije, više od 90 jezika),
+    izvezen u ONNX format; u backend-u se izvršava preko ONNX Runtime-a i DJL tokenizera, bez Python-a u produkciji.
+  \item \textbf{Leksička sličnost:} TF-IDF nad karakterskim n-gramima dužine 3--5 \cite{tfidf}, otporan na skraćenice,
+    pakovanja i nazive na različitim jezicima.
+  \item \textbf{Hibridna sličnost:} $r(q,x) = \alpha \cos_{\mathrm{e5}}(q,x) + (1-\alpha)\cos_{\mathrm{tfidf}}(q,x)$; težina
+    $\alpha$ bira se u notebook-u.
+  \item \textbf{Klasterizacija:} sferični k-means \cite{kmeans} nad vektorima tipa proizvoda (kategorije proizvoda), uz HDBSCAN
+    \cite{hdbscan} kao poređenje.
+  \item \textbf{Redukcija dimenzionalnosti:} PCA \cite{pca} za dvodimenzionalnu mapu kategorija.
+  \item \textbf{Diversifikacija:} Maximal Marginal Relevance (MMR) \cite{mmr}.
+  \item \textbf{Personalizacija:} profil sa više interesovanja (centroid po kategoriji), sa vremenskim opadanjem težine i
+    ocenama korisnika.
+  \item \textbf{Približna pretraga najbližih suseda:} HNSW \cite{hnsw} u pgvector-u kao prva faza pretrage.
+  \item \textbf{CNN čitač barkoda} (TensorFlow Lite na telefonu) -- planiran, odeljak~\ref{sec:cnn}.
+\end{itemize}
+
+\ifpuni
+Model \textit{multilingual-e5-small} izabran je u notebook-u 01 poređenjem sa modelom
+\textit{paraphrase-multilingual-MiniLM-L12-v2} i sa samim TF-IDF-om: e5 je bio bolji od MiniLM-a, a razlika prema
+karakterskom TF-IDF-u bila je mala (na prvom katalogu od 10\,000 proizvoda nije je ni bilo). Kombinacija oba bila je
+statistički značajno bolja od svakog pojedinačno, pa se u celom sistemu koristi hibridna sličnost (Izveštaj~4).
+Mali model (oko 450\,MB u ONNX formatu) omogućava enkodiranje jednog proizvoda za oko 10\,ms na procesoru, što je važno
+za proizvode koji nisu u katalogu i za tekstualne upite.
+
+Svi izbori parametara (težina $\alpha$, broj kategorija $k$, težina personalizacije, parametar MMR-a, prag za pretragu, težina
+ocena) donose se u notebook-ovima po pravilima koja su zapisana pre pokretanja; rezultati su dati u Izveštaju~4.
+\fi
+\subsection{Skup podataka}
+
+\textbf{Katalog proizvoda} je izabran iz zvaničnih izvoza četiri otvorene baze iz porodice Open Food Facts
+\cite{off}: Open Food Facts (hrana i piće), Open Beauty Facts (kozmetika i nega), Open Pet Food Facts (hrana za
+ljubimce) i Open Products Facts (ostali proizvodi: kuća, elektronika, knjige, kancelarija, igračke). Podaci su pod
+licencom ODbL~1.0, a slike pod CC~BY-SA; atribucija se prikazuje u aplikaciji.
+
+Katalog ima \textbf{40\,000 proizvoda}, izabranih determinističkim postupkom (fiksno seme): proizvod mora imati ispravan
+javni barkod (EAN-13, EAN-8 ili UPC-A sa tačnom kontrolnom cifrom), naziv na latinici i oznake iz engleske
+Open Food Facts taksonomije; duvanski proizvodi su isključeni. Izbor je stratifikovan po grupi najvišeg nivoa te taksonomije, a unutar grupe
+prednost imaju proizvodi prodavani u Srbiji i okolnim zemljama, pa potpuniji zapisi.
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    Izvor & Pogodnih proizvoda & Izabrano & Grupa taksonomije & Iz regiona \\
+    \midrule
+    Open Food Facts & 1\,381\,718 & 31\,000 & 40 & 15\,409 \\
+    Open Beauty Facts & 11\,356 & 4\,500 & 16 & 102 \\
+    Open Pet Food Facts & 2\,842 & 2\,500 & 8 & 102 \\
+    Open Products Facts & 9\,014 & 2\,000 & 14 & 66 \\
+    \midrule
+    Ukupno & & 40\,000 & & 15\,679 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Sastav kataloga po izvoru (izvozi od 6.~oktobra i 5.~decembra 2026).}
+  \label{tab:katalog}
+\end{table}
+
+U katalogu 90\,\% proizvoda ima brend, 29\,\% opis, a 96\,\% sliku. \textbf{Proizvodi van kataloga} razrešavaju se uživo:
+prvo preko Open Food Facts API-ja (sve četiri baze), zatim preko UPCitemdb servisa; i takvi proizvodi dobijaju preporuke,
+jer se njihov opis enkodira istim modelom.
+
+\ifpuni
+Za evaluaciju se koriste upiti izvedeni iz samog kataloga (bez ručnog označavanja): proizvodi sa istom oznakom najnižeg
+nivoa smatraju se relevantnim za upit, a za personalizaciju se koriste sintetički korisnici sa istorijom iz nekoliko
+grupa taksonomije. Kako ovakve oznake delimično potiču iz istih oznaka taksonomije koje opisuju proizvod, rezultati mere doslednost
+sistema, a ne zadovoljstvo stvarnih korisnika; to je navedeno kao ograničenje u Izveštaju~5.
+\fi

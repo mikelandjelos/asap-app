@@ -21,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-013/S1–S3 are committed. Next: plan T-013/S4 (Analytics screen cluttered with 150 categories) for approval; then close T-013. T-014 report: Izveštaji 1–3 drafted (`report/`, uncommitted until the user's review); the user has a structure in mind for the rest.
+T-013/S1–S3 are committed. Next: plan T-013/S4 (Analytics screen cluttered with 150 categories; user likes: only the user's categories + the largest few on the map) for approval; then close T-013. T-014 report: Izveštaji 1–3 drafted (`report/`, uncommitted until the user's review); the user has a structure in mind for the rest.
 
 ## Environment notes
 

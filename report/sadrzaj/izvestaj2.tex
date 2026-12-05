@@ -1,0 +1,108 @@
+\izvestaj{2}{Definisanje problema}
+
+\subsection{Predlog rešenja}
+
+ASAP je Android aplikacija koja kupcu u prodavnici za nekoliko sekundi kaže šta je proizvod koji drži u ruci i šta još
+može da pogleda. Korisnik skenira barkod kamerom, ukuca cifre ili upiše naziv proizvoda. Aplikacija prikazuje naziv,
+brend, kategoriju i sliku iz otvorenih baza podataka (porodica Open Food Facts), a zatim deset raznovrsnih sličnih
+proizvoda. Posle tri različita pregledana proizvoda preporuke postaju lične: prate interesovanja korisnika, a svaka nosi
+kratko objašnjenje, na primer \enquote{Because you viewed X}. Preporuke se mogu oceniti, a ekran \enquote{Analytics}
+prikazuje mapu kategorija proizvoda i položaj korisnika na njoj. Aplikacija ne traži nalog: istorija ostaje na telefonu i
+briše se jednim dodirom. Nepoznat proizvod korisnik može da doda u Open Food Facts i time pomogne sledećem kupcu. Interfejs aplikacije je na
+engleskom jeziku.
+
+\subsection{Ciljna grupa}
+
+\textbf{Korisnici:}
+\begin{itemize}
+  \item kupci u marketima i drogerijama (Srbija i region) koji žele da brzo prepoznaju proizvod i pronađu slične
+    proizvode drugih brendova;
+  \item kupci koji istražuju novu vrstu proizvoda i žele pregled onoga što postoji, bez reklama jednog prodavca;
+  \item korisnici kojima je privatnost važna: aplikacija radi bez naloga i bez praćenja na serveru;
+  \item zajednica otvorenih podataka: nepoznati proizvodi se mogu dodati u Open Food Facts direktno iz aplikacije.
+\end{itemize}
+
+\textbf{Glavne konkurentske prednosti:}
+\begin{itemize}
+  \item \textbf{Preporuke po značenju, ne po tačnom nazivu.} Postojeće aplikacije za skeniranje (npr.\ zvanična Open Food
+    Facts aplikacija ili Yuka) usmerene su na ocenu sastava proizvoda. ASAP pronalazi slične proizvode po značenju opisa,
+    na više jezika, i za hranu, kozmetiku, hranu za ljubimce i opšte proizvode.
+  \item \textbf{Lične preporuke koje se mogu objasniti.} Svaka preporuka ima razlog koji proizlazi iz samog postupka
+    rangiranja, a ocene \enquote{sviđa mi se / ne sviđa mi se} odmah menjaju sledeće preporuke.
+  \item \textbf{Privatnost.} Aplikacije trgovinskih lanaca vezane su za jednu prodavnicu i nalog; ASAP nema nalog, a server
+    ne čuva ništa o korisniku: telefon uz svaki upit šalje samo najnoviju istoriju.
+  \item \textbf{Otvoreni podaci.} Katalog i slike potiču iz otvorenih baza sa jasnim licencama (ODbL, CC BY-SA), a
+    nepoznati proizvodi se mogu vratiti zajednici.
+\end{itemize}
+
+\subsection{Detaljan opis rešenja}
+
+Rešenje čine tri dela (slika~\ref{fig:arhitektura}): Android aplikacija, backend servis i offline ML \textit{pipeline}. Aplikacija
+čita barkod, čuva istoriju na telefonu i prikazuje rezultate. Backend razrešava barkod (prvo u sopstvenom katalogu, zatim
+preko Open Food Facts i UPCitemdb servisa) i računa preporuke. Offline \textit{pipeline} (Jupyter notebook-ovi) bira katalog, računa
+vektore, kategorije i parametre, proverava ih unapred zadatim pravilima i izvozi verzionisan paket artefakata koji backend
+učitava.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{component-architecture.png}
+  \caption{Arhitektura realizacije (komponentni dijagram).}
+  \label{fig:arhitektura}
+\end{figure}
+
+\subsubsection*{Osnovne funkcionalnosti}
+\begin{itemize}
+  \item \textbf{Skeniranje barkoda} kamerom (EAN-13, EAN-8, UPC-A, UPC-E) i \textbf{ručni unos} cifara sa proverom
+    kontrolne cifre.
+  \item \textbf{Prikaz proizvoda:} naziv, brend, kategorija, slika, izvor podataka i obavezna atribucija licence.
+  \item \textbf{Nepoznat proizvod:} jasna poruka i dugme za dodavanje u Open Food Facts; nedostupan izvor se razlikuje od
+    nepoznatog proizvoda i nudi ponovni pokušaj.
+  \item \textbf{Istorija} pregledanih proizvoda (poslednjih 50, do 90 dana) i njeno brisanje.
+  \item \textbf{Ocene} preporuka i samog proizvoda (sviđa mi se / ne sviđa mi se), čuvane na telefonu.
+\end{itemize}
+
+\subsubsection*{AI zasnovane funkcionalnosti}
+\begin{itemize}
+  \item \textbf{Slični proizvodi:} deset proizvoda rangiranih hibridnom sličnošću (semantički vektori + karakterski
+    TF-IDF), bez duplikata istog proizvoda u drugom pakovanju i raznovrsnih zahvaljujući MMR-u.
+  \item \textbf{Lične preporuke} (\enquote{For you}): posle tri različita proizvoda rangiranje uzima u obzir profil
+    interesovanja korisnika, sa većom težinom za novije preglede i proizvode koji mu se sviđaju; proizvodi koji mu se ne
+    sviđaju se više ne preporučuju.
+  \item \textbf{Objašnjenja:} uz svaku preporuku jedan razlog -- \enquote{Because you viewed X}, \enquote{Something
+    different, for variety}, \enquote{Same kind of product} ili \enquote{Similar to the scanned product}.
+  \item \textbf{Pretraga po nazivu:} upisani tekst se pretvara u vektor istim modelom, a upiti bez dobrog poklapanja dobijaju
+    poruku \enquote{No close matches} umesto nasumičnih proizvoda.
+  \item \textbf{Kategorije i analitika:} proizvodi su grupisani u kategorije (klasterizacija), a PCA mapa prikazuje kategorije, istoriju i
+    procenjeni položaj korisnika.
+  \item \textbf{Skeniranje CNN modelom} na telefonu -- planirano, odeljak~\ref{sec:cnn}.
+\end{itemize}
+
+\ifpuni
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\linewidth]{use-cases.png}
+  \caption{Slučajevi korišćenja.}
+  \label{fig:use-cases}
+\end{figure}
+
+\begin{table}[H]
+  \centering\small
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+    \toprule
+    Slučaj korišćenja & Glavni tok \\
+    \midrule
+    Skeniranje barkoda & Kamera čita EAN/UPC barkod i otvara proizvod. \\
+    Ručni unos barkoda & Format sledi iz dužine, kontrolna cifra se proverava pre slanja. \\
+    Pretraga po nazivu & Isto polje kao za cifre; rezultati nisu personalizovani. \\
+    Pregled proizvoda & Podaci, slika, izvor i atribucija, pa preporuke. \\
+    Pregled preporuka & Deset raznovrsnih sličnih proizvoda; posle tri proizvoda \enquote{For you}. \\
+    Razlog preporuke & Jedan kratak razlog ispod svake preporuke. \\
+    Ocena preporuke & Sviđa mi se / ne sviđa mi se; ponovni dodir uklanja ocenu. \\
+    Dodavanje u Open Food Facts & Za nepoznat barkod otvara se obrazac Open Food Facts-a. \\
+    Analitika & PCA mapa \enquote{you vs themes}, najčešće kategorije, izvori i aktivnost. \\
+    Istorija & Lista pregledanih proizvoda i brisanje svih podataka sa telefona. \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Slučajevi korišćenja i njihovi glavni tokovi.}
+\end{table}
+\fi
