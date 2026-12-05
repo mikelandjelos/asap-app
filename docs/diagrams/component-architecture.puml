@@ -18,18 +18,18 @@
   !define CATALOG_ADAPTER_LABEL Adapter kataloga
   !define OFF_ADAPTER_LABEL Open Facts adapter
   !define UPC_ADAPTER_LABEL UPCitemdb adapter
-  !define RECOMMENDER_LABEL Cevovod preporuka
+  !define RECOMMENDER_LABEL Pipeline preporuka
   !define ENCODER_LABEL Embedding enkoder (ONNX)
   !define RETRIEVAL_LABEL Hibridna pretraga\n(barkod ili tekst)
   !define RANKING_LABEL Profil (istorija + ocene) + MMR
   !define EXPLAIN_LABEL Objašnjenja preporuka
-  !define PROJECTION_LABEL Teme (klasteri) + PCA projekcija
+  !define PROJECTION_LABEL Kategorije (klasteri) + PCA projekcija
   !define VECTOR_DB_LABEL Katalog + vektorska baza
   !define BUNDLE_LABEL Paket artefakata\n(TF-IDF, klasteri, PCA, parametri)
-  !define OFFLINE_LABEL Offline ML cevovod
-  !define EXPORT_LABEL Izvozi otvorenih podataka\n(Open Food/Beauty/Pet Food Facts)
+  !define OFFLINE_LABEL Offline ML pipeline
+  !define EXPORT_LABEL Izvozi otvorenih podataka\n(Open Food/Beauty/Pet Food/Products Facts)
   !define NOTEBOOKS_LABEL Notebook-ovi + ml/\n(evaluacija, izvoz)
-  !define REFIT_LABEL Cevovod ponovnog fitovanja\n(drift, orkestracija)
+  !define REFIT_LABEL Pipeline ponovnog fitovanja\n(drift, orkestracija)
   !define OFF_LABEL Open Facts API
   !define UPC_LABEL UPCitemdb API
   !define IMAGES_LABEL Open Facts serveri slika
@@ -74,7 +74,7 @@
   !define VECTOR_DB_LABEL Catalog + vector database
   !define BUNDLE_LABEL Artifact bundle\n(TF-IDF, clusters, PCA, parameters)
   !define OFFLINE_LABEL Offline ML pipeline
-  !define EXPORT_LABEL Open data exports\n(Open Food/Beauty/Pet Food Facts)
+  !define EXPORT_LABEL Open data exports\n(Open Food/Beauty/Pet Food/Products Facts)
   !define NOTEBOOKS_LABEL Notebooks + ml/\n(evaluation, export)
   !define REFIT_LABEL Refit pipeline\n(drift, orchestration)
   !define OFF_LABEL Open Facts API

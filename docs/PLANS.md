@@ -190,3 +190,33 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 - **S0:** approved 2026-11-29 with the user's archive selection (v1 kept). Accepted 2026-11-29 (`PRODUCT_DATA_API_EVALUATION.md` kept tracked, user choice). `docs/ARCHIVE.md` lists the moved items; top-level docs (README, PROJECT_STATUS, SESSION_HANDOFF, hub) were shortened to pointers.
 - **S1:** approved and accepted 2026-11-29: 7 final-state diagrams (2 new: use cases, deployment) rendered in English, Serbian and Serbian-presentation variants; `USE_CASES.md` added; `ARCHITECTURE.md`, `DOMAIN_MODEL.md`, `CURRENT_REQUIREMENTS.md` and `diagrams/README.md` rewritten short (old text archived). The scan flow records a view only when a product is opened.
 - **S2:** approved 2026-11-29 ("continue to s2"), accepted 2026-11-30: `SUCCESS_CRITERIA.md` (16 criteria, current values from notebooks 00–03 and the S8 phone pass); stale "no measured results" text in `NOTEBOOK_VALIDATION.md` corrected; pointers in hub and PROJECT_STATUS.
+
+## T-013 — Lean vector database and larger catalog (D-041, D-048 item 2)
+
+- **Status:** S1 approved 2026-12-05 ("add it and go ahead with S1"), with **Open Products Facts** (general non-food products) as a fourth source; it is part of the lean scope. Lean first; if it goes fast, widen right after (user, 2026-12-05).
+- **Widening candidates (not approved):** catalog up to ~100k; pgvector vs Qdrant and an index-tuning notebook; research further barcode sources, including scraping local Serbian retailers (needs a terms-of-use/robots and image-licence check first).
+- **Pool check:** OFF has 1.38 M eligible products, OBF 11.4 k, OPF 2.8 k, so 40 k is feasible with the existing selection code.
+
+- **S1 result (2026-12-05, awaiting user review):** catalog 40,000 (OFF 31,000 / OBF 4,500 / OPF 2,500 / OPrF 2,000; images 95.8 %). Notebooks 00–06 re-run with their rules unchanged, except notebook 02's k range extended to 150 (D-052, user: "some new clusters should be formed"), which chose k = 150 (range edge; seed ARI 0.705). New settings: search α 0.7, gate 0.724; β 0.2, recency half-life 5 (now supported in Java and Python), MMR λ 0.6; w_like 3, γ 0.1. All criteria pass except: text-search category nDCG slightly below TF-IDF (reported) and the Python per-request time (92 ms vs 50 ms; Java timed in S3). Bundle `20261205-ed566a4c`, verifier 10/10 (verifier gained recency), backend 71 tests, 0 failures (2 pgvector tests skipped until reload). Theme labels: 150 drafts in `ml/theme_labels.json` + `ml/theme_labels_review.md` for S2.
+
+| Subtask | Scope | Acceptance evidence |
+| --- | --- | --- |
+| S1 | Catalog 10 k → 40 k (quotas OFF 31 000, OBF 4 500, OPF 2 500, Open Products Facts 2 000; same seed and stratified selection; tobacco excluded; OPrF image host allow-listed). Re-run notebooks 00–06 unchanged (rules stay as declared); new bundle; re-export parity fixtures. | Manifest stats; all notebook rules re-evaluated and reported honestly (pass or fail); backend parity tests green on the new bundle; SUCCESS_CRITERIA values updated. |
+| S2 | Theme label review with the user (k may change by the notebook 02 rule). | User-approved `theme_labels.json`; bundle rebuilt. |
+| S3 | pgvector in Docker (`docker-compose.yml`, `pgvector/pgvector:pg17`); `ml/load_pgvector.py` loads products + e5 vectors from the bundle with an HNSW cosine index. Backend: `VectorIndex` interface, in-memory exact (reference, used by unit tests) and pgvector (JDBC, `asap.vector.store=pgvector`). Hybrid scoring re-scores the union of ANN top-200 and lexical top-200 candidates. Declared rule: ANN top-10 overlap with exact ≥ 0.95 and p95 backend latency < 50 ms. | Rule check on the notebook query sets; integration test against the container; phone smoke test; D-050 decision, ARCHITECTURE/deployment diagram, WORKFLOW commands. |
+
+## T-014 — New Serbian report in LaTeX (D-048 item 3)
+
+- **Status:** structure agreed 2026-12-05; writing starts after T-013 (skeleton may be prepared during the S2 label review). Each subtask needs approval.
+- **Form:** follows the course template `AI_MVP dokumentacija.docx` (title block; Izveštaj 1 predlog projekta, 2 definisanje problema, 3 tehnologije i podaci, 4 razvoj MVP, 5 testiranje kod korisnika), in LaTeX (pdflatex, Serbian Latin), with changes where needed.
+- **User decisions (2026-12-05):**
+  1. There were and will be no MVP presentations: Izveštaj 4 states that instead of listing dates/comments.
+  2. **Two versions**, fuller (~15–25 pages, pipeline, formulas, result tables) and compact (~10 pages); the user picks one.
+  3. Izveštaj 1 keeps the original proposal wording with short "what changed" notes; rewritten to the final state if the user dislikes it.
+- **Fixed content rules:** one CNN/TFLite section only, as a placeholder (D-048); no user test, stated honestly in Izveštaj 5 with the technical verification and limitations; final diagrams from `docs/diagrams/rendered` (Serbian); faculty logo from `presentation/theme/`.
+
+| Subtask | Scope | Acceptance evidence |
+| --- | --- | --- |
+| S1 | LaTeX skeleton (shared content files, two top-level documents), title page, Izveštaj 1–3 | Both PDFs build; user review |
+| S2 | Izveštaj 4 (decisions, architecture, evaluation of notebooks 01–07, CNN placeholder) and 5 | Both PDFs build; numbers match the notebook summaries; user review |
+| S3 | Literature, final pass, user picks the version | Chosen PDF committed as the deliverable |

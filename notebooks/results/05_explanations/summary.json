@@ -2,10 +2,11 @@
   "env": {
     "python": "3.13.0",
     "numpy": "2.5.3",
-    "run_utc": "2026-11-30T01:07:34Z",
+    "run_utc": "2026-12-05T14:41:05Z",
     "alpha": 0.9,
-    "beta": 0.4,
-    "mmr_lambda": 0.7
+    "beta": 0.2,
+    "mmr_lambda": 0.6,
+    "half_life": 5.0
   },
   "users": {
     "personalized": 1000,
@@ -19,95 +20,95 @@
   ],
   "shares": {
     "personalized (1,000 users)": {
-      "BECAUSE_YOU_VIEWED": 0.243,
-      "FOR_VARIETY": 0.142,
-      "SAME_THEME": 0.5313,
-      "SIMILAR_TO_QUERY": 0.0837
+      "BECAUSE_YOU_VIEWED": 0.163,
+      "FOR_VARIETY": 0.2538,
+      "SAME_THEME": 0.4947,
+      "SIMILAR_TO_QUERY": 0.0885
     },
     "cold start (300 users)": {
       "BECAUSE_YOU_VIEWED": 0.0,
-      "FOR_VARIETY": 0.208,
-      "SAME_THEME": 0.6547,
-      "SIMILAR_TO_QUERY": 0.1373
+      "FOR_VARIETY": 0.326,
+      "SAME_THEME": 0.5643,
+      "SIMILAR_TO_QUERY": 0.1097
     }
   },
   "by_position": {
     "1": {
-      "BECAUSE_YOU_VIEWED": 0.019,
+      "BECAUSE_YOU_VIEWED": 0.017,
       "FOR_VARIETY": 0.0,
-      "SAME_THEME": 0.874,
-      "SIMILAR_TO_QUERY": 0.107
-    },
-    "2": {
-      "BECAUSE_YOU_VIEWED": 0.087,
-      "FOR_VARIETY": 0.054,
-      "SAME_THEME": 0.753,
-      "SIMILAR_TO_QUERY": 0.106
-    },
-    "3": {
-      "BECAUSE_YOU_VIEWED": 0.12,
-      "FOR_VARIETY": 0.073,
-      "SAME_THEME": 0.71,
-      "SIMILAR_TO_QUERY": 0.097
-    },
-    "4": {
-      "BECAUSE_YOU_VIEWED": 0.147,
-      "FOR_VARIETY": 0.096,
-      "SAME_THEME": 0.652,
-      "SIMILAR_TO_QUERY": 0.105
-    },
-    "5": {
-      "BECAUSE_YOU_VIEWED": 0.166,
-      "FOR_VARIETY": 0.136,
-      "SAME_THEME": 0.586,
+      "SAME_THEME": 0.871,
       "SIMILAR_TO_QUERY": 0.112
     },
+    "2": {
+      "BECAUSE_YOU_VIEWED": 0.063,
+      "FOR_VARIETY": 0.16,
+      "SAME_THEME": 0.65,
+      "SIMILAR_TO_QUERY": 0.127
+    },
+    "3": {
+      "BECAUSE_YOU_VIEWED": 0.086,
+      "FOR_VARIETY": 0.167,
+      "SAME_THEME": 0.634,
+      "SIMILAR_TO_QUERY": 0.113
+    },
+    "4": {
+      "BECAUSE_YOU_VIEWED": 0.077,
+      "FOR_VARIETY": 0.245,
+      "SAME_THEME": 0.576,
+      "SIMILAR_TO_QUERY": 0.102
+    },
+    "5": {
+      "BECAUSE_YOU_VIEWED": 0.103,
+      "FOR_VARIETY": 0.259,
+      "SAME_THEME": 0.528,
+      "SIMILAR_TO_QUERY": 0.11
+    },
     "6": {
-      "BECAUSE_YOU_VIEWED": 0.221,
-      "FOR_VARIETY": 0.182,
-      "SAME_THEME": 0.506,
-      "SIMILAR_TO_QUERY": 0.091
+      "BECAUSE_YOU_VIEWED": 0.126,
+      "FOR_VARIETY": 0.313,
+      "SAME_THEME": 0.467,
+      "SIMILAR_TO_QUERY": 0.094
     },
     "7": {
-      "BECAUSE_YOU_VIEWED": 0.303,
-      "FOR_VARIETY": 0.205,
-      "SAME_THEME": 0.418,
-      "SIMILAR_TO_QUERY": 0.074
+      "BECAUSE_YOU_VIEWED": 0.158,
+      "FOR_VARIETY": 0.373,
+      "SAME_THEME": 0.397,
+      "SIMILAR_TO_QUERY": 0.072
     },
     "8": {
-      "BECAUSE_YOU_VIEWED": 0.38,
-      "FOR_VARIETY": 0.229,
-      "SAME_THEME": 0.334,
-      "SIMILAR_TO_QUERY": 0.057
+      "BECAUSE_YOU_VIEWED": 0.214,
+      "FOR_VARIETY": 0.38,
+      "SAME_THEME": 0.344,
+      "SIMILAR_TO_QUERY": 0.062
     },
     "9": {
-      "BECAUSE_YOU_VIEWED": 0.443,
-      "FOR_VARIETY": 0.221,
-      "SAME_THEME": 0.297,
-      "SIMILAR_TO_QUERY": 0.039
+      "BECAUSE_YOU_VIEWED": 0.301,
+      "FOR_VARIETY": 0.364,
+      "SAME_THEME": 0.284,
+      "SIMILAR_TO_QUERY": 0.051
     },
     "10": {
-      "BECAUSE_YOU_VIEWED": 0.544,
-      "FOR_VARIETY": 0.224,
-      "SAME_THEME": 0.183,
-      "SIMILAR_TO_QUERY": 0.049
+      "BECAUSE_YOU_VIEWED": 0.485,
+      "FOR_VARIETY": 0.277,
+      "SAME_THEME": 0.196,
+      "SIMILAR_TO_QUERY": 0.042
     }
   },
   "faithfulness": {
-    "byv_items": 2430,
-    "drop_rate_named": 0.3955,
-    "drop_rate_random_other": 0.0749,
+    "byv_items": 1630,
+    "drop_rate_named": 0.2822,
+    "drop_rate_random_other": 0.0515,
     "difference_ci": [
-      0.3206,
-      0.3,
-      0.3428
+      0.2307,
+      0.208,
+      0.2546
     ],
     "faithful": true
   },
   "runtime_ms": {
     "explain_ms": {
-      "median_ms": 0.7900545024313033,
-      "p95_ms": 0.9053476984263398
+      "median_ms": 0.8968120000645285,
+      "p95_ms": 2.4768234500697868
     }
   }
 }

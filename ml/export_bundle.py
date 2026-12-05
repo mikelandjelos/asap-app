@@ -70,7 +70,7 @@ def main(out_root=P / "bundle"):
     assert f6["likes_count_toward_threshold"] and not f6["dislikes_count_toward_threshold"], f6
     params["feedback"] = {"w_like": f6["w_like"], "gamma": f6["gamma"], "rating_window": 20}  # T-012/S7b, D-047
     assert "variant_collapse" in nb["03"], "notebook 03 must include the S6c.1 variant-collapse evaluation"
-    assert params["profile"] == "multi_interest" and params["half_life"] is None, params
+    assert params["profile"] == "multi_interest", params  # half_life: null = no recency, else views/likes 0.5^(i/H) (D-052)
 
     full_texts = [R.product_text(p) for p in cat]
     keys = [K.variant_key(p) for p in cat]
@@ -151,7 +151,7 @@ def main(out_root=P / "bundle"):
         r = relevance(E[q], T[q])
         ready = K.readiness(hist)
         if ready == "SUFFICIENT":
-            p = K.multi_interest_profile(E, hist, np.inf, clusters, E[q])
+            p = K.multi_interest_profile(E, hist, params["half_life"] or np.inf, clusters, E[q])
             s = K.personalized_scores(r, E, p, params["beta"])
         else:
             s = r

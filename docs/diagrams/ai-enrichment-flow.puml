@@ -11,7 +11,7 @@
   !define EMBED_MODEL_LABEL Embedding model (e5, ONNX)\n+ char TF-IDF
   !define EMBEDDING_LABEL Vektori proizvoda
   !define VECTOR_LABEL Vektorska baza
-  !define CLUSTER_LABEL Teme (klasteri) + PCA mapa
+  !define CLUSTER_LABEL Kategorije (klasteri) + PCA mapa
   !define QUERY_LABEL Upit: proizvod ili tekst
   !define RETRIEVAL_LABEL Hibridna semantička pretraga
   !define CANDIDATES_LABEL Kandidati + skorovi
@@ -27,12 +27,12 @@
   !define FLOW_TEXT izabrani tekst
   !define FLOW_VECTOR vektor + verzija modela
   !define FLOW_INDEX upis / upit
-  !define FLOW_THEMES tema + 2D koordinate
+  !define FLOW_THEMES kategorija + 2D koordinate
   !define FLOW_CANDIDATES kandidati + skorovi
   !define FLOW_EVENTS anonimni događaji
   !define FLOW_READY dovoljna istorija
   !define FLOW_COLD cold start bez profila
-  !define FLOW_PROFILE profil + verzija cevovoda
+  !define FLOW_PROFILE profil + verzija pipeline-a
   !define FLOW_RANKED režim + rang + dokaz + objašnjenje
   !define FLOW_DISPLAY odvojen ishod
   !define NOTE_COLD_1 Cold start koristi GENERIC_SEMANTIC.

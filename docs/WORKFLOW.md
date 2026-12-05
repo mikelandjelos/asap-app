@@ -178,15 +178,16 @@ Python 3.13 with packages pinned in `ml/requirements.txt`, installed in a git-ig
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r ml/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
-# Raw exports (git-ignored): download the three CSVs named in data/catalog_manifest.json into data/raw/,
-# then record checksums and the download time:
-(cd data/raw && sha256sum *.gz > sha256.txt && date -u +%FT%TZ > download_utc.txt)
+# Raw exports (git-ignored): download the four CSVs named in data/catalog_manifest.json into data/raw/,
+# then record checksums and one "<file> <UTC time>" line per export (D-050):
+(cd data/raw && sha256sum *.gz > sha256.txt && for f in *.gz; do echo "$f $(date -u +%FT%TZ)"; done > download_utc.txt)
+.venv/bin/python -m ml.asap_ml.images             # -> data/processed/images.json (front-image URLs)
 .venv/bin/python -m ml.asap_ml.catalog            # -> data/processed/catalog.jsonl + manifest
 .venv/bin/python ml/build_nb00.py                 # regenerate notebook source
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/00_source_probes.ipynb
 .venv/bin/python ml/build_nb01.py                 # downloads pinned e5-small/MiniLM revisions (~0.5 GB each)
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 \
-  notebooks/01_data_embeddings_retrieval.ipynb    # ~10 min CPU; writes data/processed/{embeddings_e5-small.npy,models/e5-small/}
+  notebooks/01_data_embeddings_retrieval.ipynb    # ~10 min CPU at 10k, ~35 min at 40k; writes data/processed/{embeddings_e5-small.npy,models/e5-small/}
 ```
 
 Notebook 04 (text search, ~1 min; needs notebook 01's embeddings and ONNX model):
@@ -216,6 +217,19 @@ Runtime bundle for the backend (after notebooks 01–04 have run):
 .venv/bin/python ml/export_bundle.py   # -> data/processed/bundle/<version>/ + CURRENT
 .venv/bin/python ml/verify_bundle.py   # independent checks; exit code 0 = all pass
 ```
+
+Vector database (pgvector in Docker, D-051; after every new bundle):
+
+```sh
+docker compose up -d vectordb                      # 127.0.0.1:5433, volume "vectordb"
+.venv/bin/python ml/load_pgvector.py               # loads CURRENT bundle's vectors + HNSW index, tags the version
+.venv/bin/python ml/build_nb07.py
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/07_vector_database.ipynb
+# Backend through the database (default asap.vector.store=memory = exact in-memory reference):
+java -jar target/asap-backend-0.0.1-SNAPSHOT.jar --asap.bundle.dir=../data/processed/bundle --asap.vector.store=pgvector
+```
+
+The backend refuses to start with `pgvector` if the database holds another bundle version. `PgVectorIndexTest` runs only when the container is reachable.
 
 Provider probes (`ml/probes/run_probes.py`) make live calls. Rerun them only with explicit approval.
 

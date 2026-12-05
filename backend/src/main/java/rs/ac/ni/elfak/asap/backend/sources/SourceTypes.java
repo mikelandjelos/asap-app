@@ -58,7 +58,8 @@ public final class SourceTypes {
     }
 
     private static final List<String> IMAGE_HOSTS = List.of("https://images.openfoodfacts.org/",
-            "https://images.openbeautyfacts.org/", "https://images.openpetfoodfacts.org/", "https://static.openfoodfacts.org/");
+            "https://images.openbeautyfacts.org/", "https://images.openpetfoodfacts.org/", "https://images.openproductsfacts.org/",
+            "https://static.openfoodfacts.org/");
 
     /** Only HTTPS images from the Open Food Facts family (CC BY-SA) are passed to clients. */
     public static String allowedImage(String url) {

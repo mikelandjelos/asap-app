@@ -144,9 +144,11 @@ def main(bundle_dir):
         s = r
         if ready == "SUFFICIENT":
             labels = np.array([cat[i]["cluster"] for i in h])
+            H = prm.get("half_life")  # null = no recency; else newest-first weight 0.5^(i/H) (D-052)
+            w = np.array([1.0 if H is None else 0.5 ** (i / H) for i in range(len(h))])
             cents = []
             for c in np.unique(labels):
-                v = E[np.array(h)[labels == c]].sum(0)
+                v = (w[labels == c, None] * E[np.array(h)[labels == c]]).sum(0)
                 cents.append(v / np.linalg.norm(v))
             p = max(cents, key=lambda v: float(v @ E[q]))
             s = (1 - prm["beta"]) * r + prm["beta"] * (E @ p)

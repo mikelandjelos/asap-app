@@ -12,7 +12,7 @@
   !define VECTOR_DB_LABEL Vektorska baza
   !define BUNDLE_LABEL Paket artefakata
   !define WORKSTATION_LABEL ML radna stanica
-  !define PIPELINE_LABEL Notebook-ovi + cevovod\nponovnog fitovanja
+  !define PIPELINE_LABEL Notebook-ovi + pipeline\nponovnog fitovanja
   !define EXTERNAL_LABEL Spoljni servisi
   !define APIS_LABEL API-ji podataka o proizvodima
   !define IMAGES_LABEL Serveri slika

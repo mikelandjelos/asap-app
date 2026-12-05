@@ -440,3 +440,20 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Date:** 2026-12-05
 - **Decision:** the not-found screen links to OFF's add-product form, `https://world.openfoodfacts.org/cgi/product.pl?type=add&code=<barcode>`, opened in the browser. Nothing passes through our backend; OFF handles sign-in (a free account) and the contribution. Restricted in-store codes get no link.
 - **Rationale:** turns a dead end into a contribution path; once added, the live lookup finds the product on the next scan (D-037).
+
+## D-050 — Larger catalog with Open Products Facts as a fourth source (T-013/S1)
+
+- **Date:** 2026-12-05
+- **Decision (user: "add it", lean variant of D-041/D-048):** the catalog grows from 10,000 to **40,000** products: Open Food Facts 31,000, Open Beauty Facts 4,500, Open Pet Food Facts 2,500 and **Open Products Facts 2,000** (general non-food goods: home, electronics, media, office, toys, clothing). Same seed, filters and stratified selection; more strata kept (40/16/8/14) and a larger per-stratum pool (6,000).
+- **Exclusions:** tobacco products (`en:tobacco-products`, `en:cigarettes`, `en:tobacco`) are not recommended to shoppers; OPrF's `en:incorrect-product-type` and mixed-case project tags are treated as metadata. Category tags are lower-cased before filtering.
+- **Same licence and hosts:** Open Products Facts is part of the Open Food Facts project (ODbL data, CC BY-SA images), so the attribution is unchanged; `images.openproductsfacts.org` joins the image allow-lists (backend, app, `images.py`). The live lookup already covers it (OFF v3 `product_type=all`).
+- **Provenance:** the OPrF export was downloaded on 2026-12-05, the other three on 2026-10-06; `download_utc.txt` and the manifest now record a time per file.
+- **Consequence:** every notebook is re-run on the new catalog with its rules unchanged, and the results are reported whether they pass or not.
+
+## D-052 — Re-running the notebooks on 40k: wider k range, recency weighting supported (T-013/S1)
+
+- **Date:** 2026-12-05
+- **k range (user: "some new clusters should also be formed"):** on 40k, every k-quality metric of the product-type space still improved at k = 60, the top of notebook 02's range, and 951 general products shared one theme with diapers. The range is extended to k ∈ {20, …, 60} ∪ {70, …, 150} with the D-031 rule unchanged. The extension was decided after seeing the k ≤ 60 sweep (stated in the notebook); hitting the new edge is flagged in the summary.
+- **k = 150 (user: "option A", 2026-12-05):** the extended sweep chose k = 150, again the range edge: silhouette, Davies–Bouldin and stability keep improving with k on this space (no interior optimum). k = 150 is accepted: it is the rule's choice, it is the first k to pass D-031's original stability threshold (seed ARI 0.705 ≥ 0.7), and general products get their own themes (9 instead of one mixed theme). Themes hold 43–745 products, median purity 0.87. The report states that the range, not the metrics, bounds k. 150 theme labels are drafted for the user's review (T-013/S2).
+- **Recency (user: "go with A"):** on 40k, notebook 03's unchanged rule chose β = 0.1, half-life H = 5 and λ = 0.6 (10k: 0.4, ∞, 0.7). The backend now supports H: a view at position i (newest = 0) weighs 0.5^(i/H), a like at position j among likes weighs w_like · 0.5^(j/H); H = ∞ (null in the bundle) is the previous behaviour. Python (`feedback_profile`) and Java (`PersonalRanker.recency`) share the formula; notebooks 05/06 and the parity fixtures use the chosen H.
+- **Honest outcome:** results that no longer meet a criterion (e.g. the personalization lift on 40k) are reported as measured, not tuned away.

@@ -19,13 +19,16 @@ SEED = 20261006
 REGION = {"en:serbia", "en:croatia", "en:bosnia-and-herzegovina", "en:montenegro",
           "en:north-macedonia", "en:slovenia", "en:hungary", "en:romania", "en:bulgaria"}
 SOURCES = [  # (label, file, quota, number of top-level strata kept)
-    ("open_food_facts", "en.openfoodfacts.org.products.csv.gz", 8000, 30),
-    ("open_beauty_facts", "en.openbeautyfacts.org.products.csv.gz", 1200, 12),
-    ("open_pet_food_facts", "en.openpetfoodfacts.org.products.csv.gz", 800, 8),
+    ("open_food_facts", "en.openfoodfacts.org.products.csv.gz", 31000, 40),
+    ("open_beauty_facts", "en.openbeautyfacts.org.products.csv.gz", 4500, 16),
+    ("open_pet_food_facts", "en.openpetfoodfacts.org.products.csv.gz", 2500, 8),
+    ("open_products_facts", "en.openproductsfacts.org.products.csv.gz", 2000, 14),
 ]
-PER_STRATUM_POOL = 3000
+PER_STRATUM_POOL = 6000
 META_TAGS = {"en:undefined", "en:non-food-products", "en:open-beauty-facts", "en:open-pet-food-facts",
-             "en:open-products-facts", "en:non-open-products-facts", "en:to-be-completed"}
+             "en:open-products-facts", "en:non-open-products-facts", "en:to-be-completed",
+             "en:incorrect-product-type"}
+EXCLUDED_TAGS = {"en:tobacco-products", "en:cigarettes", "en:tobacco"}  # not recommended to shoppers (D-050)
 
 
 def gs1_valid(code):
@@ -68,8 +71,10 @@ def candidates(path, label):
             code = (row.get("code") or "").strip()
             fmt = barcode_format(code)
             name = clean(row.get("product_name"), 200)
-            cats = [c for c in (row.get("categories_tags") or "").split(",")
-                    if c.startswith("en:") and c not in META_TAGS]
+            tags = [c.lower() for c in (row.get("categories_tags") or "").split(",")]
+            if EXCLUDED_TAGS.intersection(tags):
+                continue
+            cats = [c for c in tags if c.startswith("en:") and c not in META_TAGS]
             category = clean(row.get("main_category_en"), 120)
             if not fmt or not name or not cats or not latin_script(name) or not category or ":" in category:
                 continue
@@ -144,9 +149,9 @@ def build(raw_dir="data/raw", out_dir="data/processed", manifest="data/catalog_m
         "attribution": "Contains data from Open Food Facts, available under the Open Database License (ODbL 1.0).",
         "exports": {fname: {"url_base": "https://static.open{}.org/data/".format(label.split("_", 1)[1].replace("_", "")),
                             "sha256": sums.get(fname)} for label, fname, _, _ in SOURCES},
-        "downloaded_utc": (raw / "download_utc.txt").read_text().strip(),
+        "downloaded_utc": dict(line.split() for line in (raw / "download_utc.txt").read_text().splitlines()),
         "config": {"seed": SEED, "region": sorted(REGION), "quotas": {l: q for l, _, q, _ in SOURCES}, "strata_kept": {l: n for l, _, _, n in SOURCES},
-                   "filters": "valid public GTIN, Latin-script name, en: taxonomy categories, English main category",
+                   "filters": "valid public GTIN, Latin-script name, en: taxonomy categories, English main category, no tobacco",
                    "per_stratum_pool": PER_STRATUM_POOL},
         "stats": stats, "total": len(unique),
         "catalog_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),

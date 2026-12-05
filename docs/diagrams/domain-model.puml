@@ -14,7 +14,7 @@
   !define RANKED_LABEL Rangiran proizvod
   !define EVIDENCE_LABEL Dokaz rangiranja
   !define EXPLANATION_LABEL Objašnjenje
-  !define THEME_LABEL Tema
+  !define THEME_LABEL Kategorija
   !define EMBEDDING_LABEL Embedding proizvoda
   !define PROFILE_LABEL Profil istorije
   !define FACTUAL_STEREO izvorni podaci
@@ -30,7 +30,7 @@
   !define REL_CANDIDATE kandidat
   !define REL_EVIDENCE dokaz
   !define REL_EXPLAINS objašnjava
-  !define REL_THEME tema
+  !define REL_THEME kategorija
   !define REL_DERIVED izvedeno iz
   !define REL_INFLUENCES utiče na rang
   !define NOTE_PRODUCT_STATUS Proizvod: KNOWN / UNKNOWN / UNAVAILABLE

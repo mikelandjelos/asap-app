@@ -199,9 +199,12 @@ public final class RecommendationEngine {
         boolean personal = PersonalRanker.sufficient(profileItems, params.minDistinctHistory());
         double[] scores = relevance;
         if (personal) {
+            // Views and likes are each newest first: weight 0.5^(i/H) by position, likes times w_like (D-047, D-052).
+            int nViews = fb.views().size();
             double[] weights = new double[profileItems.size()];
             for (int i = 0; i < weights.length; i++) {
-                weights[i] = i < fb.views().size() ? 1.0 : params.feedback().wLike();
+                weights[i] = i < nViews ? PersonalRanker.recency(i, params.halfLife())
+                        : params.feedback().wLike() * PersonalRanker.recency(i - nViews, params.halfLife());
             }
             float[] profile = PersonalRanker.multiInterestProfile(bundle.embeddings(), profileItems, weights, clusters, queryVector);
             scores = PersonalRanker.personalize(relevance, bundle.embeddings(), profile, params.beta());

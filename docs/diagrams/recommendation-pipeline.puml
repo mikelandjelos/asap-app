@@ -2,7 +2,7 @@
 !include includes/theme.puml
 
 !ifdef SERBIAN
-  !define DIAGRAM_TITLE ASAP — Cevovod preporuka
+  !define DIAGRAM_TITLE ASAP — Pipeline preporuka
   !define Q_INPUT Vrsta upita?
   !define IN_BARCODE barkod
   !define IN_TEXT tekst
@@ -15,15 +15,15 @@
   !define S_COLLAPSE Ukloniti upit i varijante istog naziva i brenda
   !define Q_HISTORY Dovoljno istorije (≥ 3 različita proizvoda)?
   !define S_GENERIC s(x) = r(q,x)\nGENERIC_SEMANTIC
-  !define S_PROFILE Višeinteresni profil po temama;\nocene sviđa / ne sviđa menjaju težine
+  !define S_PROFILE Višeinteresni profil po kategorijama;\nocene sviđa / ne sviđa menjaju težine
   !define S_PERS s(x) = (1−β)·r(q,x) + β·cos(p,x)\nPERSONALIZED_HISTORY
   !define S_MMR MMR: λ·s(x) − (1−λ)·max cos(x,y) → top 10
-  !define S_EXPLAIN Objašnjenje po preporuci\n(ista tema, slično upitu, zbog pregledanog proizvoda)
-  !define S_ENRICH Dodati temu i PCA 2D koordinate
+  !define S_EXPLAIN Objašnjenje po preporuci\n(ista kategorija, slično upitu, zbog pregledanog proizvoda)
+  !define S_ENRICH Dodati kategoriju i PCA 2D koordinate
   !define S_RETURN Vratiti proizvod (za barkod) + zaseban ishod preporuka + mapu
   !define YES da
   !define NO ne
-  !define NOTE_PARAMS α, β, λ i broj tema biraju notebook-ovi 01–03\nunapred definisanim pravilima.
+  !define NOTE_PARAMS α, β, λ i broj kategorija biraju notebook-ovi 01–03\nunapred definisanim pravilima.
 !else
   !define DIAGRAM_TITLE ASAP — Recommendation pipeline
   !define Q_INPUT Query type?

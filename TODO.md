@@ -33,6 +33,19 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 3. Novi izveštaj na srpskom, od nule; CNN skener dobija jednu posebnu sekciju, prazno mesto dok se ne uradi.
 4. Prezentacija i demo.
 5. Deployment (najniži prioritet).
+
+## T-014: novi izveštaj (LaTeX, po šablonu predmeta; posle T-013)
+
+- [ ] S1: kostur, naslovna strana, Izveštaji 1–3 (dve verzije: puna i kratka).
+- [ ] S2: Izveštaji 4–5 (evaluacija, jedna CNN sekcija, bez korisničkog testa).
+- [ ] S3: literatura, završni prolaz, izbor verzije.
+
+## T-013: vektorska baza i veći katalog (S1 odobren 2026-12-05)
+
+- [x] S1: katalog 40k (+ Open Products Facts kao četvrti izvor), ponovo notebook-i 00–06 (k = 150, recency), paket `20261205-ed566a4c`.
+- [ ] S2: pregled naziva tema sa korisnikom.
+- [ ] S3: pgvector u Docker-u, backend ANN + egzaktna referenca.
+- [ ] Proširenje (ako ostane vremena, posle lean varijante): do ~100k, pgvector vs Qdrant, istražiti još izvora (i scraping lokalnih marketa uz proveru uslova korišćenja).
 6. CNN/TFLite skener samo ako ostane vremena, pa popuniti njegovu sekciju izveštaja.
 
 Bez testiranja sa korisnicima.

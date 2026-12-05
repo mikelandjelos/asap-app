@@ -203,6 +203,8 @@ public final class ProductUiModel {
                 return "Open Beauty Facts";
             case "open_pet_food_facts":
                 return "Open Pet Food Facts";
+            case "open_products_facts":
+                return "Open Products Facts";
             case "upcitemdb":
                 return "UPCitemdb";
             default:

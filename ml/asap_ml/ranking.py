@@ -143,10 +143,13 @@ def readiness_with_likes(view_idx, like_idx):
     return readiness(list(view_idx) + list(like_idx))
 
 
-def feedback_profile(E, view_idx, like_idx, w_like, clusters, query_vec):
-    """Multi-interest profile over views (weight 1) and likes (weight w_like); equals the S5 profile without likes."""
+def feedback_profile(E, view_idx, like_idx, w_like, clusters, query_vec, half_life=np.inf):
+    """Multi-interest profile over views and likes (each newest first); equals the S5 profile without likes.
+
+    A view at position i weighs 0.5^(i/H); a like at position j among likes weighs w_like * 0.5^(j/H) (T-013, D-052).
+    """
     idx = np.asarray(list(view_idx) + list(like_idx), int)
-    w = np.concatenate([np.ones(len(view_idx), np.float32), np.full(len(like_idx), w_like, np.float32)])
+    w = np.concatenate([recency_weights(len(view_idx), half_life), w_like * recency_weights(len(like_idx), half_life)])
     labels = clusters[idx]
     cents = np.stack([normalize((w[labels == c, None] * E[idx[labels == c]]).sum(0, keepdims=True))[0] for c in np.unique(labels)])
     return cents[np.argmax(cents @ query_vec)]

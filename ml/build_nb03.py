@@ -109,7 +109,7 @@ nb.cells = [
          "        'duplicate_position_relevance_only': int(np.flatnonzero(K.mmr(c2, s2, E2, 1.0) == len(E))[0]),\n"
          "        'duplicate_position_mmr': (lambda r: int(np.flatnonzero(r == len(E))[0]) if (r == len(E)).any() else None)(K.mmr(c2, s2, E2, LAM)),\n"
          "        'no_repeats': len(set(K.mmr(c, s, E, LAM))) == 10}; edge"),
-    md("## 7. Runtime of one personalized request (desktop CPU, catalog 10k)"),
+    md("## 7. Runtime of one personalized request (desktop CPU, whole catalog)"),
     code("u = test[1]\ndef full_request():\n    r = relevance(u['q']); p = K.multi_interest_profile(E, u['hist'], H, clusters, E[u['q']]) if CHOSEN == 'multi_interest' else K.centroid_profile(E, u['hist'], H)\n"
          "    s = K.personalized_scores(r, E, p, BETA); return K.mmr(K.collapsed_candidates(s, {u['q'], *u['hist']}, keys, keys[u['q']]), s, E, LAM)\n"
          "rt = {'full_request': R.timed(full_request, 100), 'mmr_only': R.timed(lambda: K.mmr(c, s, E, LAM), 200)}; rt"),

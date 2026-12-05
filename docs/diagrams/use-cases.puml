@@ -15,7 +15,7 @@
   !define UC_WHY Videti zašto je preporučeno
   !define UC_RATE Oceniti preporuku\n(sviđa / ne sviđa)
   !define UC_CONTRIB Dodati nepoznat proizvod\nu Open Food Facts
-  !define UC_ANALYTICS Pregledati analitiku\n(ti naspram tema)
+  !define UC_ANALYTICS Pregledati analitiku\n(ti naspram kategorija)
   !define UC_HISTORY Pregledati istoriju
   !define UC_CLEAR Obrisati istoriju
   !define REL_INCLUDE <<uključuje>>

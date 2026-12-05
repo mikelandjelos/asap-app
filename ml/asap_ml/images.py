@@ -12,9 +12,10 @@ from pathlib import Path
 csv.field_size_limit(sys.maxsize)
 
 EXPORTS = ["en.openfoodfacts.org.products.csv.gz", "en.openbeautyfacts.org.products.csv.gz",
-           "en.openpetfoodfacts.org.products.csv.gz"]
+           "en.openpetfoodfacts.org.products.csv.gz", "en.openproductsfacts.org.products.csv.gz"]
 ALLOWED_PREFIXES = ("https://images.openfoodfacts.org/", "https://images.openbeautyfacts.org/",
-                    "https://images.openpetfoodfacts.org/", "https://static.openfoodfacts.org/")
+                    "https://images.openpetfoodfacts.org/", "https://images.openproductsfacts.org/",
+                    "https://static.openfoodfacts.org/")
 
 
 def build(raw_dir="data/raw", catalog="data/processed/catalog.jsonl", out="data/processed/images.json"):

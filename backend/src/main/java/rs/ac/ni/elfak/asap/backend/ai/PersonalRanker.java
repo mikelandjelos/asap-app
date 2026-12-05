@@ -19,6 +19,17 @@ public final class PersonalRanker {
         return new HashSet<>(history).size() >= minDistinct;
     }
 
+    /**
+     * Recency weight {@code 0.5^(position/H)} of the event at {@code position} (0 = newest); {@code H} null or infinite
+     * gives 1 (D-052). Computed in float like the notebooks' {@code recency_weights}.
+     */
+    public static double recency(int position, Double halfLife) {
+        if (halfLife == null || halfLife.isInfinite()) {
+            return 1.0;
+        }
+        return (float) Math.pow(0.5f, (float) position / halfLife.floatValue());
+    }
+
     /** Uniform-weight interest centroids per type cluster; returns the one closest to the query vector. */
     public static float[] multiInterestProfile(FloatMatrix embeddings, List<Integer> history, int[] clusters, float[] query) {
         return multiInterestProfile(embeddings, history, null, clusters, query);

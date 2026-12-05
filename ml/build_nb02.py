@@ -53,9 +53,16 @@ nb.cells = [
        "Themes exist to group product types for the user, so the revised rule selects **B_type** and chooses k ∈ {20, …, 60} by the best "
        "average rank of silhouette (↑), Davies–Bouldin (↓), NMI vs top-level categories (↑) and stability (↑). The moderate stability is "
        "reported as a limitation; the app uses one fixed, versioned clustering. B's category agreement is partly by construction."),
-    code("REP = 'B_type'; Xc = REPS[REP]; sweep = sweeps[REP]\ncand = sweep.loc[20:60]\n"
+    md("### Range extension (T-013/S1, D-052)\n"
+       "On the 40k catalog (D-050) every quality metric of B_type still improved at k = 60, the top of the range, so the rule was "
+       "choosing the range edge rather than an optimum, and 951 general products (electronics, toys, home) shared one theme with "
+       "diapers. The range is therefore extended to k ∈ {20, …, 60} ∪ {70, 80, …, 150} for B_type, with the rule unchanged. "
+       "This extension was decided after seeing the k ≤ 60 sweep on 40k (not blind); if k = 150 wins, the summary flags the edge."),
+    code("ks_ext = list(range(70, 151, 10)); ks_all = ks\nks = ks_ext; sweeps['B_type'] = pd.concat([sweeps['B_type'], k_sweep(REPS['B_type'])]); ks = ks_all + ks_ext\n"
+         "sweeps['B_type'][['silhouette', 'davies_bouldin', 'stability_ari', 'nmi_top']].round(4).T"),
+    code("REP = 'B_type'; Xc = REPS[REP]; sweep = sweeps[REP]\ncand = sweep.loc[20:150]\n"
          "rk = cand.silhouette.rank(ascending=False) + cand.davies_bouldin.rank() + cand.nmi_top.rank(ascending=False) + cand.stability_ari.rank(ascending=False)\n"
-         "best[REP] = int(rk.idxmin()); rk.rename('rank_sum').to_frame().T"),
+         "best[REP] = int(rk.idxmin()); K_AT_EDGE = best[REP] == max(cand.index); rk.rename('rank_sum').to_frame().T"),
     code("K = best[REP]; print(REP, '| chosen k =', K, '| stability at K =', round(sweep.loc[K, 'stability_ari'], 3))\n"
          "fig, ax = plt.subplots(1, 3, figsize=(13, 3.2))\n"
          "sweep[['silhouette']].plot(ax=ax[0], marker='o', title='Cosine silhouette (5k sample)'); sweep[['stability_ari']].plot(ax=ax[1], marker='o', title='Seed stability (mean ARI)')\n"
@@ -112,7 +119,7 @@ nb.cells = [
          "np.savez(P / 'pca.npz', mean=mc, components=cc[:2]); np.save(P / f'embeddings_cluster_{REP}.npy', Xc); (P / 'cluster_themes.json').write_text(json.dumps(themes, ensure_ascii=False, indent=1))\n"
          "rng = np.random.default_rng(SEED); sample = np.sort(np.concatenate([rng.choice(np.flatnonzero(labels_k == c), min(25, (labels_k == c).sum()), replace=False) for c in range(K)]))\n"
          "(P / 'map_sample.json').write_text(json.dumps([{'id': cat[i]['id'], 'x': round(float(Z2[i, 0]), 5), 'y': round(float(Z2[i, 1]), 5), 'cluster': int(labels_k[i])} for i in sample]))\n"
-         "summary = {'env': env, 'k_sweep': {str(k): {c: round(float(v), 4) for c, v in r.items()} for k, r in sweep.iterrows()}, 'k': K, 'representation': REP, 'original_rule_choice': {'representation': original_choice, 'k': best_original}, 'representation_table': {r: {c: (None if pd.isna(v) else round(float(v), 4)) for c, v in row.items()} for r, row in rep_table.iterrows()},\n"
+         "summary = {'env': env, 'k_sweep': {str(k): {c: round(float(v), 4) for c, v in r.items()} for k, r in sweep.iterrows()}, 'k': K, 'k_range': [20, 150], 'k_at_range_edge': bool(K_AT_EDGE), 'representation': REP, 'original_rule_choice': {'representation': original_choice, 'k': best_original}, 'representation_table': {r: {c: (None if pd.isna(v) else round(float(v), 4)) for c, v in row.items()} for r, row in rep_table.iterrows()},\n"
          "  'comparison': {i: {c: round(float(v), 4) for c, v in r.items()} for i, r in comparison.iterrows()}, 'purity': purity, 'edge_cases': edge,\n"
          "  'pca_variance': var_summary, 'pca_reduction': {str(d): {c: (bool(v) if c == 'adopt' else round(float(v), 4)) for c, v in r.items()} for d, r in red.iterrows()},\n"
          "  'full_dim_ndcg@10': base, 'map_sample_size': int(len(sample)), 'map_2d_separation': sep, 'runtime_ms': rt,\n"

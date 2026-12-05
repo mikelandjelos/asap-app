@@ -69,7 +69,7 @@ nb.cells = [
          "ax.axhline(random_p10, ls='--', c='grey', label='random P@10'); ax.legend(); ax.set_ylim(0, 1)\n"
          "ax.set_title('Leak-free retrieval quality (no_category text, 500 queries)')\n"
          "plt.tight_layout(); plt.savefig(OUT / 'retrieval_quality.png', dpi=150); plt.show()\n"
-         "pd.Series({f'{m}/{v}': round(s, 1) for (m, v), s in encode_s.items()}, name='catalog encode seconds (10k, CPU)')"),
+         "pd.Series({f'{m}/{v}': round(s, 1) for (m, v), s in encode_s.items()}, name='catalog encode seconds (CPU)')"),
     md("## 4. Uncertainty\nBootstrap 95 % confidence interval of nDCG@10 per method (no_category text, 1,000 resamples of queries)."),
     code("def per_query_ndcg(vec): return np.array([R.metrics(R.top_k(vec, q, 50), groups[q] - {q})['ndcg@10'] for q in queries])\n"
          "boot = {}\nbrng = np.random.default_rng(SEED)\nfor m in R.MODELS:\n    pq = per_query_ndcg(vectors[(m, 'no_category')])\n"

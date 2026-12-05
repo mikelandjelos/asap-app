@@ -1,6 +1,6 @@
 # Session handoff
 
-Last updated: 2026-11-29
+Last updated: 2026-12-05
 
 ## Start here
 
@@ -8,14 +8,10 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Current state
 
-- The AI MVP (T-011 S1–S8) is complete and verified on the phone (`MVP_VERIFICATION.md`, commit `24925fc`).
-- On 2026-11-29 the user re-ran the app on the phone and agreed the T-012 plan (`PLANS.md`):
-  - S0 repository cleanup into the gitignored `.archive/`;
-  - S1 docs and diagrams in their planned final state;
-  - S2 success criteria;
-  - S3 on-device UI tests;
-  - S4–S8 features: manual barcode entry, text search, "why this recommendation", like/dislike feedback, "Add to Open Food Facts".
-- Then the D-040/D-041 order: vector DB + bigger catalog, CNN/TFLite scanner, new report, testing/demo/deployment.
+- T-012 is closed. T-013 (lean vector DB + larger catalog, D-048 item 2) is in progress; T-014 (new report) was started in parallel by the user's choice.
+- T-013/S1 done, awaiting user review: 40k catalog with Open Products Facts (D-050); notebooks re-run, k = 150, recency weighting (D-052); bundle `20261205-ed566a4c`; backend 71 tests green.
+- T-013/S3 code exists ahead of approval-by-subtask (user said "do 1 and 2"): pgvector container (`docker-compose.yml`, port 5433), `ml/load_pgvector.py`, `VectorIndex`/`PgVectorIndex`, notebook 07 generator. The database still holds the 10k bundle; reload before notebook 07.
+- T-014/S1 draft: `report/` (two versions from shared `sadrzaj/`), Izveštaji 1–3 written; 4–5 are stubs. Terminology rule: italic *pipeline*, never "cevovod".
 
 ## Working rules confirmed by the user
 
@@ -25,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S7a (notebook 06, D-047) accepted and committed. Remaining order recorded as D-048 (item 2 lean). T-012 is complete and closed (2026-12-05). Next: plan item 2 of D-048 (lean: pgvector in Docker, 30–50k products, re-run notebooks, re-review theme labels with the user) and ask for approval.
+User reviews T-013/S1 (then commit), the 150 theme names (`ml/theme_labels_review.md`, T-013/S2) and Izveštaj 1. Then: S3 — reload pgvector with the 40k bundle, run notebook 07, time the Java backend, phone smoke test, D-051.
 
 ## Environment notes
 

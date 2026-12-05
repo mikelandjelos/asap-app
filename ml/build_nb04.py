@@ -121,7 +121,7 @@ nb.cells = [
          "pd.set_option('display.max_colwidth', 60)\n"
          "pd.DataFrame([{'query': t, 'top 3': ' · '.join(f\"{cat[i]['name'][:28]} ({cat[i]['category'][:18]})\" for i, _ in search(t)[:3]) or '— no results —'}\n"
          "              for t in EXAMPLES])"),
-    md("## 8. Latency (desktop CPU; not phone timing)\nOne search: ONNX encoding of the typed text + TF-IDF transform + scoring 10k products + collapse + MMR."),
+    md("## 8. Latency (desktop CPU; not phone timing)\nOne search: ONNX encoding of the typed text + TF-IDF transform + scoring the whole catalog + collapse + MMR."),
     code("rt = {'search_total': R.timed(lambda: search('dark chocolate'), 100), 'encode_only': R.timed(lambda: enc.encode(['dark chocolate']), 100)}; rt"),
     md("## 9. Parity fixture for the Java backend\nTwenty test queries with the exact top-10 product IDs and hybrid scores, plus the gate decision; the backend "
        "must reproduce them (S5b)."),

@@ -32,12 +32,12 @@ nb.cells = [
          "assert hashlib.sha256(E.tobytes()).hexdigest() == nb01['embeddings_sha256']\n"
          "assert hashlib.sha256(Path('data/processed/cluster_labels.npy').read_bytes()).hexdigest() == nb02['artifact_sha256']['cluster_labels.npy']\n"
          "ALPHA = nb01['hybrid']['alpha']['no_category']; BETA = nb03['chosen']['beta']; LAM = nb03['chosen']['mmr_lambda']\n"
-         "assert nb03['chosen']['method'] == 'multi_interest' and nb03['chosen']['half_life'] in (None, 'inf', float('inf'))\n"
+         "assert nb03['chosen']['method'] == 'multi_interest'; H = float(nb03['chosen']['half_life'] or 'inf')  # recency half-life (D-052)\n"
          "T = TfidfVectorizer(analyzer='char_wb', ngram_range=(3, 5), min_df=2, sublinear_tf=True).fit_transform([R.product_text(p) for p in cat]).tocsr()\n"
          "def relevance(q): return ALPHA * (E @ E[q]) + (1 - ALPHA) * (T @ T[q].T).toarray().ravel()\n"
          "keys = np.array([K.variant_key(p) for p in cat])\n"
          "env = {'python': platform.python_version(), 'numpy': np.__version__, 'run_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),\n"
-         "       'alpha': ALPHA, 'beta': BETA, 'mmr_lambda': LAM}; env"),
+         "       'alpha': ALPHA, 'beta': BETA, 'mmr_lambda': LAM, 'half_life': H}; env"),
     md("## 1. Synthetic users (notebook 03's generator, test seed)\nPlus cold-start variants: the same queries with only the newest 2 events."),
     code("top = np.array([p['top_category'] for p in cat]); leaf = np.array([p['category'] for p in cat])\n"
          "by_top = {t: np.flatnonzero(top == t) for t in np.unique(top)}; tops = sorted(t for t, ix in by_top.items() if len(ix) >= 30)\n"
@@ -51,7 +51,7 @@ nb.cells = [
          "test = make_users(1000, SEED + 1)\ncold = [{'hist': u['hist'][:2], 'q': u['q'], 'outside': u['outside']} for u in test[:300]]\n"
          "def pipeline(q, hist):\n    \"\"\"The production pipeline (backend RecommendationEngine) plus the explanation rule.\"\"\"\n"
          "    r = relevance(q); personal = K.readiness(hist) == 'SUFFICIENT'\n"
-         "    s = K.personalized_scores(r, E, K.multi_interest_profile(E, hist, np.inf, clusters, E[q]), BETA) if personal else r\n"
+         "    s = K.personalized_scores(r, E, K.multi_interest_profile(E, hist, H, clusters, E[q]), BETA) if personal else r\n"
          "    ex = {q, *hist}; cand = K.collapsed_candidates(s, ex, keys, keys[q]); topn = K.mmr(cand, s, E, LAM)\n"
          "    reasons = K.explain(topn, s, r, ex, keys, keys[q], E, clusters, clusters[q], hist, personal, LAM)\n"
          "    return topn, reasons, personal\n"
@@ -86,7 +86,7 @@ nb.cells = [
          "        ex_rows.append({'scanned': name(u['q']), 'recommended': name(item), 'reason': kind, 'related': name(rel) if rel is not None else ''})\n"
          "pd.set_option('display.max_colwidth', 45); pd.DataFrame(ex_rows)"),
     md("## 5. Runtime of the explanation step (desktop CPU)"),
-    code("u = test[1]; r = relevance(u['q']); s = K.personalized_scores(r, E, K.multi_interest_profile(E, u['hist'], np.inf, clusters, E[u['q']]), BETA)\n"
+    code("u = test[1]; r = relevance(u['q']); s = K.personalized_scores(r, E, K.multi_interest_profile(E, u['hist'], H, clusters, E[u['q']]), BETA)\n"
          "ex = {u['q'], *u['hist']}; topn = K.mmr(K.collapsed_candidates(s, ex, keys, keys[u['q']]), s, E, LAM)\n"
          "rt = {'explain_ms': R.timed(lambda: K.explain(topn, s, r, ex, keys, keys[u['q']], E, clusters, clusters[u['q']], u['hist'], True, LAM), 100)}; rt"),
     md("## 6. Parity fixture for the Java backend\nThirty personalized and ten cold-start cases: history and query catalog indices, the expected top 10, "

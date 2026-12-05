@@ -2,77 +2,78 @@
   "env": {
     "python": "3.13.0",
     "numpy": "2.5.3",
-    "run_utc": "2026-12-05T10:44:58Z",
+    "run_utc": "2026-12-05T14:46:51Z",
     "alpha": 0.9,
-    "beta": 0.4,
-    "mmr_lambda": 0.7
+    "beta": 0.2,
+    "mmr_lambda": 0.6,
+    "half_life": 5.0
   },
   "users": {
-    "tune": 416,
-    "test": 854
+    "tune": 410,
+    "test": 809
   },
   "chosen": {
-    "w_like": 2.0,
-    "gamma": 0.0,
+    "w_like": 3.0,
+    "gamma": 0.1,
     "adopted": true,
     "likes_count_toward_threshold": true,
     "dislikes_count_toward_threshold": false
   },
   "tuning_best": {
-    "w_like": 2.0,
-    "gamma": 0.0,
-    "ndcg@10": 0.6822
+    "w_like": 3.0,
+    "gamma": 0.1,
+    "ndcg@10": 0.7196
   },
-  "tuning_no_feedback_ndcg@10": 0.662,
+  "tuning_no_feedback_ndcg@10": 0.7104,
   "test": {
     "no feedback (today)": {
-      "ndcg@10": 0.6633,
-      "disliked_leaf_share@10": 0.0461,
-      "disliked_product_shown": 0.0585
+      "ndcg@10": 0.7083,
+      "disliked_leaf_share@10": 0.0361,
+      "disliked_product_shown": 0.0272
     },
     "chosen feedback": {
-      "ndcg@10": 0.6755,
-      "disliked_leaf_share@10": 0.0422,
+      "ndcg@10": 0.7143,
+      "disliked_leaf_share@10": 0.03,
       "disliked_product_shown": 0.0
     },
     "likes only (\u03b3=0)": {
-      "ndcg@10": 0.6755,
-      "disliked_leaf_share@10": 0.0422,
+      "ndcg@10": 0.7168,
+      "disliked_leaf_share@10": 0.0335,
       "disliked_product_shown": 0.0
     },
     "dislikes only (w_like=1)": {
-      "ndcg@10": 0.6774,
-      "disliked_leaf_share@10": 0.0427,
+      "ndcg@10": 0.7156,
+      "disliked_leaf_share@10": 0.0295,
       "disliked_product_shown": 0.0
     },
     "hide disliked only": {
-      "ndcg@10": 0.6774,
-      "disliked_leaf_share@10": 0.0427,
+      "ndcg@10": 0.7177,
+      "disliked_leaf_share@10": 0.0336,
       "disliked_product_shown": 0.0
     }
   },
   "test_ndcg_diff_vs_no_feedback": [
-    0.0121,
-    0.0088,
-    0.0157
+    0.006,
+    0.002,
+    0.0101
   ],
   "explanations": {
     "shares": {
-      "SAME_THEME": 0.5254,
-      "BECAUSE_YOU_VIEWED": 0.2447,
-      "FOR_VARIETY": 0.1406,
-      "SIMILAR_TO_QUERY": 0.0892
+      "SAME_THEME": 0.4886,
+      "FOR_VARIETY": 0.2528,
+      "BECAUSE_YOU_VIEWED": 0.164,
+      "SIMILAR_TO_QUERY": 0.0946
     },
-    "byv_naming_liked_product": 0.1995
+    "byv_naming_liked_product": 0.2381
   },
   "runtime_ms": {
     "request_with_feedback": {
-      "median_ms": 0.8731520000537785,
-      "p95_ms": 1.6975302500782157
+      "median_ms": 24.300378000589262,
+      "p95_ms": 33.98478805065678
     },
     "request_without": {
-      "median_ms": 0.8666045000609301,
-      "p95_ms": 1.3355259000718431
+      "median_ms": 6.561139000950789,
+      "p95_ms": 10.923101099979249
     }
   }
 }

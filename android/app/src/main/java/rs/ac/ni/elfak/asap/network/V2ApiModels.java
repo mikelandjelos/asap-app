@@ -10,7 +10,8 @@ public final class V2ApiModels {
     }
 
     private static final String[] IMAGE_HOSTS = {"https://images.openfoodfacts.org/",
-        "https://images.openbeautyfacts.org/", "https://images.openpetfoodfacts.org/", "https://static.openfoodfacts.org/"};
+        "https://images.openbeautyfacts.org/", "https://images.openpetfoodfacts.org/", "https://images.openproductsfacts.org/",
+        "https://static.openfoodfacts.org/"};
 
     /** Product images may only be HTTPS URLs on the Open Food Facts family image servers (CC BY-SA). */
     public static boolean isAllowedImage(String url) {

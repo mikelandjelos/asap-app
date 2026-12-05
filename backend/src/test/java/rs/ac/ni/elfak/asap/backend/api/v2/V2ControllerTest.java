@@ -256,7 +256,7 @@ class V2ControllerTest {
                 HttpResponse.BodyHandlers.ofString());
         JsonNode body = objectMapper.readTree(response.body());
         assertThat(response.statusCode()).isEqualTo(200);
-        assertThat(body.at("/themes")).hasSize(60);
+        assertThat(body.at("/themes")).hasSize(engine.bundle().manifest().params().k());
         assertThat(body.at("/points").size()).isGreaterThan(1000);
         assertThat(body.at("/themes/0/label").asString()).isNotBlank();
     }
