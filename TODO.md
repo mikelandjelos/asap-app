@@ -43,7 +43,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 ## T-013: vektorska baza i veći katalog (S1 odobren 2026-12-05)
 
 - [x] S1: katalog 40k (+ Open Products Facts kao četvrti izvor), ponovo notebook-i 00–06 (k = 150, recency), paket `20261205-ed566a4c`.
-- [ ] S2: pregled naziva tema sa korisnikom.
+- [x] S2: nazivi 150 kategorija odobreni (2026-12-05), paket `20261205-65f6b0dd`.
 - [ ] S3: pgvector u Docker-u, backend ANN + egzaktna referenca.
 - [ ] Proširenje (ako ostane vremena, posle lean varijante): do ~100k, pgvector vs Qdrant, istražiti još izvora (i scraping lokalnih marketa uz proveru uslova korišćenja).
 6. CNN/TFLite skener samo ako ostane vremena, pa popuniti njegovu sekciju izveštaja.

@@ -198,6 +198,8 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 - **Pool check:** OFF has 1.38 M eligible products, OBF 11.4 k, OPF 2.8 k, so 40 k is feasible with the existing selection code.
 
 - **S1 result (2026-12-05, awaiting user review):** catalog 40,000 (OFF 31,000 / OBF 4,500 / OPF 2,500 / OPrF 2,000; images 95.8 %). Notebooks 00–06 re-run with their rules unchanged, except notebook 02's k range extended to 150 (D-052, user: "some new clusters should be formed"), which chose k = 150 (range edge; seed ARI 0.705). New settings: search α 0.7, gate 0.724; β 0.2, recency half-life 5 (now supported in Java and Python), MMR λ 0.6; w_like 3, γ 0.1. All criteria pass except: text-search category nDCG slightly below TF-IDF (reported) and the Python per-request time (92 ms vs 50 ms; Java timed in S3). Bundle `20261205-ed566a4c`, verifier 10/10 (verifier gained recency), backend 71 tests, 0 failures (2 pgvector tests skipped until reload). Theme labels: 150 drafts in `ml/theme_labels.json` + `ml/theme_labels_review.md` for S2.
+- **S1 accepted and committed** (`12a73a0`, user: "you can commit and continue").
+- **S2 accepted 2026-12-05** (user: "150 is ok, and enough"): 150 names approved as drafted (`ml/theme_labels_review.md`); bundle `20261205-65f6b0dd`, verifier 10/10.
 
 | Subtask | Scope | Acceptance evidence |
 | --- | --- | --- |

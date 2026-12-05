@@ -12,7 +12,7 @@ The AI MVP (T-011) is complete. T-012 (post-MVP follow-ups: manual entry, search
 - **Backend** (Spring Boot): `/api/v2` AI pipeline, search by name and live product sources; `/api/v1` deterministic fixture kept; 71 tests (2 need the pgvector container). → `V2_CONTRACT.md`, `I1_CONTRACT.md`
 - **Catalog:** 40,000 products from the Open Food/Beauty/Pet Food/Products Facts exports; 150 themes (T-013/S1). → D-029, D-050, `data/catalog_manifest.json`
 - **AI components:** hybrid retrieval, k-means themes, multi-interest personalization, MMR, PCA map. → `AI_MVP_DESIGN.md`, D-030–D-036
-- **Notebooks** 00–06 (04: text search; 05: explanations; 06: like/dislike), executed and reproducible; runtime bundle `20261205-ed566a4c` (40k catalog, k = 150, recency-weighted profile, D-052). → `NOTEBOOK_VALIDATION.md`
+- **Notebooks** 00–06 (04: text search; 05: explanations; 06: like/dislike), executed and reproducible; runtime bundle `20261205-65f6b0dd` (40k catalog, k = 150, recency-weighted profile, D-052). → `NOTEBOOK_VALIDATION.md`
 - **End-to-end phone verification.** → `MVP_VERIFICATION.md`
 - **Success criteria** with current values. → `SUCCESS_CRITERIA.md`
 - **Overview of what remains.** → `SNAPSHOT_2026-11-29.md`
