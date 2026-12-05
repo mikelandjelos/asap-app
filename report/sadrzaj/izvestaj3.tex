@@ -32,7 +32,6 @@
   \item \textbf{CNN čitač barkoda} (TensorFlow Lite na telefonu) -- planiran, odeljak~\ref{sec:cnn}.
 \end{itemize}
 
-\ifpuni
 Model \textit{multilingual-e5-small} izabran je u notebook-u 01 poređenjem sa modelom
 \textit{paraphrase-multilingual-MiniLM-L12-v2} i sa samim TF-IDF-om: e5 je bio bolji od MiniLM-a, a razlika prema
 karakterskom TF-IDF-u bila je mala (na prvom katalogu od 10\,000 proizvoda nije je ni bilo). Kombinacija oba bila je
@@ -42,7 +41,6 @@ za proizvode koji nisu u katalogu i za tekstualne upite.
 
 Svi izbori parametara (težina $\alpha$, broj kategorija $k$, težina personalizacije, parametar MMR-a, prag za pretragu, težina
 ocena) donose se u notebook-ovima po pravilima koja su zapisana pre pokretanja; rezultati su dati u Izveštaju~4.
-\fi
 \subsection{Skup podataka}
 
 \textbf{Katalog proizvoda} je izabran iz zvaničnih izvoza četiri otvorene baze iz porodice Open Food Facts
@@ -77,9 +75,7 @@ U katalogu 90\,\% proizvoda ima brend, 29\,\% opis, a 96\,\% sliku. \textbf{Proi
 prvo preko Open Food Facts API-ja (sve četiri baze), zatim preko UPCitemdb servisa; i takvi proizvodi dobijaju preporuke,
 jer se njihov opis enkodira istim modelom.
 
-\ifpuni
 Za evaluaciju se koriste upiti izvedeni iz samog kataloga (bez ručnog označavanja): proizvodi sa istom oznakom najnižeg
 nivoa smatraju se relevantnim za upit, a za personalizaciju se koriste sintetički korisnici sa istorijom iz nekoliko
 grupa taksonomije. Kako ovakve oznake delimično potiču iz istih oznaka taksonomije koje opisuju proizvod, rezultati mere doslednost
 sistema, a ne zadovoljstvo stvarnih korisnika; to je navedeno kao ograničenje u Izveštaju~5.
-\fi

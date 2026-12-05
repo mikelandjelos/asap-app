@@ -225,7 +225,14 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
   1. There were and will be no MVP presentations: Izveštaj 4 states that instead of listing dates/comments.
   2. **Two versions**, fuller (~15–25 pages, pipeline, formulas, result tables) and compact (~10 pages); the user picks one.
   3. Izveštaj 1 keeps the original proposal wording and the original simplified architecture sketch. No "what changed" notes anywhere (user, 2026-12-05: the project has not diverged from the proposal in principle).
-  5. **Version chosen (user, 2026-12-05): the fuller one**, and it should get even longer; details after T-013. The compact build stays only until then.
+  5. **Version chosen (user, 2026-12-05): the fuller one**, and it should get even longer; details after T-013. The compact build was dropped in S2 (single document `report/mihajlo-madic-2119-is-izvestaj-asap.tex`).
+  6. **Chapter structure from the user's handwritten notes (2026-12-05), approved 2026-12-05 ("I agree with your plan … go"); S2 started:**
+     - Izveštaj 1: done (short, concise).
+     - Izveštaj 2: the problem(s) first; a short but complete solution summary referring to them; target groups and competitive advantages as paragraphs (no lists); a much deeper "Detaljan opis rešenja" explaining every process, HOW and WHY, technologies only named; the CNN described here as part of the solution.
+     - Izveštaj 3: each technology introduced in prose with diagrams (own or properly licensed); datasets in depth (the data, how it was obtained, quantities, quality, processing and experiments); the CNN as a technology.
+     - Izveštaj 4 (Razvoj): development over time, changed decisions with rationale; no CNN section.
+     - Izveštaj 5 (Prezentacija, replaces user testing): demo flows with many screenshots, explained at technical, business and salesperson level.
+     - User answers: measured results probably in Izveštaj 3 (decide when writing it); figures from the internet/referenced literature are fine with the source credited, redrawn if ugly but still credited; the compact version is dropped and the single document is `mihajlo-madic-2119-is-izvestaj-asap.tex/pdf` (no puni/kratki naming).
   4. Wording (user): italic *pipeline*, never "cevovod"; clusters are "kategorije"; the report is self-contained (no repo paths, decision/task IDs or template references); the title page keeps the GitHub link.
 - **Fixed content rules:** one CNN/TFLite section only, as a placeholder (D-048); no user test, stated honestly in Izveštaj 5 with the technical verification and limitations; final diagrams from `docs/diagrams/rendered` (Serbian); faculty logo from `presentation/theme/`.
 

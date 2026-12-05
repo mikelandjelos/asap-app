@@ -36,9 +36,12 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 
 ## T-014: novi izveštaj (LaTeX, po šablonu predmeta; posle T-013)
 
-- [ ] S1: kostur, naslovna strana, Izveštaji 1–3 (dve verzije: puna i kratka).
-- [ ] S2: Izveštaji 4–5 (evaluacija, jedna CNN sekcija, bez korisničkog testa).
-- [ ] S3: literatura, završni prolaz, izbor verzije.
+- [x] S1: kostur, naslovna strana, Izveštaji 1–3 (nacrt; izabrana puna verzija, jedan dokument `mihajlo-madic-2119-is-izvestaj-asap`).
+- [ ] S2: Izveštaj 2 prerađen po beleškama korisnika (problem, rešenje, ciljne grupe i prednosti u pasusima, detaljan opis KAKO i ZAŠTO, CNN kao deo rešenja).
+- [ ] S3: Izveštaj 3 — tehnologije u prozi sa dijagramima (izvor naveden), skupovi podataka detaljno, verovatno i izmereni rezultati.
+- [ ] S4: Izveštaj 4 — razvoj kroz vreme, promene odluka sa obrazloženjem (bez CNN-a).
+- [ ] S5: Izveštaj 5 — prezentacija: tokovi za live demo sa snimcima ekrana, objašnjenja na tehničkom, poslovnom i prodajnom nivou.
+- [ ] S6: literatura i završni prolaz.
 
 ## T-013: vektorska baza i veći katalog — zatvoren 2026-12-05 (lean varijanta; proširenje ispod ostaje otvoreno)
 

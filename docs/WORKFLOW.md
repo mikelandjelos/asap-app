@@ -48,6 +48,15 @@ A task may be checked off only when:
 
 The earlier report and presentation sources are archived (`ARCHIVE.md`); new ones are written at the end (D-040). Build them with two `pdflatex` (report) or `lualatex` (Beamer, theme in `presentation/theme/`) passes into the ignored `build/` directory:
 
+The report is one document (T-014):
+
+```sh
+cd report
+pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../build mihajlo-madic-2119-is-izvestaj-asap.tex   # run twice
+```
+
+Beamer presentation:
+
 ```sh
 mkdir -p build
 lualatex -interaction=nonstopmode -halt-on-error -output-directory=build <source>.tex   # run twice
