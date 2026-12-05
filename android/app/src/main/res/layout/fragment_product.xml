@@ -61,6 +61,28 @@
                 android:minHeight="48dp"
                 android:text="@string/retry"
                 android:visibility="gone" />
+
+            <!-- Unknown product: invite adding it to Open Food Facts (T-012/S8) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/state_contribute"
+                style="?attr/materialButtonTonalStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="48dp"
+                android:text="@string/contribute_action"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/state_contribute_note"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/contribute_note"
+                android:textAppearance="?attr/textAppearanceBodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Known product -->

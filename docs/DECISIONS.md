@@ -434,3 +434,9 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Decision (user):** finish T-012 → vector database + larger catalog (D-041) → new report → presentation and demo → deployment → CNN/TFLite scanner only if time remains. The report reserves **one** section for the CNN scanner instead of markers spread through the text. No user test.
 - **Rationale:** the scanner is the riskiest item (dataset, CPU training, phone integration); the report, demo and deck matter more than deployment.
 - **Consequences:** D-040's order (scanner before the report) and the user-test targets in `SUCCESS_CRITERIA.md` are superseded; real-user relevance and usability become stated limitations.
+
+## D-049 — "Add to Open Food Facts" link for unknown products (T-012/S8)
+
+- **Date:** 2026-12-05
+- **Decision:** the not-found screen links to OFF's add-product form, `https://world.openfoodfacts.org/cgi/product.pl?type=add&code=<barcode>`, opened in the browser. Nothing passes through our backend; OFF handles sign-in (a free account) and the contribution. Restricted in-store codes get no link.
+- **Rationale:** turns a dead end into a contribution path; once added, the live lookup finds the product on the next scan (D-037).

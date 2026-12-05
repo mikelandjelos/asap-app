@@ -108,7 +108,7 @@ cd android
 ANDROID_HOME=/home/mih/Android/Sdk ./gradlew clean testDebugUnitTest lintDebug assembleDebug --warning-mode all
 ```
 
-On-device UI tests (10 Espresso tests, fake backend, D-044). The phone must be connected and port 8080 free on it:
+On-device UI tests (11 Espresso tests, fake backend, D-044). The phone must be connected and port 8080 free on it:
 
 ```sh
 adb reverse --remove tcp:8080   # if set: the real backend must not take the port

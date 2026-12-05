@@ -1,6 +1,9 @@
 package rs.ac.ni.elfak.asap.ui;
 
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.content.res.ColorStateList;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,7 +17,9 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.color.MaterialColors;
+import com.google.android.material.snackbar.Snackbar;
 import rs.ac.ni.elfak.asap.MainActivity;
+import rs.ac.ni.elfak.asap.OffContribution;
 import rs.ac.ni.elfak.asap.R;
 import rs.ac.ni.elfak.asap.ScanSession;
 
@@ -31,6 +36,8 @@ public final class ProductFragment extends Fragment {
     private TextView stateTitle;
     private TextView stateMessage;
     private View retry;
+    private View contribute;
+    private View contributeNote;
     private ImageView image;
     private TextView name;
     private TextView details;
@@ -59,6 +66,8 @@ public final class ProductFragment extends Fragment {
         stateTitle = view.findViewById(R.id.state_title);
         stateMessage = view.findViewById(R.id.state_message);
         retry = view.findViewById(R.id.state_retry);
+        contribute = view.findViewById(R.id.state_contribute);
+        contributeNote = view.findViewById(R.id.state_contribute_note);
         image = view.findViewById(R.id.product_image);
         name = view.findViewById(R.id.product_name);
         details = view.findViewById(R.id.product_details);
@@ -107,6 +116,17 @@ public final class ProductFragment extends Fragment {
         progress.setVisibility(loading ? View.VISIBLE : View.GONE);
         icon.setVisibility(loading ? View.GONE : View.VISIBLE);
         retry.setVisibility(m.retry ? View.VISIBLE : View.GONE);
+        String addUrl = m.screen == ProductUiModel.Screen.NOT_FOUND
+                ? OffContribution.addUrl(m.barcode, session().lastFormat()) : null;
+        contribute.setVisibility(addUrl == null ? View.GONE : View.VISIBLE);
+        contributeNote.setVisibility(addUrl == null ? View.GONE : View.VISIBLE);
+        contribute.setOnClickListener(addUrl == null ? null : v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(addUrl)));
+            } catch (ActivityNotFoundException e) {
+                Snackbar.make(v, R.string.contribute_no_browser, Snackbar.LENGTH_LONG).show();
+            }
+        });
         switch (m.screen) {
             case LOADING:
                 if (getView() != null) {

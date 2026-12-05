@@ -4,11 +4,11 @@ Last updated: 2026-11-29. Implemented reality only; details live in the linked d
 
 ## Phase
 
-The AI MVP (T-011) is complete. T-012 (post-MVP review follow-ups) is in progress: `PLANS.md`, `TODO.md`.
+The AI MVP (T-011) is complete. T-012 (post-MVP follow-ups: manual entry, search, explanations, like/dislike, OFF link) is complete. Next: lean vector database + larger catalog, then the report (D-048).
 
 ## What exists
 
-- **Android app** (Java/XML, Material 3): scan (camera, typed barcode or name search), product, recommendations with a reason and 👍/👎 each, analytics, history; 58 unit tests, 10 on-device UI tests, lint 0. → `DECISIONS.md` D-038/D-039/D-042
+- **Android app** (Java/XML, Material 3): scan (camera, typed barcode or name search), product, recommendations with a reason and 👍/👎 each, analytics, history; unknown products invite adding them to Open Food Facts; 60 unit tests, 11 on-device UI tests, lint 0. → `DECISIONS.md` D-038/D-039/D-042
 - **Backend** (Spring Boot): `/api/v2` AI pipeline, search by name and live product sources; `/api/v1` deterministic fixture kept; 66 tests. → `V2_CONTRACT.md`, `I1_CONTRACT.md`
 - **Catalog:** 10,000 products from Open Food/Beauty/Pet Food Facts exports. → D-029, `data/catalog_manifest.json`
 - **AI components:** hybrid retrieval, k-means themes, multi-interest personalization, MMR, PCA map. → `AI_MVP_DESIGN.md`, D-030–D-036

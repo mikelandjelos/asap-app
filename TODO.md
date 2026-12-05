@@ -11,7 +11,7 @@ Radni cilj je operativan AI MVP. Plan je izveden iz beleški `sept_3.pdf` (arhiv
 
 T-010/S1 je prihvaćen kao nacrt; T-009/S1 čeka prihvatanje. Detalji su u `docs/SESSION_HANDOFF.md`.
 
-## Prioritet — T-012: dorade posle pregleda MVP-a (D-043)
+## T-012: dorade posle pregleda MVP-a (D-043) — završeno
 
 Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odobrenje i pregled korisnika pre commit-a.
 
@@ -23,7 +23,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [x] S5: pretraga po nazivu, u tri dela: S5a notebook 04, S5b backend, S5c aplikacija (jedno polje za barkod ili naziv; pretraga nije personalizovana).
 - [x] S6: objašnjenje preporuke („zašto ovo“), u dva dela: S6a notebook 05 + backend, S6b aplikacija.
 - [x] S7: povratna informacija sviđa mi se / ne sviđa mi se, u tri dela: S7a notebook 06, S7b backend + novi bundle, S7c aplikacija.
-- [ ] S8: „Dodaj u Open Food Facts“ za nepoznate proizvode.
+- [x] S8: „Dodaj u Open Food Facts“ za nepoznate proizvode.
 - [ ] Kasnije: bogatiji detalji proizvoda po kategoriji (hrana, kozmetika, …) — rizično zbog nepoznate strukture podataka.
 
 ## Redosled do kraja (D-048, 2026-12-05)

@@ -62,6 +62,9 @@
     <string name="results_empty_subtitle">We found no close alternatives for this product.</string>
     <string name="result_description">Rank %1$d: %2$s, %3$s. Double tap to open.</string>
     <string name="result_description_reason">Rank %1$d: %2$s, %3$s. %4$s. Double tap to open.</string>
+    <string name="contribute_action">Add it to Open Food Facts</string>
+    <string name="contribute_note">Opens Open Food Facts in your browser. Adding a product needs a free account.</string>
+    <string name="contribute_no_browser">No browser is available to open Open Food Facts.</string>
     <string name="rating_like">Like %1$s</string>
     <string name="rating_liked">Liked %1$s. Double tap to remove.</string>
     <string name="rating_dislike">Dislike %1$s</string>

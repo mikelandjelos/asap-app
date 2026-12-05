@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S7a (notebook 06, D-047) accepted and committed. Remaining order recorded as D-048 (item 2 lean). T-012/S7 (like/dislike) is complete and committed. T-012/S8 ("Add to Open Food Facts") approved and in progress.
+T-012/S7a (notebook 06, D-047) accepted and committed. Remaining order recorded as D-048 (item 2 lean). T-012 is complete and closed (2026-12-05). Next: plan item 2 of D-048 (lean: pgvector in Docker, 30–50k products, re-run notebooks, re-review theme labels with the user) and ask for approval.
 
 ## Environment notes
 

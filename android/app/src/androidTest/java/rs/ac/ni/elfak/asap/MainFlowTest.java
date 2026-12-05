@@ -223,6 +223,20 @@ public final class MainFlowTest {
             openRecent();
             waitFor(allOf(withId(R.id.state_title), withText(R.string.state_not_found_title)));
             onView(withId(R.id.product_block)).check(matches(withEffectiveVisibility(Visibility.GONE)));
+            onView(withId(R.id.state_contribute)).check(matches(isDisplayed())); // invite to add it to OFF (S8)
+            onView(withId(R.id.state_contribute_note)).check(matches(isDisplayed()));
+        }
+    }
+
+    @Test
+    public void inStoreCodeGetsNoOpenFoodFactsInvitation() throws IOException {
+        scanFixture = "scan_unknown.json";
+        server.start(PORT);
+        try (ActivityScenario<MainActivity> ignored = ActivityScenario.launch(MainActivity.class)) {
+            onView(withId(R.id.manual_input)).perform(typeText("2000000000008"), closeSoftKeyboard());
+            onView(withId(R.id.manual_button)).perform(click());
+            waitFor(allOf(withId(R.id.state_title), withText(R.string.state_not_found_title)));
+            onView(withId(R.id.state_contribute)).check(matches(withEffectiveVisibility(Visibility.GONE)));
         }
     }
 

@@ -95,6 +95,11 @@ public final class ScanSession {
         return state;
     }
 
+    /** Format of the last barcode request (for the "Add to Open Food Facts" link), or null. */
+    public String lastFormat() {
+        return lastFormat;
+    }
+
     public HistoryStore history() {
         return history;
     }
