@@ -22,8 +22,9 @@ Errors: RFC 9457 `application/problem+json` with `errors[{field, code}]`, as in 
 
 - `barcode`: same validation rules and error codes as v1.
 - `history`: optional, at most 50 events, newest first: descending `occurredAt`, ties broken by ascending `id`.
-  - Error codes: `HISTORY_TOO_LONG`, `INVALID_EVENT_ID`, `DUPLICATE_EVENT_ID`, `INVALID_PRODUCT_ID`, `UNSUPPORTED_KIND` (only `PRODUCT_VIEWED`), `INVALID_TIMESTAMP` (ISO-8601 instant), `OUT_OF_ORDER`, and `UNKNOWN_FIELD`. Malformed context is rejected, never reordered.
-  - Product IDs missing from the catalog are ignored. Only the newest 20 catalogued events are used.
+  - Error codes: `HISTORY_TOO_LONG`, `INVALID_EVENT_ID`, `DUPLICATE_EVENT_ID`, `INVALID_PRODUCT_ID`, `UNSUPPORTED_KIND` (allowed: `PRODUCT_VIEWED`, `LIKED`, `DISLIKED`), `INVALID_TIMESTAMP` (ISO-8601 instant), `OUT_OF_ORDER`, and `UNKNOWN_FIELD`. Malformed context is rejected, never reordered.
+  - Product IDs missing from the catalog are ignored. The newest 20 catalogued views are used, plus the newest rating of up to 20 rated products (T-012/S7b, D-047).
+  - A like joins the profile with weight `params.feedback.w_like` and counts toward the 3-product threshold; a dislike does not count, and rated products are never recommended. `you.historyUsed` counts views + likes.
   - The backend stores nothing.
 
 ### Response (200)

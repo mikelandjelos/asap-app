@@ -113,6 +113,9 @@ public final class RuntimeBundle {
         if (search == null || !"hybrid_top1".equals(search.gateSignal())) {
             throw new IllegalStateException("Bundle lacks the text-search settings (notebook 04, D-045); re-export it");
         }
+        if (manifest.params().feedback() == null) {
+            throw new IllegalStateException("Bundle lacks the like/dislike settings (notebook 06, D-047); re-export it");
+        }
     }
 
     public Path dir() {

@@ -80,8 +80,9 @@ public class V2Controller {
     @PostMapping(path = "/scan-queries", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public ScanQueryResponse query(@Valid @RequestBody ScanQueryRequest request) {
         var barcode = BarcodeRules.validatedBarcode(request.barcode().value(), request.barcode().format());
-        List<String> historyIds = HistoryValidator.validatedProductIds(request.history());
-        List<Integer> history = engine.historyIndices(historyIds);
+        RecommendationEngine.Feedback feedback = engine.feedback(HistoryValidator.validatedEvents(request.history()));
+        List<Integer> history = new ArrayList<>(feedback.views());
+        history.addAll(feedback.likes()); // products that shape the profile and the "you" position
         var entry = engine.findByBarcode(barcode.value(), barcode.format().name());
         ProductData productData;
         RecommendationEngine.Result result;
@@ -89,7 +90,7 @@ public class V2Controller {
         if (entry.isPresent()) {
             CatalogEntry product = entry.get();
             productData = productData(product);
-            result = engine.recommend(product.index(), history);
+            result = engine.recommend(product.index(), feedback);
         } else {
             ProductRouter.Resolution resolution = router.resolve(barcode);
             if (resolution.status() != ProductRouter.Status.KNOWN) {
@@ -108,7 +109,7 @@ public class V2Controller {
                     new Provenance("EXTERNAL_PROVIDER", r.source()), resolution.fieldSources(), theme(cluster),
                     point(engine.mapPosition(typeVector)), r.imageUrl());
             result = engine.recommendUncatalogued(encoder.encode(fullText), fullText,
-                    ProductText.variantKey(r.name(), r.brand()), cluster, history);
+                    ProductText.variantKey(r.name(), r.brand()), cluster, feedback);
             if (resolution.sources().contains("upcitemdb")) {
                 responseAttribution = attribution + UPC_ATTRIBUTION;
             }

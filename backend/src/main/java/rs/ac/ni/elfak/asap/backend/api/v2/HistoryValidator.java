@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Set;
 import rs.ac.ni.elfak.asap.backend.api.ApiContract.FieldError;
 import rs.ac.ni.elfak.asap.backend.api.InvalidRequestException;
+import rs.ac.ni.elfak.asap.backend.ai.RecommendationEngine;
 import rs.ac.ni.elfak.asap.backend.api.v2.V2Contract.HistoryEvent;
 
 /**
@@ -19,7 +20,17 @@ final class HistoryValidator {
     static final int MAX_EVENTS = 50;
     private static final int MAX_ID_LENGTH = 128;
 
+    /** Views and on-device ratings (T-012/S7b, D-047). */
+    static final Set<String> KINDS = Set.of("PRODUCT_VIEWED", "LIKED", "DISLIKED");
+
     private HistoryValidator() {
+    }
+
+    /** The validated events, newest first, as {@link RecommendationEngine.Event}s. */
+    static List<RecommendationEngine.Event> validatedEvents(List<HistoryEvent> history) {
+        validatedProductIds(history);
+        return history == null ? List.of()
+                : history.stream().map(e -> new RecommendationEngine.Event(e.productId(), e.kind())).toList();
     }
 
     static List<String> validatedProductIds(List<HistoryEvent> history) {
@@ -47,7 +58,7 @@ final class HistoryValidator {
             if (!validId(e.productId())) {
                 errors.add(new FieldError(field + ".productId", "INVALID_PRODUCT_ID"));
             }
-            if (!"PRODUCT_VIEWED".equals(e.kind())) {
+            if (!KINDS.contains(e.kind())) {
                 errors.add(new FieldError(field + ".kind", "UNSUPPORTED_KIND"));
             }
             try {

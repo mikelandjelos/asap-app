@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S7a (notebook 06, D-047) accepted and committed. Remaining order recorded as D-048. Next: S7b (backend + bundle).
+T-012/S7a (notebook 06, D-047) accepted and committed. Remaining order recorded as D-048 (item 2 lean). T-012/S7b accepted and committed (bundle `20261205-86f6aa95`). S7c (app ratings) in progress.
 
 ## Environment notes
 

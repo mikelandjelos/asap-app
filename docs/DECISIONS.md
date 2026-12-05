@@ -425,7 +425,7 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 ## D-047 — Like/dislike settings from notebook 06 (T-012/S7a)
 
 - **Date:** 2026-12-05
-- **Decision (pre-declared rule, result kept as declared by the user):** a like joins the profile with weight **2** (a view has 1) and counts toward the 3-product threshold; a dislike hides that product and does not count; **γ = 0**, so similar products are not pushed down. Rated products are excluded like viewed ones.
+- **Decision (pre-declared rule, result kept as declared by the user):** a like joins the profile with weight **2** (a view has 1) and counts toward the 3-product threshold; a dislike hides that product and does not count; **γ = 0**, so similar products are not pushed down. Rated products are excluded like viewed ones. In the runtime bundle from `20261205-86f6aa95` on (`params.feedback`).
 - **Evidence:** `notebooks/06_feedback.ipynb`; test nDCG@10 +0.012 (CI [0.009, 0.016]) vs no ratings; disliked products shown 5.9 % → 0 %.
 - **Trade-off noted:** γ > 0 lowers the disliked kind in the top 10 (4.8 → 2.2 % at γ = 0.5 on tuning) but lowers nDCG; changing that needs a newly declared rule and a recorded revision.
 

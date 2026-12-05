@@ -1,7 +1,7 @@
 """Export the versioned runtime bundle the Java backend loads (T-011/S6a).
 
 Everything is recomputed from the committed code and git-ignored artifacts produced by notebooks 01-03, then
-checked against the notebook summaries (01-04; 04 adds the text-search settings, T-012/S5b). Binary matrices are little-endian float32/int32, row-major.
+checked against the notebook summaries (01-04, 06; 04 adds the text-search settings, T-012/S5b; 06 the like/dislike settings, T-012/S7b). Binary matrices are little-endian float32/int32, row-major.
 Contains data from Open Food Facts, available under the Open Database License (ODbL 1.0).
 """
 import hashlib
@@ -42,7 +42,7 @@ def sparse_row(X, i):
 
 def main(out_root=P / "bundle"):
     nb = {n: json.loads((RES / d / "summary.json").read_text()) for n, d in
-          [("01", "01_data_embeddings_retrieval"), ("02", "02_clustering_pca"), ("03", "03_personalization_mmr"), ("04", "04_text_search")]}
+          [("01", "01_data_embeddings_retrieval"), ("02", "02_clustering_pca"), ("03", "03_personalization_mmr"), ("04", "04_text_search"), ("06", "06_feedback")]}
     cat = R.load_catalog()
     N = len(cat)
     E = np.load(P / "embeddings_e5-small.npy")
@@ -66,6 +66,9 @@ def main(out_root=P / "bundle"):
     assert s4["gate_signal"] == "hybrid_top1" and not s4["personalized"], s4  # the backend implements only this gate
     params["search"] = {"alpha": s4["alpha"], "gate_signal": s4["gate_signal"], "gate_threshold": s4["gate_threshold"],
                         "mmr_lambda": s4["mmr_lambda"]}
+    f6 = nb["06"]["chosen"]
+    assert f6["likes_count_toward_threshold"] and not f6["dislikes_count_toward_threshold"], f6
+    params["feedback"] = {"w_like": f6["w_like"], "gamma": f6["gamma"], "rating_window": 20}  # T-012/S7b, D-047
     assert "variant_collapse" in nb["03"], "notebook 03 must include the S6c.1 variant-collapse evaluation"
     assert params["profile"] == "multi_interest" and params["half_life"] is None, params
 
@@ -78,7 +81,7 @@ def main(out_root=P / "bundle"):
     hf_id, rev, prefix = R.MODELS["e5-small"]
 
     content = E.tobytes() + centroids.tobytes() + json.dumps(params, sort_keys=True).encode() + sha(ROOT / "ml/theme_labels.json").encode() + sha(P / "images.json").encode() + "".join(
-        sha(RES / d / "summary.json") for d in ("01_data_embeddings_retrieval", "02_clustering_pca", "03_personalization_mmr", "04_text_search")).encode()
+        sha(RES / d / "summary.json") for d in ("01_data_embeddings_retrieval", "02_clustering_pca", "03_personalization_mmr", "04_text_search", "06_feedback")).encode()
     version = time.strftime("%Y%m%d") + "-" + hashlib.sha256(content).hexdigest()[:8]
     out = Path(out_root) / version
     if out.exists():
@@ -193,7 +196,7 @@ def main(out_root=P / "bundle"):
         "sources": {"catalogManifestSha256": sha(ROOT / "data/catalog_manifest.json"),
                     "notebookSummariesSha256": {k: sha(RES / d / "summary.json") for k, d in
                                                 [("01", "01_data_embeddings_retrieval"), ("02", "02_clustering_pca"), ("03", "03_personalization_mmr"),
-                                                 ("04", "04_text_search")]}},
+                                                 ("04", "04_text_search"), ("06", "06_feedback")]}},
         "files": {str(p.relative_to(out)): {"bytes": p.stat().st_size, "sha256": sha(p)} for p in files},
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False))

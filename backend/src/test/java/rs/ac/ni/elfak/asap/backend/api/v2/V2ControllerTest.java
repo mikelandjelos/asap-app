@@ -217,6 +217,34 @@ class V2ControllerTest {
     }
 
     @Test
+    void ratingsAreAcceptedDislikedProductsHiddenAndLikesCountTowardPersonalization() throws Exception {
+        CatalogEntry p = product(123);
+        JsonNode cold = objectMapper.readTree(post(QUERY, request(p, null)).body());
+        String top = cold.at("/recommendations/items/0/product/id").asString();
+        String events = """
+                [{"id":"r1","productId":"%s","kind":"DISLIKED","occurredAt":"2026-12-05T12:02:00Z"},
+                 {"id":"r2","productId":"%s","kind":"LIKED","occurredAt":"2026-12-05T12:01:00Z"},
+                 {"id":"v1","productId":"%s","kind":"PRODUCT_VIEWED","occurredAt":"2026-12-05T12:00:00Z"},
+                 {"id":"v2","productId":"%s","kind":"PRODUCT_VIEWED","occurredAt":"2026-12-05T11:59:00Z"}]""".formatted(
+                top, product(5).id(), product(6).id(), product(7).id());
+        HttpResponse<String> response = post(QUERY, request(p, events));
+        JsonNode body = objectMapper.readTree(response.body());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(body.at("/recommendations/mode").asString()).as("2 views + 1 like reach the threshold").isEqualTo("PERSONALIZED_HISTORY");
+        assertThat(body.at("/you/historyUsed").asInt()).isEqualTo(3);
+        Set<String> recommended = new HashSet<>();
+        body.at("/recommendations/items").forEach(item -> recommended.add(item.at("/product/id").asString()));
+        assertThat(recommended).doesNotContain(top, product(5).id(), product(6).id(), product(7).id());
+        String oneViewOneDislike = """
+                [{"id":"r1","productId":"%s","kind":"DISLIKED","occurredAt":"2026-12-05T12:02:00Z"},
+                 {"id":"v1","productId":"%s","kind":"PRODUCT_VIEWED","occurredAt":"2026-12-05T12:00:00Z"},
+                 {"id":"v2","productId":"%s","kind":"PRODUCT_VIEWED","occurredAt":"2026-12-05T11:59:00Z"}]""".formatted(
+                product(5).id(), product(6).id(), product(7).id());
+        assertThat(objectMapper.readTree(post(QUERY, request(p, oneViewOneDislike)).body()).at("/recommendations/mode").asString())
+                .as("a dislike does not count toward the threshold").isEqualTo("GENERIC_SEMANTIC");
+    }
+
+    @Test
     void invalidBarcodeUsesTheV1Rules() throws Exception {
         assertProblem(post(QUERY, """
                 {"barcode":{"value":"1234567890123","format":"EAN_13"}}"""), "barcode.value", "INVALID_CHECK_DIGIT");

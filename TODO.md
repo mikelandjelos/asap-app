@@ -22,7 +22,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [x] S4: ručni unos barkoda.
 - [x] S5: pretraga po nazivu, u tri dela: S5a notebook 04, S5b backend, S5c aplikacija (jedno polje za barkod ili naziv; pretraga nije personalizovana).
 - [x] S6: objašnjenje preporuke („zašto ovo“), u dva dela: S6a notebook 05 + backend, S6b aplikacija.
-- [ ] S7: povratna informacija sviđa mi se / ne sviđa mi se, u tri dela: S7a notebook 06 (urađeno), S7b backend + novi bundle, S7c aplikacija.
+- [ ] S7: povratna informacija sviđa mi se / ne sviđa mi se, u tri dela: S7a notebook 06 (urađeno), S7b backend + novi bundle (urađeno), S7c aplikacija.
 - [ ] S8: „Dodaj u Open Food Facts“ za nepoznate proizvode.
 - [ ] Kasnije: bogatiji detalji proizvoda po kategoriji (hrana, kozmetika, …) — rizično zbog nepoznate strukture podataka.
 

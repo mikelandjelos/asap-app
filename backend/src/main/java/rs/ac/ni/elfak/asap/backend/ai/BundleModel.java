@@ -40,7 +40,16 @@ public final class BundleModel {
             int results,
             int k,
             @JsonProperty("variant_pool") int variantPool,
-            Search search) {
+            Search search,
+            Feedback feedback) {
+    }
+
+    /** Like/dislike settings from notebook 06 (D-047). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Feedback(
+            @JsonProperty("w_like") double wLike,
+            double gamma,
+            @JsonProperty("rating_window") int ratingWindow) {
     }
 
     /** Text-search settings from notebook 04 (D-045); search is not personalized. */

@@ -25,6 +25,27 @@ public final class RecommendationEngine {
         }
     }
 
+    /** One request history event (validated): a product view or an on-device rating. */
+    public record Event(String productId, String kind) {
+    }
+
+    /**
+     * Catalog indices from the request history (T-012/S7b, D-047), newest first: up to {@code history_window} views, and
+     * the newest rating per product for up to {@code rating_window} rated products. {@code positive} lists viewed and liked
+     * products in event order, for naming the related product of an explanation.
+     */
+    public record Feedback(List<Integer> views, List<Integer> likes, List<Integer> dislikes, List<Integer> positive) {
+        public static Feedback ofViews(List<Integer> views) {
+            return new Feedback(views, List.of(), List.of(), views);
+        }
+
+        List<Integer> viewsAndLikes() {
+            List<Integer> all = new ArrayList<>(views);
+            all.addAll(likes);
+            return all;
+        }
+    }
+
     /** Why an item is recommended (T-012/S6, D-046); {@code relatedIndex} only for BECAUSE_YOU_VIEWED. */
     public record Explanation(String kind, Integer relatedIndex) {
     }
@@ -83,6 +104,47 @@ public final class RecommendationEngine {
         return out;
     }
 
+    /** Builds the request's {@link Feedback}; products outside the catalog are ignored. */
+    public Feedback feedback(List<Event> events) {
+        List<Integer> views = new ArrayList<>();
+        Map<Integer, String> rating = new java.util.LinkedHashMap<>();
+        List<Integer> order = new ArrayList<>();
+        List<String> kinds = new ArrayList<>();
+        for (Event e : events) {
+            Integer index = byId.get(e.productId());
+            if (index == null) {
+                continue;
+            }
+            if ("PRODUCT_VIEWED".equals(e.kind())) {
+                if (views.size() < params.historyWindow()) {
+                    views.add(index);
+                    order.add(index);
+                    kinds.add(e.kind());
+                }
+            } else if (!rating.containsKey(index) && rating.size() < params.feedback().ratingWindow()) {
+                rating.put(index, e.kind()); // newest rating per product wins
+                order.add(index);
+                kinds.add(e.kind());
+            }
+        }
+        List<Integer> likes = new ArrayList<>();
+        List<Integer> dislikes = new ArrayList<>();
+        rating.forEach((index, kind) -> ("LIKED".equals(kind) ? likes : dislikes).add(index));
+        List<Integer> positive = new ArrayList<>();
+        for (int i = 0; i < order.size(); i++) {
+            if ("PRODUCT_VIEWED".equals(kinds.get(i)) || "LIKED".equals(kinds.get(i))) {
+                positive.add(order.get(i));
+            }
+        }
+        return new Feedback(List.copyOf(views), List.copyOf(likes), List.copyOf(dislikes), List.copyOf(positive));
+    }
+
+    public Result recommend(int queryIndex, Feedback feedback) {
+        double[] relevance = retriever.relevance(queryIndex);
+        return rank(queryIndex, variantKeys[queryIndex], clusters[queryIndex], bundle.embeddings().row(queryIndex), relevance,
+                feedback);
+    }
+
     public Result recommend(int queryIndex, List<Integer> history) {
         double[] relevance = retriever.relevance(queryIndex);
         return rank(queryIndex, bundle.embeddings().row(queryIndex), relevance, history);
@@ -96,7 +158,12 @@ public final class RecommendationEngine {
     /** As above, with the product's type cluster so SAME_THEME reasons can be given. */
     public Result recommendUncatalogued(float[] queryVector, String fullText, String variantKey, int queryCluster,
             List<Integer> history) {
-        return rank(-1, variantKey, queryCluster, queryVector, retriever.relevance(queryVector, fullText), history);
+        return recommendUncatalogued(queryVector, fullText, variantKey, queryCluster, Feedback.ofViews(history));
+    }
+
+    public Result recommendUncatalogued(float[] queryVector, String fullText, String variantKey, int queryCluster,
+            Feedback feedback) {
+        return rank(-1, variantKey, queryCluster, queryVector, retriever.relevance(queryVector, fullText), feedback);
     }
 
     /**
@@ -123,29 +190,47 @@ public final class RecommendationEngine {
     }
 
     private Result rank(int queryIndex, float[] queryVector, double[] relevance, List<Integer> history) {
-        return rank(queryIndex, variantKeys[queryIndex], clusters[queryIndex], queryVector, relevance, history);
+        return rank(queryIndex, variantKeys[queryIndex], clusters[queryIndex], queryVector, relevance, Feedback.ofViews(history));
     }
 
     private Result rank(int queryIndex, String queryKey, int queryCluster, float[] queryVector, double[] relevance,
-            List<Integer> history) {
-        boolean personal = PersonalRanker.sufficient(history, params.minDistinctHistory());
+            Feedback fb) {
+        List<Integer> profileItems = fb.viewsAndLikes(); // a like counts toward the threshold, a dislike does not
+        boolean personal = PersonalRanker.sufficient(profileItems, params.minDistinctHistory());
         double[] scores = relevance;
         if (personal) {
-            float[] profile = PersonalRanker.multiInterestProfile(bundle.embeddings(), history, clusters, queryVector);
+            double[] weights = new double[profileItems.size()];
+            for (int i = 0; i < weights.length; i++) {
+                weights[i] = i < fb.views().size() ? 1.0 : params.feedback().wLike();
+            }
+            float[] profile = PersonalRanker.multiInterestProfile(bundle.embeddings(), profileItems, weights, clusters, queryVector);
             scores = PersonalRanker.personalize(relevance, bundle.embeddings(), profile, params.beta());
         }
-        Set<Integer> exclude = new HashSet<>(history);
+        double gamma = params.feedback().gamma();
+        if (gamma > 0 && !fb.dislikes().isEmpty()) {
+            scores = scores.clone();
+            for (int x = 0; x < scores.length; x++) {
+                double worst = Double.NEGATIVE_INFINITY;
+                for (int d : fb.dislikes()) {
+                    worst = Math.max(worst, bundle.embeddings().dot(d, bundle.embeddings().row(x)));
+                }
+                scores[x] -= gamma * worst;
+            }
+        }
+        Set<Integer> exclude = new HashSet<>(profileItems);
+        exclude.addAll(fb.dislikes());
         if (queryIndex >= 0) {
             exclude.add(queryIndex);
         }
         int[] candidates = collapseVariants(HybridRetriever.candidates(scores, exclude, params.variantPool()), queryKey);
         int[] top = PersonalRanker.mmr(candidates, scores, bundle.embeddings(), params.mmrLambda(), params.results());
-        List<Explanation> reasons = explain(top, candidates, relevance, exclude, queryKey, queryCluster, history, personal);
+        List<Explanation> reasons = explain(top, candidates, relevance, exclude, queryKey, queryCluster, fb.positive(), personal);
         List<Ranked> items = new ArrayList<>(top.length);
         for (int i = 0; i < top.length; i++) {
             items.add(new Ranked(top[i], scores[top[i]], reasons.get(i)));
         }
-        double[] you = history.isEmpty() ? null : mapPosition(PersonalRanker.youVector(bundle.typeEmbeddings(), history));
+        double[] you = profileItems.isEmpty() ? null
+                : mapPosition(PersonalRanker.youVector(bundle.typeEmbeddings(), profileItems));
         return new Result(personal ? Mode.PERSONALIZED_HISTORY : Mode.GENERIC_SEMANTIC,
                 personal ? HistoryState.APPLIED : HistoryState.COLD_START, List.copyOf(items), you);
     }

@@ -21,12 +21,20 @@ public final class PersonalRanker {
 
     /** Uniform-weight interest centroids per type cluster; returns the one closest to the query vector. */
     public static float[] multiInterestProfile(FloatMatrix embeddings, List<Integer> history, int[] clusters, float[] query) {
+        return multiInterestProfile(embeddings, history, null, clusters, query);
+    }
+
+    /** As above with a weight per item (null = all 1): views 1, likes w_like (D-047). */
+    public static float[] multiInterestProfile(FloatMatrix embeddings, List<Integer> items, double[] weights, int[] clusters,
+            float[] query) {
         Map<Integer, double[]> sums = new TreeMap<>();
-        for (int item : history) {
+        for (int k = 0; k < items.size(); k++) {
+            int item = items.get(k);
+            double w = weights == null ? 1.0 : weights[k];
             double[] sum = sums.computeIfAbsent(clusters[item], c -> new double[embeddings.cols()]);
             int offset = item * embeddings.cols();
             for (int j = 0; j < sum.length; j++) {
-                sum[j] += embeddings.data()[offset + j];
+                sum[j] += w * embeddings.data()[offset + j];
             }
         }
         float[] best = null;
