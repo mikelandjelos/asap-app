@@ -203,6 +203,13 @@ Notebook 05 (explanations, ~2 min; writes the fixture `ExplanationParityTest` re
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/05_explanations.ipynb
 ```
 
+Notebook 06 (like/dislike, ~1 min):
+
+```sh
+.venv/bin/python ml/build_nb06.py
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/06_feedback.ipynb
+```
+
 Runtime bundle for the backend (after notebooks 01–04 have run):
 
 ```sh

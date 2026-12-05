@@ -421,3 +421,10 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Decision (user-approved plan and wording):** each scan result carries one reason, first matching rule wins: `BECAUSE_YOU_VIEWED` + the most similar viewed product (personalized, and the item is missing from the same pipeline without the history profile), `FOR_VARIETY` (not in the top 10 by score alone, so MMR brought it in), `SAME_THEME`, `SIMILAR_TO_QUERY`. Search results get no reason. Python reference `ml/asap_ml/ranking.py::explain`; the backend matches it exactly.
 - **Evidence:** notebook 05 on notebook 03's synthetic users; removing the named product drops the item in 39.6 % of cases vs 7.5 % for a random other viewed product (CI of the difference [0.30, 0.34]).
 - **Limitation:** the named product simplifies a profile built from several products; usefulness to people needs the user test.
+
+## D-047 — Like/dislike settings from notebook 06 (T-012/S7a)
+
+- **Date:** 2026-12-05
+- **Decision (pre-declared rule, result kept as declared by the user):** a like joins the profile with weight **2** (a view has 1) and counts toward the 3-product threshold; a dislike hides that product and does not count; **γ = 0**, so similar products are not pushed down. Rated products are excluded like viewed ones.
+- **Evidence:** `notebooks/06_feedback.ipynb`; test nDCG@10 +0.012 (CI [0.009, 0.016]) vs no ratings; disliked products shown 5.9 % → 0 %.
+- **Trade-off noted:** γ > 0 lowers the disliked kind in the top 10 (4.8 → 2.2 % at γ = 0.5 on tuning) but lowers nDCG; changing that needs a newly declared rule and a recorded revision.

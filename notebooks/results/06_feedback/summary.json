@@ -1,0 +1,78 @@
+{
+  "env": {
+    "python": "3.13.0",
+    "numpy": "2.5.3",
+    "run_utc": "2026-12-05T10:44:58Z",
+    "alpha": 0.9,
+    "beta": 0.4,
+    "mmr_lambda": 0.7
+  },
+  "users": {
+    "tune": 416,
+    "test": 854
+  },
+  "chosen": {
+    "w_like": 2.0,
+    "gamma": 0.0,
+    "adopted": true,
+    "likes_count_toward_threshold": true,
+    "dislikes_count_toward_threshold": false
+  },
+  "tuning_best": {
+    "w_like": 2.0,
+    "gamma": 0.0,
+    "ndcg@10": 0.6822
+  },
+  "tuning_no_feedback_ndcg@10": 0.662,
+  "test": {
+    "no feedback (today)": {
+      "ndcg@10": 0.6633,
+      "disliked_leaf_share@10": 0.0461,
+      "disliked_product_shown": 0.0585
+    },
+    "chosen feedback": {
+      "ndcg@10": 0.6755,
+      "disliked_leaf_share@10": 0.0422,
+      "disliked_product_shown": 0.0
+    },
+    "likes only (\u03b3=0)": {
+      "ndcg@10": 0.6755,
+      "disliked_leaf_share@10": 0.0422,
+      "disliked_product_shown": 0.0
+    },
+    "dislikes only (w_like=1)": {
+      "ndcg@10": 0.6774,
+      "disliked_leaf_share@10": 0.0427,
+      "disliked_product_shown": 0.0
+    },
+    "hide disliked only": {
+      "ndcg@10": 0.6774,
+      "disliked_leaf_share@10": 0.0427,
+      "disliked_product_shown": 0.0
+    }
+  },
+  "test_ndcg_diff_vs_no_feedback": [
+    0.0121,
+    0.0088,
+    0.0157
+  ],
+  "explanations": {
+    "shares": {
+      "SAME_THEME": 0.5254,
+      "BECAUSE_YOU_VIEWED": 0.2447,
+      "FOR_VARIETY": 0.1406,
+      "SIMILAR_TO_QUERY": 0.0892
+    },
+    "byv_naming_liked_product": 0.1995
+  },
+  "runtime_ms": {
+    "request_with_feedback": {
+      "median_ms": 0.8731520000537785,
+      "p95_ms": 1.6975302500782157
+    },
+    "request_without": {
+      "median_ms": 0.8666045000609301,
+      "p95_ms": 1.3355259000718431
+    }
+  }
+}

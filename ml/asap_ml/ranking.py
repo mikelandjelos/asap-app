@@ -136,3 +136,24 @@ def explain(top, scores, relevance, exclude, keys, query_key, E, clusters, query
         else:
             out.append(("SIMILAR_TO_QUERY", None))
     return out
+
+
+def readiness_with_likes(view_idx, like_idx):
+    """Feedback (T-012/S7): a like counts toward the distinct-product threshold, a dislike does not."""
+    return readiness(list(view_idx) + list(like_idx))
+
+
+def feedback_profile(E, view_idx, like_idx, w_like, clusters, query_vec):
+    """Multi-interest profile over views (weight 1) and likes (weight w_like); equals the S5 profile without likes."""
+    idx = np.asarray(list(view_idx) + list(like_idx), int)
+    w = np.concatenate([np.ones(len(view_idx), np.float32), np.full(len(like_idx), w_like, np.float32)])
+    labels = clusters[idx]
+    cents = np.stack([normalize((w[labels == c, None] * E[idx[labels == c]]).sum(0, keepdims=True))[0] for c in np.unique(labels)])
+    return cents[np.argmax(cents @ query_vec)]
+
+
+def dislike_penalty(E, dislike_idx, gamma):
+    """gamma * max over disliked products of cos(d, x), for every catalog product x (0 without dislikes)."""
+    if not len(dislike_idx) or gamma == 0:
+        return np.zeros(E.shape[0], np.float32)
+    return gamma * (E @ E[list(dislike_idx)].T).max(1)
