@@ -40,13 +40,13 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [ ] S2: Izveštaji 4–5 (evaluacija, jedna CNN sekcija, bez korisničkog testa).
 - [ ] S3: literatura, završni prolaz, izbor verzije.
 
-## T-013: vektorska baza i veći katalog (S1 odobren 2026-12-05)
+## T-013: vektorska baza i veći katalog — zatvoren 2026-12-05 (lean varijanta; proširenje ispod ostaje otvoreno)
 
 - [x] S1: katalog 40k (+ Open Products Facts kao četvrti izvor), ponovo notebook-i 00–06 (k = 150, recency), paket `20261205-ed566a4c`.
 - [x] S2: nazivi 150 kategorija odobreni (2026-12-05), paket `20261205-65f6b0dd`.
 - [x] S3: pgvector u Docker-u kao prva faza pretrage, notebook 07 (K = 100), egzaktna pretraga ostaje referenca (D-051).
-- [ ] S4: ekran Analytics je pretrpan sa 150 kategorija (primedba korisnika posle provere na telefonu) — prikazati ga pregledno.
-- [ ] Proširenje (ako ostane vremena, posle lean varijante): do ~100k, pgvector vs Qdrant, istražiti još izvora (i scraping lokalnih marketa uz proveru uslova korišćenja).
+- [x] S4: ekran Analytics pregledan i sa 150 kategorija: podrazumevano samo korisnikove kategorije + 10 najvećih kao mehurići; "Show all" sve kao male tačke, preklopljene oznake se preskaču.
+- [ ] Proširenje (ako ostane vremena, posle lean varijante): do ~100k, (pgvector vs Qdrant tek posle izveštaja, odluka korisnika 2026-12-05), istražiti još izvora (i scraping lokalnih marketa uz proveru uslova korišćenja).
 - [ ] Proširenje: 333 proizvoda (0,8 %) imaju naziv baze kao kategoriju (npr. "Open-beauty-facts") iz izvoza; očistiti u `catalog.py` (menja tekst za embedding, pa traži ponovno pokretanje notebook-a).
 6. CNN/TFLite skener samo ako ostane vremena, pa popuniti njegovu sekciju izveštaja.
 

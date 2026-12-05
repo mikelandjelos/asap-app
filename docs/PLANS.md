@@ -193,6 +193,7 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 
 ## T-013 — Lean vector database and larger catalog (D-041, D-048 item 2)
 
+- **Closed 2026-12-05** (user: "you can commit and close then"): lean scope S1–S4 done. S4 evidence: phone screenshots of both map views on the final build; Android 64 unit + lint + 11 on-device UI tests, backend 71/71 (incl. pgvector), bundle checker 10/10. Widening items stay open in `TODO.md` (second vector DB only after the report).
 - **Status:** S1 approved 2026-12-05 ("add it and go ahead with S1"), with **Open Products Facts** (general non-food products) as a fourth source; it is part of the lean scope. Lean first; if it goes fast, widen right after (user, 2026-12-05).
 - **Widening candidates (not approved):** catalog up to ~100k; pgvector vs Qdrant and an index-tuning notebook; research further barcode sources, including scraping local Serbian retailers (needs a terms-of-use/robots and image-licence check first).
 - **Pool check:** OFF has 1.38 M eligible products, OBF 11.4 k, OPF 2.8 k, so 40 k is feasible with the existing selection code.
@@ -200,7 +201,13 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 - **S1 result (2026-12-05, awaiting user review):** catalog 40,000 (OFF 31,000 / OBF 4,500 / OPF 2,500 / OPrF 2,000; images 95.8 %). Notebooks 00–06 re-run with their rules unchanged, except notebook 02's k range extended to 150 (D-052, user: "some new clusters should be formed"), which chose k = 150 (range edge; seed ARI 0.705). New settings: search α 0.7, gate 0.724; β 0.2, recency half-life 5 (now supported in Java and Python), MMR λ 0.6; w_like 3, γ 0.1. All criteria pass except: text-search category nDCG slightly below TF-IDF (reported) and the Python per-request time (92 ms vs 50 ms; Java timed in S3). Bundle `20261205-ed566a4c`, verifier 10/10 (verifier gained recency), backend 71 tests, 0 failures (2 pgvector tests skipped until reload). Theme labels: 150 drafts in `ml/theme_labels.json` + `ml/theme_labels_review.md` for S2.
 - **S1 accepted and committed** (`12a73a0`, user: "you can commit and continue").
 - **S3 accepted 2026-12-05** (user tested on the phone: "everything else is cool"): notebook 07 rules pass with K = 100 (overlap 0.994, recall 0.964, p95 2 ms); Java backend personalized p95 24 ms with pgvector vs 37 ms exact; backend 71/71 incl. pgvector tests; D-051. Phone check: Open Products Facts products, books, food, search and ratings work.
-- **S4 (new, from the S3 phone check):** the Analytics screen is cluttered with 150 categories; to be planned and approved. Direction the user likes (2026-12-05, "we will see if it suffices"): show only the user's own categories plus the largest few on the map, drop the rest. Plan it in detail after the compact.
+- **S4 (new, from the S3 phone check):** the Analytics screen is cluttered with 150 categories; to be planned and approved. Direction the user likes (2026-12-05, "we will see if it suffices"): show only the user's own categories plus the largest few on the map, drop the rest. Plan (approved 2026-12-05, "yes, go ahead with S4"; user also asked for every test suite to run at the end):
+  - Cause: the map was tuned for 60 categories; now 150 bubbles (sizes 43–745) overlap in "Show all", and the focused view still scatters 145 faint dots.
+  - Default view: bubbles only for the user's categories (top 5) plus the 10 largest; the rest are dropped; labels only for the user's top 3 (cold start: the 5 largest). Bubble radius scaled down for 150 categories.
+  - "Show all": all 150 as small uniform dots, labels for the 8 largest, the user's categories highlighted; tapping still selects the nearest category.
+  - No backend/contract change (the app does not draw the 3,750 sample points); fix the stale "60" in `V2_CONTRACT.md` and the `ThemeMapView` comment.
+  - Verification: app build + unit tests; screenshots of both views via adb; user phone check. Docs: TODO, PLANS, handoff, status if needed.
+- **Second vector database: not before the report is finished** (user, 2026-12-05: "it's determined"); pgvector stays.
 - **Logged for widening:** 333 products whose category is a source-database name (export data issue).
 - **S2 accepted 2026-12-05** (user: "150 is ok, and enough"): 150 names approved as drafted (`ml/theme_labels_review.md`); bundle `20261205-65f6b0dd`, verifier 10/10.
 

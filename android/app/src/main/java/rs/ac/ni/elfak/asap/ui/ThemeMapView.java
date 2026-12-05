@@ -16,8 +16,9 @@ import java.util.List;
 import rs.ac.ni.elfak.asap.network.V2ApiModels;
 
 /**
- * "You vs themes" PCA(2) chart (D-033, D-039): 60 theme bubbles sized by theme size, the user's history as dots,
- * the latest scan as a ring and "You" as a star. Tapping selects the nearest theme.
+ * "You vs themes" PCA(2) chart (D-033, D-039): the user's themes and the largest themes as bubbles sized by theme
+ * size, or every theme as a small dot ("Show all", {@link ThemeMapLayout}); the user's history as dots, the latest
+ * scan as a ring and "You" as a star. Tapping selects the nearest drawn theme.
  */
 public final class ThemeMapView extends View {
 
@@ -25,27 +26,25 @@ public final class ThemeMapView extends View {
         void onTheme(V2ApiModels.ThemePoint theme);
     }
 
-    private static final int LABELS_ALL = 8;
-    private static final int LABELS_FOCUS = 3;
     private final Paint bubble = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint bubbleStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint selected = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint faint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mineFill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint star = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint labelHalo = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path starPath = new Path();
-    private List<V2ApiModels.ThemePoint> themes = Collections.emptyList();
-    private List<V2ApiModels.ThemePoint> visible = Collections.emptyList();
-    private List<V2ApiModels.ThemePoint> labelled = Collections.emptyList();
-    private boolean focused;
+    private ThemeMapLayout layout = ThemeMapLayout.of(null, Collections.<String>emptyList(), false);
     private List<double[]> history = Collections.emptyList();
     private double[] latest;
     private double[] you;
     private V2ApiModels.ThemePoint chosen;
     private OnThemeSelected listener;
     private final RectF bounds = new RectF();
+    private final List<RectF> placed = new ArrayList<>();
 
     public ThemeMapView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -62,7 +61,9 @@ public final class ThemeMapView extends View {
         selected.setColor(primary);
         selected.setStrokeWidth(dp(2.5f));
         faint.setColor(onSurface);
-        faint.setAlpha(40);
+        faint.setAlpha(70);
+        mineFill.setColor(primary);
+        mineFill.setAlpha(120);
         dot.setColor(secondary);
         dot.setAlpha(170);
         ring.setStyle(Paint.Style.STROKE);
@@ -71,38 +72,24 @@ public final class ThemeMapView extends View {
         star.setColor(secondary);
         label.setColor(onSurface);
         label.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 11, getResources().getDisplayMetrics()));
+        labelHalo.set(label);
+        labelHalo.setColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface));
+        labelHalo.setStyle(Paint.Style.STROKE);
+        labelHalo.setStrokeWidth(dp(3));
         setClickable(true);
     }
 
     /**
-     * @param focusLabels the user's top themes, most scanned first; when non-empty and {@code showAll} is false the
-     *                    chart zooms to them, draws only them as bubbles and shows every other theme as a faint dot
+     * @param focusLabels the user's top themes, most scanned first
+     * @param showAll     draw every theme as a small dot instead of the user's and the largest themes as bubbles
      */
     public void setData(List<V2ApiModels.ThemePoint> themes, List<double[]> history, double[] latest, double[] you,
             List<String> focusLabels, boolean showAll) {
-        this.themes = themes == null ? Collections.<V2ApiModels.ThemePoint>emptyList() : themes;
         this.history = history;
         this.latest = latest;
         this.you = you;
-        List<V2ApiModels.ThemePoint> focus = new ArrayList<>();
-        for (String l : focusLabels) {
-            for (V2ApiModels.ThemePoint t : this.themes) {
-                if (t.label.equals(l)) {
-                    focus.add(t);
-                }
-            }
-        }
-        focused = !showAll && !focus.isEmpty();
-        if (focused) {
-            visible = focus;
-            labelled = focus.subList(0, Math.min(LABELS_FOCUS, focus.size()));
-        } else {
-            visible = this.themes;
-            List<V2ApiModels.ThemePoint> sorted = new ArrayList<>(this.themes);
-            Collections.sort(sorted, (a, b) -> Integer.compare(b.size, a.size));
-            labelled = sorted.subList(0, Math.min(LABELS_ALL, sorted.size()));
-        }
-        if (chosen != null && !visible.contains(chosen)) {
+        layout = ThemeMapLayout.of(themes, focusLabels, showAll);
+        if (chosen != null && !layout.visible().contains(chosen)) {
             chosen = null;
         }
         computeBounds();
@@ -117,7 +104,7 @@ public final class ThemeMapView extends View {
         bounds.setEmpty();
         boolean first = true;
         List<double[]> all = new ArrayList<>(history);
-        for (V2ApiModels.ThemePoint t : visible) {
+        for (V2ApiModels.ThemePoint t : layout.visible()) {
             all.add(new double[] {t.x, t.y});
         }
         if (you != null) {
@@ -131,8 +118,9 @@ public final class ThemeMapView extends View {
                 bounds.union((float) p[0], (float) p[1]);
             }
         }
-        float padX = Math.max(bounds.width() * (focused ? 0.2f : 0.08f), 1e-2f);
-        float padY = Math.max(bounds.height() * (focused ? 0.2f : 0.08f), 1e-2f);
+        float pad = layout.showAll ? 0.05f : 0.12f;
+        float padX = Math.max(bounds.width() * pad, 1e-2f);
+        float padY = Math.max(bounds.height() * pad, 1e-2f);
         bounds.inset(-padX, -padY);
     }
 
@@ -146,25 +134,24 @@ public final class ThemeMapView extends View {
     }
 
     private float radius(V2ApiModels.ThemePoint t) {
-        return focused ? dp(10) + dp(0.9f) * (float) Math.sqrt(t.size) : dp(6) + dp(1.2f) * (float) Math.sqrt(t.size);
+        if (layout.showAll) {
+            return layout.mine.contains(t) ? dp(4.5f) : dp(2.5f);
+        }
+        return dp(5) + dp(0.7f) * (float) Math.sqrt(t.size);
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
-        if (themes.isEmpty()) {
+        if (layout.visible().isEmpty()) {
             return;
         }
-        if (focused) {
-            for (V2ApiModels.ThemePoint t : themes) {
-                if (!visible.contains(t)) {
-                    canvas.drawCircle(sx(t.x), sy(t.y), dp(2.5f), faint);
-                }
-            }
+        for (V2ApiModels.ThemePoint t : layout.dots) {
+            canvas.drawCircle(sx(t.x), sy(t.y), radius(t), layout.mine.contains(t) ? mineFill : faint);
         }
-        for (V2ApiModels.ThemePoint t : visible) {
+        for (V2ApiModels.ThemePoint t : layout.bubbles) {
             float x = sx(t.x);
             float y = sy(t.y);
-            canvas.drawCircle(x, y, radius(t), bubble);
+            canvas.drawCircle(x, y, radius(t), layout.mine.contains(t) ? mineFill : bubble);
             canvas.drawCircle(x, y, radius(t), bubbleStroke);
         }
         for (double[] p : history) {
@@ -173,25 +160,40 @@ public final class ThemeMapView extends View {
         if (latest != null) {
             canvas.drawCircle(sx(latest[0]), sy(latest[1]), dp(9), ring);
         }
-        for (V2ApiModels.ThemePoint t : labelled) {
-            drawLabel(canvas, t);
+        if (you != null) {
+            drawStar(canvas, sx(you[0]), sy(you[1]), dp(11));
         }
-        if (chosen != null && !labelled.contains(chosen)) {
-            drawLabel(canvas, chosen);
+        placed.clear();
+        if (chosen != null) {
+            drawLabel(canvas, chosen, true);
+        }
+        for (V2ApiModels.ThemePoint t : layout.labelled) {
+            if (t != chosen) {
+                drawLabel(canvas, t, false);
+            }
         }
         if (chosen != null) {
             canvas.drawCircle(sx(chosen.x), sy(chosen.y), radius(chosen) + dp(2), selected);
         }
-        if (you != null) {
-            drawStar(canvas, sx(you[0]), sy(you[1]), dp(11));
-        }
     }
 
-    private void drawLabel(Canvas canvas, V2ApiModels.ThemePoint t) {
-        String text = focused || t.label.length() <= 18 ? t.label : t.label.substring(0, 17) + "…";
+    /** Labels are drawn in priority order; one that would overlap an earlier label is skipped unless forced. */
+    private void drawLabel(Canvas canvas, V2ApiModels.ThemePoint t, boolean force) {
+        String text = t.label.length() <= 22 ? t.label : t.label.substring(0, 21) + "…";
         float width = label.measureText(text);
         float x = Math.max(getPaddingLeft(), Math.min(sx(t.x) - width / 2, getWidth() - getPaddingRight() - width));
-        canvas.drawText(text, x, sy(t.y) - radius(t) - dp(3), label);
+        float y = sy(t.y) - radius(t) - dp(3);
+        RectF box = new RectF(x - dp(2), y + label.ascent() - dp(1), x + width + dp(2), y + label.descent() + dp(1));
+        if (!force) {
+            for (RectF other : placed) {
+                if (RectF.intersects(box, other)) {
+                    return;
+                }
+            }
+        }
+        placed.add(box);
+        canvas.drawText(text, x, y, labelHalo);
+        canvas.drawText(text, x, y, label);
     }
 
     private void drawStar(Canvas canvas, float cx, float cy, float r) {
@@ -213,6 +215,7 @@ public final class ThemeMapView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
+        List<V2ApiModels.ThemePoint> visible = layout.visible();
         if (event.getAction() == MotionEvent.ACTION_UP && !visible.isEmpty()) {
             V2ApiModels.ThemePoint best = null;
             float bestD = Float.MAX_VALUE;

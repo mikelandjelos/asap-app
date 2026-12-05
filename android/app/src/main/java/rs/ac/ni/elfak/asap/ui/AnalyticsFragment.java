@@ -27,6 +27,7 @@ public final class AnalyticsFragment extends Fragment {
 
     private ThemeMapView map;
     private boolean showAll;
+    private MaterialSwitch showAllSwitch;
     private TextView mapSelected;
     private TextView personalTitle;
     private LinearProgressIndicator personalProgress;
@@ -61,6 +62,7 @@ public final class AnalyticsFragment extends Fragment {
             ViewCompat.setAccessibilityHeading(view.findViewById(id), true);
         }
         MaterialSwitch all = view.findViewById(R.id.map_show_all);
+        showAllSwitch = all;
         all.setOnCheckedChangeListener((b, checked) -> {
             showAll = checked;
             render();
@@ -143,9 +145,13 @@ public final class AnalyticsFragment extends Fragment {
             focus.add(c.label);
         }
         map.setData(themes, m.historyPoints, m.latest, m.you, focus, showAll);
-        map.setContentDescription(m.topThemes.isEmpty() ? getString(R.string.analytics_map_description_empty)
+        int count = themes == null ? 0 : themes.size();
+        map.setContentDescription(m.topThemes.isEmpty() ? getString(R.string.analytics_map_description_empty, count)
                 : getResources().getQuantityString(R.plurals.analytics_map_description, m.scans, m.scans,
-                        m.topThemes.get(0).label));
+                        m.topThemes.get(0).label, count));
+        if (count > 0) {
+            showAllSwitch.setText(getString(R.string.analytics_show_all_count, count));
+        }
         if (m.youIsEstimate && mapSelected.getText().length() == 0) {
             mapSelected.setText(R.string.analytics_map_you_estimate);
         }

@@ -73,7 +73,7 @@ Text search by product name (T-012/S5b, D-045). Not personalized: the request ha
 
 ## `GET /api/v2/catalog-map`
 
-`{pipelineVersion, attribution, themes[{id, label, size, x, y}], points[{id, theme, x, y}]}`: the 60 theme centroids and a 1,500-product sample (25 per theme) in PCA(2) coordinates.
+`{pipelineVersion, attribution, themes[{id, label, size, x, y}], points[{id, theme, x, y}]}`: the k theme centroids (150 since T-013) and a sample of 25 products per theme (3,750) in PCA(2) coordinates.
 
 ## Verification
 

@@ -115,7 +115,7 @@ Several sources are combined behind one interface so the best available record i
   - The map uses PCA(2) of the type space: PC1 + PC2 = 10.8 % of variance, with a readable sweets/drinks → dairy/grains → meat/pet-food gradient but heavy overlap. It is an orientation aid only.
   - Exported: `pca.npz`, plus `map_sample.json` with 25 products per cluster.
 - **Map view requirement (user, 2026-10-06, D-033), to be discussed further before S7:**
-  - **MVP view, "You vs product themes":** your profile centroid sits among the 60 theme centroids in PCA(2).
+  - **MVP view, "You vs product themes":** your profile centroid sits among the theme centroids in PCA(2). With 150 themes (T-013) the default view draws only the user's top themes and the 10 largest as bubbles; "Show all" draws every theme as a small dot, with overlapping labels skipped (T-013/S4).
   - **Consistent space:** the profile is computed in the same type space as the clusters/PCA (mean of the history items' type embeddings), not the retrieval space.
   - **S6a export:** the bundle includes projected theme centroids and their labels.
   - **Deferred:** "You vs other users (friends)" needs accounts and social data.
@@ -166,7 +166,7 @@ New `POST /api/v2/scan-queries`; v1/I1 stays frozen. The request adds an optiona
 - `catalog.jsonl`: products with `fullText`, `typeText` and `cluster`;
 - raw little-endian float32 matrices: `embeddings.f32` (10000×384), `type_embeddings.f32`, `cluster_centroids.f32` (60×384), `pca_mean.f32`, `pca_components.f32` (2×384);
 - `tfidf.json`: 69,747-term vocabulary with idf and analyzer params;
-- `themes.json`: labels, terms and projected x/y of the 60 theme centroids;
+- `themes.json`: labels, terms and projected x/y of the k theme centroids (150);
 - `map_sample.json`;
 - `model/`: `model.onnx` and `tokenizer.json`;
 - `fixtures/parity.json`: expected outputs for embeddings, TF-IDF (including Unicode edge cases), retrieval + MMR, 8 users (cold start, a repeated product, sufficient history, "you" map position), 3 uncatalogued products and cluster/PCA assignment, with tolerances.

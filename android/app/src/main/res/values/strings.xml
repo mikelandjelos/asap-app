@@ -75,8 +75,9 @@
     <string name="reason_similar_to_query">Similar to the scanned product</string>
 
     <string name="analytics_map_title">You vs product themes</string>
-    <string name="analytics_map_subtitle">Your top product themes, placed by similarity (PCA). Faint dots are the other themes. Tap a bubble to name it.</string>
-    <string name="analytics_show_all">Show all 60 themes</string>
+    <string name="analytics_map_subtitle">Your top product themes (darker) and the largest ones, placed by similarity (PCA). Tap a bubble to name it.</string>
+    <string name="analytics_show_all">Show all themes</string>
+    <string name="analytics_show_all_count">Show all %1$d themes</string>
     <string name="analytics_map_legend">★ you · ◯ latest scan · • your scans · bubble size = theme size</string>
     <string name="analytics_map_you_estimate">★ shows an estimate until your next scan.</string>
     <plurals name="analytics_map_selected">
@@ -85,10 +86,10 @@
     </plurals>
     <string name="analytics_map_unavailable">The theme map could not be loaded. Check your connection.</string>
     <plurals name="analytics_map_description">
-        <item quantity="one">Map of 60 product themes. You have %1$d scan; your top theme is %2$s.</item>
-        <item quantity="other">Map of 60 product themes. You have %1$d scans; your top theme is %2$s.</item>
+        <item quantity="one">Map of %3$d product themes. You have %1$d scan; your top theme is %2$s.</item>
+        <item quantity="other">Map of %3$d product themes. You have %1$d scans; your top theme is %2$s.</item>
     </plurals>
-    <string name="analytics_map_description_empty">Map of 60 product themes. Scan products to place yourself on it.</string>
+    <string name="analytics_map_description_empty">Map of %1$d product themes. Scan products to place yourself on it.</string>
     <string name="analytics_personal_ready">Personal picks are on</string>
     <plurals name="analytics_personal_ready_message">
         <item quantity="one">Recommendations use your %1$d recent product.</item>
