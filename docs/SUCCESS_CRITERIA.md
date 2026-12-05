@@ -19,10 +19,7 @@ Targets the project is judged against (T-012/S2, D-043). Notebook rules were dec
 | Text search | "No results" gate keeps real queries, rejects nonsense | ≥ 95 % real kept on tuning; nonsense rate reported | Notebook 04 | ✅ Test: 0 % nonsense accepted, 6.8 % real queries rejected |
 | Explanations | "Because you viewed X": removing X drops the item more often than removing a random other viewed product | Paired bootstrap 95 % CI > 0 (notebook 05 rule) | Notebook 05 | ✅ 39.6 % vs 7.5 % (+0.32, CI [0.30, 0.34]; 2,430 items) |
 | Feedback | nDCG@10 with ratings vs without; disliked kind in the top 10 | CI > 0 and a lower disliked share (notebook 06 rule) | Notebook 06 | ✅ +0.012, CI [0.009, 0.016]; disliked kind 4.6 % → 4.2 %; disliked products shown 5.9 % → 0 % |
-| User test | Task success (scan, open, search, rate) | ≥ 80 % of tasks without help | User test | Not run (after the report, D-040) |
-| User test | Usability (SUS) | ≥ 68 (average usability) | User test | Not run |
-| User test | Mean relevance rating of the top 5 recommendations, 1–5 | ≥ 3.5 | User test | Not run |
 
 Notes:
 - e5 alone only ties char TF-IDF (notebook 01); the hybrid is what passes the retrieval rule.
-- Personalization and MMR quality use synthetic users; the like/dislike feedback (S7) and the user test give real relevance data.
+- Personalization, MMR, explanation and feedback quality use synthetic users. There is no user test (D-048), so real-user relevance, task success and usability (SUS) are not measured; the report states this as a limitation.

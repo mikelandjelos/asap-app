@@ -428,3 +428,9 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Decision (pre-declared rule, result kept as declared by the user):** a like joins the profile with weight **2** (a view has 1) and counts toward the 3-product threshold; a dislike hides that product and does not count; **γ = 0**, so similar products are not pushed down. Rated products are excluded like viewed ones.
 - **Evidence:** `notebooks/06_feedback.ipynb`; test nDCG@10 +0.012 (CI [0.009, 0.016]) vs no ratings; disliked products shown 5.9 % → 0 %.
 - **Trade-off noted:** γ > 0 lowers the disliked kind in the top 10 (4.8 → 2.2 % at γ = 0.5 on tuning) but lowers nDCG; changing that needs a newly declared rule and a recorded revision.
+
+## D-048 — Order to the finish line (2026-12-05)
+
+- **Decision (user):** finish T-012 → vector database + larger catalog (D-041) → new report → presentation and demo → deployment → CNN/TFLite scanner only if time remains. The report reserves **one** section for the CNN scanner instead of markers spread through the text. No user test.
+- **Rationale:** the scanner is the riskiest item (dataset, CPU training, phone integration); the report, demo and deck matter more than deployment.
+- **Consequences:** D-040's order (scanner before the report) and the user-test targets in `SUCCESS_CRITERIA.md` are superseded; real-user relevance and usability become stated limitations.

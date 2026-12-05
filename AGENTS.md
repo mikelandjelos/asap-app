@@ -48,7 +48,7 @@ When these disagree, do not silently choose one. Verify the repository, correct 
 
 ## Working rules
 
-- Respect `docs/CURRENT_REQUIREMENTS.md` (D-024/D-025): clustering, personalization, PCA, MMR and polished UI are mandatory. Every AI/statistical component requires reproducible notebook verification under `docs/NOTEBOOK_VALIDATION.md`. CNN/TFLite scanner replacement is required only after the PoC/MVP. The presentation stays deferred until the end. Historical scope exclusions are not current authority.
+- Respect `docs/CURRENT_REQUIREMENTS.md` (D-024/D-025): clustering, personalization, PCA, MMR and polished UI are mandatory. Every AI/statistical component requires reproducible notebook verification under `docs/NOTEBOOK_VALIDATION.md`. The CNN/TFLite scanner is done only if time remains after the report and presentation (D-048). Historical scope exclusions are not current authority.
 - Keep work token-efficient: concise plans/updates, targeted inspection output, no repeated full-file dumps once read, and checks proportional to the active change. This does not waive approval gates or documentation consistency.
 
 - Select work from `TODO.md`, or add an explicitly requested task there during planning. Record the plan and approval state in `docs/PLANS.md`.
@@ -74,4 +74,4 @@ Before reporting the subtask complete, in the same change as the implementation:
 
 Run checks proportional to the change. Documentation changes must at least validate links/paths manually and compile affected LaTeX documents when their sources or assets change. Build commands are documented in `docs/WORKFLOW.md`.
 - App UI text, fixture data and code are English (D-028).
-- Report/presentation work is deferred to the very end (user, 2026-10-06); do not edit or rebuild them during T-011 subtasks — log report-relevant facts in PLANS/handoff instead.
+- Report and presentation follow the order in `docs/CURRENT_REQUIREMENTS.md` (D-048): written after T-012 and the vector database/larger catalog, before the CNN scanner. Until then, log report-relevant facts in PLANS/handoff instead of editing them.

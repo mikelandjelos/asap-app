@@ -25,7 +25,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-012/S7a (notebook 06, D-047) accepted and committed. Next: S7b (backend + bundle), after the user reviews the remaining-work plan.
+T-012/S7a (notebook 06, D-047) accepted and committed. Remaining order recorded as D-048. Next: S7b (backend + bundle).
 
 ## Environment notes
 

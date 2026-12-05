@@ -26,6 +26,17 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [ ] S8: „Dodaj u Open Food Facts“ za nepoznate proizvode.
 - [ ] Kasnije: bogatiji detalji proizvoda po kategoriji (hrana, kozmetika, …) — rizično zbog nepoznate strukture podataka.
 
+## Redosled do kraja (D-048, 2026-12-05)
+
+1. Završiti T-012 (S7b, S7c, S8).
+2. Vektorska baza i veći katalog; ponovo pokrenuti notebook-e i pregledati nazive tema (D-041).
+3. Novi izveštaj na srpskom, od nule; CNN skener dobija jednu posebnu sekciju, prazno mesto dok se ne uradi.
+4. Prezentacija i demo.
+5. Deployment (najniži prioritet).
+6. CNN/TFLite skener samo ako ostane vremena, pa popuniti njegovu sekciju izveštaja.
+
+Bez testiranja sa korisnicima.
+
 ## T-011: AI MVP (D-026) — završeno
 
 Plan je odobren 2026-10-06; svaki podzadatak zahteva posebno odobrenje. Detalji u `docs/PLANS.md`. Izveštaj se temeljno prerađuje posle MVP-a, zatim prezentacija.

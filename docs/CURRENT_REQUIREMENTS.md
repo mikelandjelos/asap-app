@@ -13,10 +13,16 @@ Updated 2026-11-29. User directions D-024/D-025, D-040/D-041 and D-043 apply; ea
 
 ## Delivery order
 
-1. T-012 follow-ups (`PLANS.md`).
-2. Vector database + larger catalog; re-run notebooks 01–03, re-review theme labels (D-041).
-3. CNN/TFLite scanner replacing Google Code Scanner; only scanner parts change, with a notebook plus a phone test (D-024, D-040).
-4. New report from scratch, then testing, demo, presentation and deployment (D-040).
+Revised by D-048 (2026-12-05):
+
+1. Finish T-012: S7b, S7c, S8 (`PLANS.md`).
+2. Vector database + larger catalog; re-run the notebooks, re-review theme labels (D-041).
+3. New Serbian report from scratch. The CNN scanner gets one dedicated section, left as a placeholder until item 6.
+4. Presentation and demo.
+5. Deployment (lowest priority of the required items).
+6. CNN/TFLite scanner only if time remains (D-024, D-040); then fill its report section.
+
+No user test (D-048).
 
 Status of each item: `PROJECT_STATUS.md`. Diagrams show the final state: `diagrams/README.md`.
 
