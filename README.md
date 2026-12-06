@@ -14,6 +14,23 @@ pre nego što je uključen u aplikaciju.
 Ceo opis rešenja, korišćenih tehnologija i podataka, razvoja i rezultata nalazi se u izveštaju, u folderu
 [`report/`](report/).
 
+## Kako radi
+
+```mermaid
+flowchart LR
+    A["📷 Skeniranje<br/>barkoda ili naziv"] --> B["🏷️ Proizvod<br/>naziv, brend, kategorija"]
+    B --> C["🔍 Slični proizvodi<br/>po značenju opisa"]
+    C --> D["👤 Lični izbor<br/>prema pregledanim<br/>proizvodima"]
+    D --> E["✨ Deset raznovrsnih<br/>preporuka, svaka<br/>sa razlogom"]
+    E -. "👍 / 👎 ocene" .-> D
+```
+
+Svaki proizvod je tačka u prostoru značenja, pa slični proizvodi leže blizu jedni drugima. Na slici je taj prostor
+sveden na dve dimenzije: sivo su proizvodi, zeleno 150 kategorija proizvoda, a narandžasta zvezda je primer korisnika
+koji je gledao hranu za ljubimce i šampone.
+
+<p align="center"><img src="report/slike/pca-mapa.png" width="720" alt="Mapa kategorija proizvoda"></p>
+
 ## Aplikacija
 
 <table>
