@@ -21,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-014/S3: Izveštaj 3 revised with the user's terms (*export*, *online* servisi, TF-IDF na nivou slogova), equations (attention, mean pooling, TF-IDF weight, spherical k-means, silhouette) and figures (transformer block, k selection); ≈ 8 pages, report 30 pages incl. old stubs of 4–5. CNN headings carry a yellow `\cnnhl` marker (remove in the final pass). Waiting for the user's review. Then (user request): a captivating title-page picture that is a signature of the app; then T-014 S4.
+T-014/S3: Izveštaj 3 revised with the user's terms (*export*, *online* servisi, TF-IDF na nivou slogova), equations (attention, mean pooling, TF-IDF weight, spherical k-means, silhouette) and figures (transformer block, k selection); ≈ 8 pages, report 30 pages incl. old stubs of 4–5. CNN headings carry a yellow `\cnnhl` marker (remove in the final pass). Waiting for the user's review. Title page done (user-chosen teal "barcode → meaning" picture and a new ASAP logo, `ml/report_title.py`). Later (user): use the logo as the Android launcher icon. Next: T-014 S4.
 
 ## Environment notes
 
