@@ -247,12 +247,12 @@ def transformer():
     ax.add_patch(matplotlib.patches.FancyBboxPatch((0.15, 1.0), 3.2, 3.4, boxstyle="round,pad=0.02,rounding_size=0.12",
                  fc="none", ec=BUBBLE, lw=1.1, ls="--"))
     ax.text(3.45, 2.7, "\u00d7 12", fontsize=9, color=BUBBLE, va="center")
-    box(0.15, "vektori podreči + pozicija", "#e8f2e9")
-    box(1.3, "višeglava pažnja (self-attention)", "#f3f6f8")
-    box(2.05, "sabiranje i normalizacija", "#f3f6f8")
-    box(2.8, "potpuno povezana mreža", "#f3f6f8")
-    box(3.55, "sabiranje i normalizacija", "#f3f6f8")
-    box(4.65, "kontekstni vektori podreči", "#e8f2e9")
+    box(0.15, "token embeddings + positional encoding", "#e8f2e9")
+    box(1.3, "multi-head self-attention", "#f3f6f8")
+    box(2.05, "add & norm", "#f3f6f8")
+    box(2.8, "feed-forward network", "#f3f6f8")
+    box(3.55, "add & norm", "#f3f6f8")
+    box(4.65, "contextual token vectors", "#e8f2e9")
     for y0, y1 in ((0.63, 1.3), (1.78, 2.05), (2.53, 2.8), (3.28, 3.55), (4.03, 4.65)):
         arrow(y0, y1)
     # residual connections: branch off the stream before each sub-layer, rejoin at its "add & norm" box
@@ -260,7 +260,7 @@ def transformer():
         ax.plot([1.8, 0.33, 0.33], [y0, y0, y1], color=ACCENT, lw=0.9)
         ax.annotate("", xy=(0.5, y1), xytext=(0.33, y1), arrowprops=dict(arrowstyle="->", color=ACCENT, lw=0.9))
         ax.scatter([1.8], [y0], s=8, color=ACCENT, zorder=4)
-    ax.text(0.08, 1.72, "rezidualna\nveza", fontsize=6.3, color=ACCENT, ha="right", va="center")
+    ax.text(0.08, 1.72, "residual\nconnection", fontsize=6.3, color=ACCENT, ha="right", va="center")
     ax.set_xlim(-0.55, 3.9)
     ax.set_ylim(0.05, 5.2)
     fig.tight_layout(pad=0.2)

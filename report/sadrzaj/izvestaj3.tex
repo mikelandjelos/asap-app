@@ -47,7 +47,7 @@ $V$, a nove predstave podreči su
 gde je $d_k$ dimenzija ključa. Skalarni proizvod upita jedne podreči sa ključevima svih ostalih određuje koliko pažnje
 ona posvećuje svakoj od njih, a funkcija softmax te ocene pretvara u težine čiji je zbir jedan. Nova predstava podreči
 je tako konveksna kombinacija vrednosti svih podreči, pa predstava reči \enquote{keks} u nazivu \enquote{Plazma keks} zavisi
-i od reči koja joj prethodi. Sloj računa više ovakvih pažnji paralelno (višeglava pažnja), a posle nje sledi mala
+i od reči koja joj prethodi. Sloj računa više ovakvih pažnji paralelno (\textit{multi-head attention}), a posle nje sledi mala
 potpuno povezana mreža. Rezidualne veze i normalizacija oko oba dela stabilizuju učenje duboke mreže.
 
 \begin{figure}[!htbp]
