@@ -13,3 +13,18 @@ pre nego što je uključen u aplikaciju.
 
 Ceo opis rešenja, korišćenih tehnologija i podataka, razvoja i rezultata nalazi se u izveštaju, u folderu
 [`report/`](report/).
+
+## Aplikacija
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/1-skeniranje.png" width="250" alt="Skeniranje"><br><sub>Skeniranje barkoda ili unos naziva</sub></td>
+    <td align="center"><img src="docs/screenshots/2-proizvod.png" width="250" alt="Proizvod"><br><sub>Proizvod i njegova kategorija</sub></td>
+    <td align="center"><img src="docs/screenshots/3-preporuke.png" width="250" alt="Preporuke"><br><sub>Raznovrsne preporuke, svaka sa razlogom</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/4-pretraga.png" width="250" alt="Pretraga"><br><sub>Pretraga po nazivu</sub></td>
+    <td align="center"><img src="docs/screenshots/5-mapa.png" width="250" alt="Mapa kategorija"><br><sub>Mapa kategorija i položaj korisnika</sub></td>
+    <td align="center"><img src="docs/screenshots/6-analitika.png" width="250" alt="Analitika"><br><sub>Najčešće kategorije i aktivnost</sub></td>
+  </tr>
+</table>
