@@ -1,6 +1,6 @@
 """Figures for the report, built from the current runtime bundle (not from notebook plots).
 
-Usage: .venv/bin/python ml/report_figures.py  ->  report/slike/{pca-mapa,hnsw,e5-vektor,podaci,eksperimenti,transformer,k-izbor,razvoj}.png
+Usage: .venv/bin/python ml/report_figures.py  ->  report/slike/{pca-mapa,hnsw,e5-vektor,podaci,eksperimenti,transformer,k-izbor}.png
 HNSW is a schematic redrawn after Malkov & Yashunin (2020, Fig. 1); the report credits the source.
 """
 import json
@@ -285,35 +285,6 @@ def k_izbor():
     fig.savefig(OUT / "k-izbor.png")
 
 
-def razvoj():
-    """Development timeline (dates from git history), teal palette of the title page."""
-    TINK, TEAL, TACC, TGLOW = "#1b2a41", "#0f8b8d", "#f2a541", "#a8dadc"
-    phases = [
-        ("3.\u20138. sep.", "Predlog i prvi presek", ["skener na telefonu", "deterministi\u010dke preporuke",
-                                                       "Android i Spring Boot"]),
-        ("sep.\u2013okt.", "Izvori podataka", ["probe izvora", "spajanje po poljima", "katalog od 10\u202f000"]),
-        ("do 6. okt.", "AI komponente i MVP", ["hibridna sli\u010dnost", "kategorije, PCA, MMR",
-                                               "sa\u017eimanje varijanti"]),
-        ("29. nov.\u20135. dec.", "Dorade iz upotrebe", ["ru\u010dni unos i pretraga", "obja\u0161njenja",
-                                                         "ocene"]),
-        ("5.\u20136. dec.", "Skaliranje", ["katalog od 40\u202f000", "150 kategorija", "pgvector"]),
-    ]
-    fig, ax = plt.subplots(figsize=(8.6, 1.95), dpi=200)
-    xs = np.arange(len(phases))
-    ax.plot([-0.45, len(phases) - 0.55], [0, 0], color=TGLOW, lw=3, solid_capstyle="round", zorder=1)
-    for x, (date, title, items) in zip(xs, phases):
-        last = x == xs[-1]
-        ax.scatter([x], [0], s=150, color=TACC if last else TEAL, edgecolor="white", lw=1.5, zorder=3)
-        ax.text(x, 0.55, title, ha="center", va="bottom", fontsize=8.6, color=TINK, weight="bold")
-        ax.text(x, 0.28, date, ha="center", va="bottom", fontsize=7.6, color=TEAL)
-        ax.text(x, -0.32, "\n".join(items), ha="center", va="top", fontsize=7.4, color=TINK, linespacing=1.45)
-    ax.set_xlim(-0.55, len(phases) - 0.45)
-    ax.set_ylim(-1.12, 0.86)
-    ax.axis("off")
-    fig.tight_layout(pad=0.2)
-    fig.savefig(OUT / "razvoj.png")
-
-
 if __name__ == "__main__":
     pca_map()
     hnsw()
@@ -322,4 +293,3 @@ if __name__ == "__main__":
     eksperimenti()
     transformer()
     k_izbor()
-    razvoj()
