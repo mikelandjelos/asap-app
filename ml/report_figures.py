@@ -236,9 +236,58 @@ def eksperimenti():
     fig.savefig(OUT / "eksperimenti.png")
 
 
+def transformer():
+    """One encoder block of the transformer, simplified (after Vaswani et al., 2017, Fig. 1, encoder side)."""
+    fig, ax = plt.subplots(figsize=(4.2, 4.6), dpi=200)
+    ax.set_axis_off()
+    box = lambda y, t, fc: (ax.add_patch(matplotlib.patches.FancyBboxPatch((0.5, y), 2.6, 0.48,
+                            boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec="#8b949e", lw=0.8)),
+                            ax.text(1.8, y + 0.24, t, ha="center", va="center", fontsize=7.5, color=INK))
+    arrow = lambda y0, y1: ax.annotate("", xy=(1.8, y1), xytext=(1.8, y0), arrowprops=dict(arrowstyle="->", color=MUTED, lw=0.9))
+    ax.add_patch(matplotlib.patches.FancyBboxPatch((0.25, 1.05), 3.1, 3.35, boxstyle="round,pad=0.02,rounding_size=0.12",
+                 fc="none", ec=BUBBLE, lw=1.1, ls="--"))
+    ax.text(3.45, 2.7, "\u00d7 12", fontsize=9, color=BUBBLE, va="center")
+    box(0.15, "vektori podreči + pozicija", "#e8f2e9")
+    box(1.3, "višeglava pažnja (self-attention)", "#f3f6f8")
+    box(2.05, "sabiranje i normalizacija", "#f3f6f8")
+    box(2.8, "potpuno povezana mreža", "#f3f6f8")
+    box(3.55, "sabiranje i normalizacija", "#f3f6f8")
+    box(4.65, "kontekstni vektori podreči", "#e8f2e9")
+    for y0, y1 in ((0.63, 1.3), (1.78, 2.05), (2.53, 2.8), (3.28, 3.55), (4.03, 4.65)):
+        arrow(y0, y1)
+    for y0, y1 in ((1.1, 2.29), (2.6, 3.79)):  # residual connections
+        ax.annotate("", xy=(0.5, y1), xytext=(0.5, y0), arrowprops=dict(arrowstyle="->", color=ACCENT, lw=0.9,
+                    connectionstyle="arc3,rad=0.6"))
+    ax.text(0.0, 1.75, "rezidualna\nveza", fontsize=6.3, color=ACCENT, ha="center", va="center")
+    ax.set_xlim(-0.35, 3.9)
+    ax.set_ylim(0.05, 5.2)
+    fig.tight_layout(pad=0.2)
+    fig.savefig(OUT / "transformer.png")
+
+
+def k_izbor():
+    sw = json.loads((NB / "02_clustering_pca/summary.json").read_text())["k_sweep"]
+    ks = sorted(int(k) for k in sw)
+    ks = [k for k in ks if k >= 20]
+    metrics = [("silhouette", "silueta (\u2191)"), ("davies_bouldin", "Davies\u2013Bouldin (\u2193)"),
+               ("nmi_top", "NMI sa taksonomijom (\u2191)"), ("stability_ari", "stabilnost, ARI (\u2191)")]
+    fig, axes = plt.subplots(1, 4, figsize=(8.6, 2.1), dpi=200)
+    for ax, (key, title) in zip(axes, metrics):
+        v = [sw[str(k)][key] for k in ks]
+        ax.plot(ks, v, color=SERIES[1], lw=1.8, marker="o", ms=2.5)
+        ax.scatter([150], [sw["150"][key]], s=45, facecolor="none", edgecolor=ACCENT, lw=1.3, zorder=3)
+        ax.set_title(title, fontsize=7.8, color=INK)
+        ax.set_xlabel("k", color=MUTED, fontsize=7.5)
+        _axes(ax)
+    fig.tight_layout()
+    fig.savefig(OUT / "k-izbor.png")
+
+
 if __name__ == "__main__":
     pca_map()
     hnsw()
     e5_flow()
     podaci()
     eksperimenti()
+    transformer()
+    k_izbor()

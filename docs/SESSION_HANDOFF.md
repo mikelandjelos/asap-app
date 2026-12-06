@@ -21,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-014: Izveštaj 2 has equations and figures (user will re-check everything at the end). Izveštaj 3 drafted (≈ 7 pages, report now 29 pages incl. old stubs of 4–5); waiting for the user's review. Page budget: whole report ≤ 35 pages (Izveštaj 4 ≈ 2.5, Izveštaj 5 ≈ 4, literature ≈ 1.5). Next after review: T-014 S4 (Izveštaj 4, Razvoj). Report figures are regenerated with `.venv/bin/python ml/report_figures.py`.
+T-014/S3: Izveštaj 3 revised with the user's terms (*export*, *online* servisi, TF-IDF na nivou slogova), equations (attention, mean pooling, TF-IDF weight, spherical k-means, silhouette) and figures (transformer block, k selection); ≈ 8 pages, report 30 pages incl. old stubs of 4–5. CNN headings carry a yellow `\cnnhl` marker (remove in the final pass). Waiting for the user's review. Then (user request): a captivating title-page picture that is a signature of the app; then T-014 S4.
 
 ## Environment notes
 

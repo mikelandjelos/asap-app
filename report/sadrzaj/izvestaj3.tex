@@ -38,6 +38,30 @@ vektore \cite{sbert} (slika~\ref{fig:e5}). Rezultat je vektor od 384 dimenzije.
   \label{fig:e5}
 \end{figure}
 
+Srž svakog sloja je mehanizam pažnje (slika~\ref{fig:transformer}). Za svaku podreč sloj računa tri vektora, upit
+(\textit{query}), ključ (\textit{key}) i vrednost (\textit{value}), koji su za ceo tekst složeni u matrice $Q$, $K$ i
+$V$, a nove predstave podreči su
+\begin{equation}
+  \mathrm{Attention}(Q,K,V) = \mathrm{softmax}\Big(\frac{QK^{\top}}{\sqrt{d_k}}\Big) V,
+\end{equation}
+gde je $d_k$ dimenzija ključa. Skalarni proizvod upita jedne podreči sa ključevima svih ostalih određuje koliko pažnje
+ona posvećuje svakoj od njih, a funkcija softmax te ocene pretvara u težine čiji je zbir jedan. Nova predstava podreči
+je tako ponderisani zbir vrednosti svih podreči, pa predstava reči \enquote{keks} u nazivu \enquote{Plazma keks} zavisi
+i od reči koja joj prethodi. Sloj računa više ovakvih pažnji paralelno (višeglava pažnja), a posle nje sledi mala
+potpuno povezana mreža. Rezidualne veze i normalizacija oko oba dela stabilizuju učenje duboke mreže.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.42\linewidth]{transformer.png}
+  \caption{Jedan sloj transformer enkodera, pojednostavljeno, prema \cite{vaswani}.}
+  \label{fig:transformer}
+\end{figure}
+
+Ako su $\mathbf{h}_1, \dots, \mathbf{h}_n$ izlazni vektori podreči poslednjeg sloja, semantički vektor teksta je
+\begin{equation}
+  \mathbf{e} = \frac{\sum_{i=1}^{n} \mathbf{h}_i}{\big\lVert \sum_{i=1}^{n} \mathbf{h}_i \big\rVert}.
+\end{equation}
+
 Višejezičnost je bila presudan zahtev, jer su nazivi proizvoda u katalogu na desetinama jezika, a isti proizvod se
 prodaje pod nazivima na različitim jezicima. Mala varijanta modela izabrana je zato što izračunava vektor jednog teksta
 za oko 10\,ms na običnom procesoru, bez grafičke kartice, što je dovoljno za \textit{real-time} upit. Model je
@@ -50,10 +74,18 @@ Model je \textit{export}-ovan u ONNX format \cite{onnx}, otvoren standard za me�
 
 \subsubsection{TF-IDF na nivou slogova}
 
-Leksička reprezentacija je TF-IDF \cite{tfidf} nad slogovima, odnosno nizovima od tri do pet uzastopnih karaktera unutar reči. Težina
-svakog sloga raste sa brojem njegovih pojavljivanja u tekstu proizvoda (logaritamski, da duga ponavljanja ne bi
-dominirala) i opada sa brojem proizvoda u kojima se pojavljuje, pa retki slogovi, kao što su delovi naziva brenda,
-nose najviše informacija. Slogovi koji se pojavljuju u samo jednom proizvodu se odbacuju. Slogovi su izabrani umesto
+Leksička reprezentacija je TF-IDF \cite{tfidf} nad slogovima, odnosno nizovima od tri do pet uzastopnih karaktera unutar reči. Na
+primer, reč \enquote{plazma} daje slogove dužine tri \texttt{\textvisiblespace pl}, \texttt{pla}, \texttt{laz},
+\texttt{azm}, \texttt{zma} i \texttt{ma\textvisiblespace}, gde razmak označava početak ili kraj reči, kao i duže slogove
+od četiri i pet karaktera. Težina sloga $g$ u tekstu proizvoda $x$ je
+\begin{equation}
+  w(g,x) = \big(1 + \ln \mathrm{tf}(g,x)\big) \cdot \Big(\ln\frac{1 + N}{1 + \mathrm{df}(g)} + 1\Big),
+\end{equation}
+gde je $\mathrm{tf}(g,x)$ broj pojavljivanja sloga u tekstu, $N$ broj proizvoda u katalogu, a $\mathrm{df}(g)$ broj
+proizvoda čiji tekst sadrži taj slog. Prvi činilac raste sa brojem pojavljivanja logaritamski, da duga ponavljanja ne
+bi dominirala, a drugi je najveći za retke slogove, kao što su delovi naziva brenda, koji nose najviše informacija.
+Vektor težina svih slogova se na kraju normalizuje na jediničnu dužinu i čini TF-IDF vektor $\mathbf{t}_x$ iz
+Izveštaja~2. Slogovi koji se pojavljuju u samo jednom proizvodu se odbacuju. Slogovi su izabrani umesto
 celih reči zato što su otporni na padeže, sastavljene reči, skraćenice i greške u kucanju, što je kod kratkih naziva
 proizvoda na više jezika čest slučaj.
 
@@ -96,15 +128,38 @@ $K = 100$ izabrani su eksperimentalno.
 Kategorije proizvoda dobijaju se sferičnim k-means algoritmom \cite{kmeans}. Klasični k-means svaki vektor dodeljuje
 najbližem od $k$ centroida i zatim pomera centroide u prosek dodeljenih vektora, sve dok se dodele ne ustale. Sferična
 varijanta radi sa normalizovanim vektorima i normalizuje i centroide, pa je mera bliskosti kosinusna sličnost, ista
-kao u ostatku sistema. Algoritam je brz (oko 14 sekundi za ceo katalog), deterministički za fiksno početno stanje i
+kao u ostatku sistema. Ona traži podelu proizvoda u grupe $G_1, \dots, G_k$ koja maksimizuje
+\begin{equation}
+  \sum_{c=1}^{k} \sum_{x \in G_c} \cos(\mathbf{v}_x, \boldsymbol{\mu}_c),
+  \qquad
+  \boldsymbol{\mu}_c = \frac{\sum_{x \in G_c} \mathbf{v}_x}{\big\lVert \sum_{x \in G_c} \mathbf{v}_x \big\rVert},
+\end{equation}
+gde je $\mathbf{v}_x$ vektor vrste proizvoda $x$, a $\boldsymbol{\mu}_c$ centroid grupe $c$. Dodeljivanje proizvoda
+najbližem centroidu i ponovno računanje centroida smenjuju se dok se vrednost ovog zbira ne prestane menjati. Algoritam je brz (oko 14 sekundi za ceo katalog), deterministički za fiksno početno stanje i
 svaki proizvod dodeljuje tačno jednoj kategoriji, a novi proizvod se kategoriji dodeljuje jednim poređenjem sa 150
 centroida.
 
 Broj kategorija $k$ nije zadat unapred, već je biran poređenjem četiri mere kvaliteta za $k$ od 20 do 150. Silueta
-\cite{silhouette} meri koliko je proizvod bliži svojoj grupi nego najbližoj drugoj, Davies--Bouldin indeks
+\cite{silhouette} meri koliko je proizvod bliži svojoj grupi nego najbližoj drugoj,
+\begin{equation}
+  s(x) = \frac{b(x) - a(x)}{\max\{a(x),\, b(x)\}},
+\end{equation}
+gde je $a(x)$ prosečna kosinusna udaljenost proizvoda od ostalih proizvoda njegove grupe, a $b(x)$ od proizvoda
+najbliže druge grupe, pa je silueta podele prosek ove vrednosti po svim proizvodima. Davies--Bouldin indeks
 \cite{daviesbouldin} odnos rasipanja unutar grupa i razmaka između njih, normalizovana uzajamna informacija (NMI) slaganje
 sa taksonomijom Open Food Facts-a, a prilagođeni Randov indeks (ARI) \cite{ari} stabilnost grupa pri različitim
 početnim stanjima. Izabran je $k$ sa najboljim prosečnim rangom po sve četiri mere.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{k-izbor.png}
+  \caption{Mere kvaliteta klasterizacije u zavisnosti od broja kategorija $k$. Izabrana vrednost je označena krugom.}
+  \label{fig:k-izbor}
+\end{figure}
+
+Mere se uglavnom poboljšavaju sve do gornje granice ispitanog opsega (slika~\ref{fig:k-izbor}), pa je izabrano
+$k = 150$. Veće vrednosti nisu ispitane, jer svaku kategoriju treba ručno imenovati i pregledati, a i sa 150
+kategorija one već odgovaraju konkretnim vrstama proizvoda. Ovo je zabeleženo kao ograničenje izbora.
 
 Alternativa je bio HDBSCAN \cite{hdbscan}, koji sam određuje broj grupa na osnovu gustine podataka. Na istim vektorima
 on je pronašao 560 grupa, ali je 27\,\% proizvoda proglasio šumom, odnosno nije ih dodelio nijednoj grupi, dok je
