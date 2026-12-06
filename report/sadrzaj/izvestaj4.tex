@@ -1,8 +1,120 @@
 \izvestaj{4}{Razvoj MVP i dorade}
-% T-014/S2: odluke o izmenama, arhitektura, evaluacija (notebook-ovi 01–07).
+
+Ovaj izveštaj opisuje kako je sistem nastajao, od predloga do konačnog MVP-a. Naglasak nije na hronologiji, već na
+odlukama koje su usput promenjene i na razlozima za te promene, jer je više važnih izbora iz Izveštaja~2 nastalo tek
+kada je merenje pokazalo da prvobitna zamisao ne daje očekivani rezultat. Faze razvoja prikazane su na
+slici~\ref{fig:razvoj}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{razvoj.png}
+  \caption{Faze razvoja sistema (2026. godina).}
+  \label{fig:razvoj}
+\end{figure}
 
 \subsection{Razvoj}
-\textit{(U izradi.)}
+
+\subsubsection{Predlog i prvi vertikalni presek}
+
+Prva faza imala je za cilj da se što ranije proveri ceo put od kamere do prikaza rezultata, pre bilo kakve veštačke
+inteligencije. Čitanje barkoda gotovim modulom najpre je provereno na fizičkom telefonu, a zatim je napravljen prvi
+vertikalni presek sistema. Aplikacija šalje barkod serveru, server vraća proizvod i preporuke, a aplikacija ih
+prikazuje. Preporuke su u ovoj fazi bile determinističke, unapred zadate za mali skup kontrolnih barkodova. Takav
+presek ne daje korisnu preporuku, ali rano otkriva probleme koji ne zavise od kvaliteta modela, kao što su ugovor
+između aplikacije i servera, obrada grešaka i stanja kada proizvod nije pronađen. U istoj fazi definisan je model
+podataka o proizvodu koji ne zavisi od izvora i dozvoljava nepotpune zapise, jer je već tada bilo jasno da nijedan
+izvor nema sva polja za svaki proizvod.
+
+\subsubsection{Izvori podataka}
+
+Pre izbora izvora, nekoliko kandidata provereno je probnim upitima na istom malom skupu barkodova. Pokazalo se da
+nijedan izvor sam ne pokriva dovoljno proizvoda, ali i da se izvori međusobno dopunjuju, pa je usvojeno spajanje na
+nivou pojedinačnih polja umesto izbora jednog izvora po proizvodu (poglavlje~\ref{sec:podaci}). Plaćeni servisi
+odbačeni su već u ovoj fazi. Za preporuke je bio potreban katalog nad kojim se mogu računati vektori, kategorije i
+mere kvaliteta, a takav katalog ne može se sastaviti iz pojedinačnih upita ka \textit{online} servisima. Zato je prvi
+katalog od 10\,000 proizvoda formiran iz \textit{export}-a otvorenih baza porodice Open Food Facts, dok su
+\textit{online} servisi ostali samo za proizvode van kataloga.
+
+\subsubsection{Prve AI komponente i odluke promenjene merenjem}
+
+Svaka AI komponenta najpre je ispitana eksperimentom sa unapred postavljenim pravilom izbora, a tek zatim
+ugrađena u server. Tri prvobitne zamisli pritom nisu preživele merenje. Prva je bila da se sličnost proizvoda računa
+samo jezičkim modelom. Na evaluaciji bez curenja podataka sam model nije bio bolji od TF-IDF-a na nivou slogova, dok
+je njihova konveksna kombinacija bila značajno bolja od obe metode, pa je usvojena hibridna sličnost
+(jednačina~\ref{eq:hibrid}). Druga je bila da se kategorije formiraju nad istim vektorima koji služe za
+pretraživanje. Pravilo izbora je tada dalo malo grupa koje su proizvode okupljale po jeziku i zemlji porekla, a ne po
+vrsti, pa su kategorije premeštene u prostor vrste proizvoda (poglavlje~\ref{sec:kategorije}). Treća je bila da se
+profil korisnika predstavi jednim prosečnim vektorom istorije. Takav profil nije dao značajno poboljšanje, a kvario
+je preporuke kada je skenirani proizvod van uobičajenih interesovanja, pa je zamenjen profilom sa više interesovanja,
+u kome se koristi samo interesovanje najbliže upitu (poglavlje~\ref{sec:personalizacija}). Isto merenje odbacilo je i
+smanjenje dimenzije vektora pomoću PCA, jer je sa manje dimenzija znatno opadalo slaganje sa listom najbližih
+proizvoda iz punog prostora, pa se PCA koristi samo za mapu.
+
+Kada su parametri bili izabrani, \textit{pipeline} je prenet u Javu i proveren testovima usklađenosti sa Python
+implementacijom, a server je dobio i upite ka \textit{online} servisima za proizvode van kataloga. Prva provera celog
+sistema na telefonu otkrila je nedostatak koji nijedna mera nije pokazala, jer se ista roba u različitim pakovanjima
+više puta pojavljivala među preporukama. Iz tog nalaza nastalo je sažimanje varijanti, posle čega je pravilo izbora
+za diversifikaciju ponovo pokrenuto. Faza je završena aplikacijom sa ekranima za skeniranje, proizvod, analitiku i
+istoriju, što je činilo prvi potpuni MVP.
+
+\subsubsection{Dorade nastale iz upotrebe}
+
+Sledeće dorade nastale su korišćenjem MVP-a, a svaka je takođe prošla isti postupak, eksperiment sa unapred
+postavljenim pravilom pa ugradnja. Ručni unos barkoda dodat je za ambalažu koju kamera ne može da pročita, a pretraga
+po nazivu za slučaj kada proizvod nije pri ruci (slika~\ref{fig:app-razvoj}). Pretraga je dobila prag ispod kog
+odgovara da nema rezultata, jer bez njega i besmislen upit vraća deset najsličnijih, a time i besmislenih, proizvoda.
+Objašnjenja preporuka dodata su tako da budu verna samom \textit{pipeline}-u. Razlog „zato što ste pregledali X“
+prikazuje se samo ako bi ta preporuka bez profila zaista ispala iz liste, a eksperiment je potvrdio da je imenovani
+proizvod stvarni uzrok mnogo češće od nekog drugog pregledanog proizvoda (poglavlje~\ref{sec:objasnjenja}).
+Na kraju su dodate ocene sviđa mi se i ne sviđa mi se. Razmatrano je i da nesviđanje potiskuje slične proizvode, ali
+je to smanjivalo relevantnost, pa nesviđanje samo sakriva taj proizvod. Za proizvode koje nijedan izvor ne poznaje,
+aplikacija nudi vezu ka obrascu za dodavanje proizvoda u Open Food Facts, čime se slepa ulica pretvara u doprinos
+otvorenoj bazi.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}{0.25\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-preporuke.png}
+    \caption{Preporuke i razlozi}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.25\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-pretraga.png}
+    \caption{Pretraga po nazivu}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.25\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-mapa.png}
+    \caption{Mapa sa 150 kategorija}
+  \end{subfigure}
+  \caption{Ekrani aplikacije nastali u dorađivanju MVP-a.}
+  \label{fig:app-razvoj}
+\end{figure}
+
+\subsubsection{Skaliranje}
+
+Poslednja faza povećala je katalog sa 10\,000 na 40\,000 proizvoda i dodala četvrti izvor, Open Products Facts, sa
+opštom robom kao što su kućne potrepštine, elektronika i igračke. Svi eksperimenti ponovljeni su na novom katalogu
+sa nepromenjenim pravilima izbora. Na većem katalogu sve mere kvaliteta kategorija i dalje su rasle na gornjoj
+granici ispitivanog opsega, a proizvodi opšte robe bili su smešteni u istu kategoriju sa pelenama, pa je opseg proširen
+i izabrano je 150 kategorija (slika~\ref{fig:k-izbor}). Ponovljeni eksperiment za personalizaciju izabrao je i
+opadanje težine starijih pregleda, koje je zatim ugrađeno u server. Zatim je uvedena vektorska baza kao prvi korak
+pretraživanja, sa podešavanjima izabranim tako da preporuke ostanu gotovo iste kao kod egzaktne pretrage.
+
+Pregledom kategorija pronađena je i greška u podacima, jer je za nekoliko stotina proizvoda kategorija bila naziv
+izvorne baze (na primer „Open Beauty Facts“) umesto vrste proizvoda. Posle ispravke, svi eksperimenti ponovljeni su još
+jednom. Hibridna sličnost se poboljšala, a personalizacija je izgubila statističku značajnost
+(tabela~\ref{tab:rezultati}). Taj rezultat prijavljen je kakav jeste, bez naknadnog menjanja pravila da bi kriterijum
+bio ispunjen.
+
+\subsubsection{Principi rada}
+
+Kroz sve faze važilo je nekoliko pravila. Pravilo izbora parametra postavljeno je pre eksperimenta, a rezultat je
+prihvaćen i kada nije bio povoljan. Svaka izmena podataka povlačila je ponavljanje svih eksperimenata i novi
+verzionisan paket artefakata, pa server uvek radi sa proverenim parametrima. Svaka funkcija proverena je i na
+stvarnom telefonu, jer se deo problema, poput duplikata u preporukama, vidi tek u upotrebi. Rezultat ovakvog rada je
+sistem čiji je svaki parametar obrazložen merenjem, uz jasno navedena ograničenja tamo gde merenje nije bilo dovoljno.
 
 \subsection{Prezentacije MVP-a}
 MVP nije prezentovan nastavniku ni drugim timovima, i takve prezentacije nisu planirane.

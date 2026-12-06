@@ -21,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-014/S3: Izveštaj 3 revised with the user's terms (*export*, *online* servisi, TF-IDF na nivou slogova), equations (attention, mean pooling, TF-IDF weight, spherical k-means, silhouette) and figures (transformer block, k selection); ≈ 8 pages, report 30 pages incl. old stubs of 4–5. CNN headings carry a yellow `\cnnhl` marker (remove in the final pass). Waiting for the user's review. Title page done (user-chosen teal "barcode → meaning" picture and a new ASAP logo, `ml/report_title.py`). Later (user): use the logo as the Android launcher icon. Next: compact, then T-014 S4 (Izveštaj 4) per the S4 plan in PLANS.md; keep subsection 4.2.
+T-014/S3: Izveštaj 3 revised with the user's terms (*export*, *online* servisi, TF-IDF na nivou slogova), equations (attention, mean pooling, TF-IDF weight, spherical k-means, silhouette) and figures (transformer block, k selection); ≈ 8 pages, report 30 pages incl. old stubs of 4–5. CNN headings carry a yellow `\cnnhl` marker (remove in the final pass). Waiting for the user's review. Title page done (user-chosen teal "barcode → meaning" picture and a new ASAP logo, `ml/report_title.py`). Later (user): use the logo as the Android launcher icon. T-014/S4: Izveštaj 4 drafted (timeline figure, five phases with the decisions measurements changed, three app screenshots, 4.2 kept); report 32 pages. Waiting for the user's review; next after approval: S5 (Izveštaj 5, ≈ 4 pages, so the total stays ≤ 35).
 
 ## Environment notes
 
