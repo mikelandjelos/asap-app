@@ -4,44 +4,44 @@
 
 Kupac u marketu ili drogeriji svakodnevno donosi mnogo malih odluka o proizvodima koje drži u ruci, a informacije koje mu
 za to trebaju retko su mu lako dostupne. Projekat ASAP polazi od te svakodnevne situacije. Problemi koje rešava opisani su u
-nastavku, a svakom je dodeljena oznaka (P1--P7) na koju se pozivaju naredni odeljci.
+nastavku, a svakom je dodeljena oznaka (P1--P7) na koju se pozivaju naredna poglavlja.
 
-\textbf{Nepoznat proizvod u ruci (P1).} Police prodavnica u Srbiji i regionu pune su uvoznih proizvoda čija je deklaracija na
-stranom jeziku: nemačkom, italijanskom, poljskom, turskom... Kupac neretko ne može sa sigurnošću da kaže ni šta je
+Prvi problem je proizvod koji kupac drži u ruci, a o kojem ne zna dovoljno (P1). Police prodavnica u Srbiji i regionu pune su uvoznih proizvoda čija je deklaracija na
+stranom jeziku, na primer nemačkom, italijanskom, poljskom ili turskom. Kupac neretko ne može sa sigurnošću da kaže ni šta je
 proizvod, ni kom brendu pripada, ni u koju vrstu proizvoda spada. Isto važi i za domaće proizvode koje kupac prvi put
 vidi. Jedina pouzdana veza između proizvoda u ruci i podataka o njemu jeste barkod (EAN ili UPC), ali sam broj, enkodiran u barkodu, čoveku ne
 govori ništa.
 
-\textbf{Potraga za uporedivim alternativama (P2).} Kada kupac zna šta drži, sledeće pitanje je šta još postoji, tj. sličan
+Drugi problem je potraga za uporedivim alternativama (P2). Kada kupac zna šta drži, sledeće pitanje je šta još postoji, tj. sličan
 proizvod drugog brenda, druga varijanta iste vrste proizvoda ili nešto srodno što do sada nije probao, odnosno dostupna \textbf{ponuda}. Pretraga po
 tačnom nazivu tu ne pomaže, jer se slični proizvodi često različito zovu, posebno ako su im imena na različitim jezicima i sa različitim oznakama
 pakovanja. Naivno poređenje sa svim proizvodima, s druge strane, daje listu koja se sastoji od proizvoda potpuno istih ili samo u različitom
 pakovanju, tj. gotovo identičnih, pa kupac ne dobija stvaran pregled ponude.
 
-\textbf{Postojeće aplikacije rešavaju druge probleme (P3).} Aplikacije za skeniranje proizvoda, kao što su zvanična Open
+Treći problem je to što postojeće aplikacije rešavaju druga pitanja (P3). Aplikacije za skeniranje proizvoda, kao što su zvanična Open
 Food Facts aplikacija\footnote{\url{https://world.openfoodfacts.org/open-food-facts-mobile-app}} ili
-Yuka\footnote{\url{https://yuka.io/en/}}, usmerene su na ocenu sastava: nutritivnu ocenu, aditive i stepen prerade. One odgovaraju
+Yuka\footnote{\url{https://yuka.io/en/}}, usmerene su na ocenu sastava, odnosno na nutritivnu ocenu, aditive i stepen prerade. One odgovaraju
 na pitanje \enquote{da li je ovaj proizvod dobar}, ali ne i na pitanje \enquote{šta je slično ovome}, i uglavnom su
 ograničene na hranu i kozmetiku. Aplikacije trgovinskih lanaca nude pretragu i preporuke, ali samo za asortiman jednog
 lanca, uz obavezan korisnički nalog i sa ciljem da se proda sopstvena ponuda.
 
-\textbf{Privatnost istorije kupovine (P4).} Lične preporuke po pravilu zahtevaju da servis pamti šta je korisnik gledao
+Četvrti problem tiče se privatnosti istorije kupovine (P4). Lične preporuke po pravilu zahtevaju da servis pamti šta je korisnik gledao
 i kupovao. Kod aplikacija lanaca i programa lojalnosti ta istorija se čuva na serveru, vezana je za identitet korisnika i
 koristi se i u marketinške svrhe. Mnogi kupci zato odbijaju personalizaciju, iako bi im ona bila korisna.
 
-\textbf{Hladan start i netransparentne preporuke (P5).} Sistem koji tek upoznaje korisnika nema istoriju na koju bi se
+Peti problem čine hladan start i netransparentne preporuke (P5). Sistem koji tek upoznaje korisnika nema istoriju na koju bi se
 oslonio, pa lične preporuke od prvog skeniranja nisu moguće. Kada istorija postoji, korisnici retko imaju jedno
 interesovanje, ista osoba kupuje hranu za psa, kremu za lice i kafu. Preporuke koje ta interesovanja mešaju ili koje ne
 objašnjavaju zašto se nešto preporučuje deluju nasumično i brzo gube poverenje korisnika.
 
-\textbf{Rasuti i nepotpuni podaci o proizvodima (P6).} Ne postoji jedna potpuna baza proizvoda. Otvorene baze porodice
+Šesti problem su rasuti i nepotpuni podaci o proizvodima (P6), jer ne postoji jedna potpuna baza proizvoda. Otvorene baze porodice
 Open Food Facts \cite{off} pokrivaju hranu, kozmetiku, hranu za ljubimce i opšte proizvode, ali zapisi su često
 nepotpuni (bez brenda, kategorije ili slike), a mnogih proizvoda u njima nema. Komercijalni servisi za barkodove imaju
 drugačiju pokrivenost, ograničen broj upita i strožije uslove korišćenja. Aplikacija koja se oslanja na samo jedan izvor
-ili koja popunjava praznine nagađanjem daje kupcu netačne podatke; aplikacija koja ne razlikuje \enquote{proizvod ne
+ili koja popunjava praznine nagađanjem daje kupcu netačne podatke. Aplikacija koja ne razlikuje \enquote{proizvod ne
 postoji} od \enquote{servis trenutno ne radi} navodi ga na pogrešan zaključak.
 
-\textbf{Pouzdano čitanje barkoda (P7).} Barkodovi u prodavnici su na zakrivljenoj ambalaži, pod odsjajem, pod uglom i pri
+Sedmi problem je pouzdano čitanje barkoda (P7). Barkodovi u prodavnici su na zakrivljenoj ambalaži, pod odsjajem, pod uglom i pri
 slabom osvetljenju. Čitač mora da radi brzo i bez slanja slike kamere na server, a kada čitanje ne uspe, kupac mora da
 ima drugi način da dođe do proizvoda, da ukuca cifre ili potraži proizvod po nazivu.
 
@@ -59,13 +59,12 @@ proizvoda, uz pomoć višejezičnog jezičkog modela i leksičke sličnosti nazi
 vrsta proizvoda, za hranu, kozmetiku, hranu za ljubimce i opšte proizvode podjednako (P3). Isti proizvod u drugom
 pakovanju se ne ponavlja, a preporuke se namerno razlikuju međusobno. Posle tri različita pregledana proizvoda preporuke
 postaju lične (\enquote{For you}), prate više odvojenih interesovanja korisnika, novijim pregledima daju veću težinu i
-uvažavaju ocene \enquote{sviđa mi se / ne sviđa mi se}. Svaka preporuka nosi jedan kratak i veran razlog, na primer
+uvažavaju ocene \enquote{sviđa mi se / ne sviđa mi se}. Svaka preporuka nosi jedan kratak i verodostojan razlog, na primer
 \enquote{Because you viewed X} (P5). Ekran \enquote{Analytics} prikazuje 2D mapu kategorija proizvoda, dobijenu projekcijom latentnog prostora na 2D prostor pomoću algoritma redukcije dimenzionalnosti, i prikazuje se položaj korisnika
-na njoj (određen kao centroid svih dosadašnjih aktivnosti, odnosno skeniranja/pretraga).
+na njoj (određen kao centroid svih dosadašnjih aktivnosti, odnosno pregledanih proizvoda).
 
-Aplikacija ne zahteva korisnički nalog. Istorija pregleda i ocena ostaje na telefonu i briše se jednim dodirom, a server je dobija
-samo kao deo pojedinačnog upita i ništa ne pamti (P4). Nepoznat proizvod kupac može da doda u Open Food Facts direktno
-iz aplikacije, čime pomaže sledećem kupcu, i bilo kom korisniku ovih otvorenih baza podataka (P6). Planirani CNN čitač barkoda na telefonu (odeljak~\ref{sec:cnn}) treba
+Aplikacija ne zahteva korisnički nalog, te istorija pregleda i ocena ostaju na telefonu i brišu se jednim klikom, a server dobija informacije
+samo kao deo pojedinačnog upita i ništa ne pamti (P4). U slučaju nepoznatog proizvoda aplikacija nudi opciju otvaranja forme za podnošenje zahteva  dodavanja datog proizvoda u Open Food Facts bazu podataka, čime pomaže sledećem kupcu, i bilo kom korisniku ovih otvorenih baza podataka (P6). Planirani CNN čitač barkoda na telefonu (odeljak~\ref{sec:cnn}) treba
 da zameni opšti čitač i da čitanje učini nezavisnim od spoljnih biblioteka (P7). Interfejs aplikacije je na engleskom
 jeziku.
 
@@ -73,46 +72,46 @@ jeziku.
 
 \subsubsection*{Korisnici}
 
-\textbf{Kupci u marketima i drogerijama u Srbiji i regionu.} Osnovnu grupu čine kupci koji u prodavnici žele brzo da
+Osnovnu grupu korisnika čine kupci u marketima i drogerijama u Srbiji i regionu, koji u prodavnici žele brzo da
 prepoznaju proizvod i da vide slične proizvode drugih brendova. Katalog daje prednost proizvodima koji se prodaju u
 Srbiji i okolnim zemljama, a jezički model razume nazive na više jezika, pa aplikacija daje smislen odgovor i za domaći
 proizvod i za uvozni proizvod sa deklaracijom na stranom jeziku. Za ovu grupu najvažniji su brzina i jasnoća, od
 skeniranja do prikaza proizvoda i preporuka prolazi svega nekoliko sekundi.
 
-\textbf{Kupci koji istražuju novu vrstu proizvoda.} Druga grupa su kupci koji prvi put biraju određenu vrstu proizvoda,
+Drugu grupu čine kupci koji istražuju novu vrstu proizvoda, odnosno oni koji prvi put biraju određenu vrstu proizvoda,
 na primer novu hranu za ljubimca, biljni napitak ili kozmetički proizvod, i žele nepristrasan pregled onoga što postoji.
 Za njih su važne raznovrsne preporuke, mapa kategorija koja pokazuje gde se proizvod nalazi u odnosu na ostatak
 ponude i nezavisnost od asortimana i reklama jednog trgovinskog lanca.
 
-\textbf{Korisnici kojima je privatnost važna.} Treća grupa su korisnici koji žele lične preporuke, ali ne žele da
+Treću grupu čine korisnici kojima je privatnost važna, odnosno oni koji žele lične preporuke, ali ne žele da
 otvaraju nalog niti da njihova istorija kupovine bude sačuvana na tuđem serveru. ASAP je namenjen upravo njima, ne
 postoji nalog, istorija se čuva samo na telefonu, a korisnik je u svakom trenutku može obrisati.
 
-\textbf{Zajednica otvorenih podataka.} Četvrtu grupu čine korisnici i saradnici projekta Open Food Facts. Kada
+Četvrtu grupu čini zajednica otvorenih podataka, odnosno korisnici i saradnici projekta Open Food Facts. Kada
 aplikacija ne prepozna proizvod, nudi da se on doda u otvorenu bazu, pa svako neuspešno skeniranje postaje prilika da
 se baza dopuni. Projekat zauzvrat koristi otvorene podatke uz poštovanje licenci i jasno navođenje izvora.
 
 \subsubsection*{Glavne konkurentske prednosti}
 
-\textbf{Preporuke po značenju, a ne po tačnom nazivu.} Za razliku od aplikacija koje ocenjuju sastav proizvoda, ASAP
-odgovara na pitanje \enquote{šta je slično ovome}. Proizvodi se porede po značenju opisa, uz pomoć višejezičnog modela,
+Prva prednost je to što ASAP preporučuje proizvode po značenju, a ne po tačnom nazivu. Za razliku od aplikacija koje
+ocenjuju sastav proizvoda, ASAP odgovara na pitanje \enquote{šta je slično ovome}. Proizvodi se porede po značenju opisa, uz pomoć višejezičnog modela,
 i po sličnosti naziva na nivou karaktera. Zato preporuke funkcionišu i kada se proizvodi zovu različito ili su opisani
 na različitim jezicima, i to za sve četiri vrste proizvoda iz otvorenih baza, a ne samo za hranu.
 
-\textbf{Raznovrsne preporuke bez ponavljanja.} Spisak sličnih proizvoda ne sadrži isti proizvod u drugom pakovanju niti
+Druga prednost su raznovrsne preporuke bez ponavljanja. Spisak sličnih proizvoda ne sadrži isti proizvod u drugom pakovanju niti
 niz gotovo identičnih stavki. Postupak diversifikacije namerno uvodi i srodne proizvode iz susednih kategorija, pa
 deset preporuka zaista daje pregled ponude, uz mali i unapred ograničen gubitak relevantnosti.
 
-\textbf{Lične preporuke koje se mogu objasniti.} Personalizacija prati više odvojenih interesovanja korisnika umesto
+Treća prednost su lične preporuke koje se mogu objasniti. Personalizacija prati više odvojenih interesovanja korisnika umesto
 jednog proseka, a ocene \enquote{sviđa mi se / ne sviđa mi se} odmah menjaju sledeće preporuke. Svaka preporuka nosi
 jedan razlog koji proizlazi iz samog postupka rangiranja, a ne naknadno smišljen tekst, pa korisnik može da proveri
 zašto mu je nešto preporučeno.
 
-\textbf{Privatnost bez kompromisa.} Aplikacije trgovinskih lanaca vezane su za jednu prodavnicu i nalog. ASAP nema nalog
+Četvrta prednost je privatnost bez kompromisa. Aplikacije trgovinskih lanaca vezane su za jednu prodavnicu i nalog. ASAP nema nalog
 ni korisničku bazu na serveru, telefon uz svaki upit šalje samo najnoviji deo istorije, server ga koristi za taj jedan
 odgovor i odmah zaboravlja. Personalizacija time ne zahteva da korisnik ikome poveri svoje navike.
 
-\textbf{Otvoreni podaci i nezavisnost od prodavca.} Katalog i slike potiču iz otvorenih baza sa jasnim licencama (ODbL
+Peta prednost su otvoreni podaci i nezavisnost od prodavca. Katalog i slike potiču iz otvorenih baza sa jasnim licencama (ODbL
 za podatke, CC~BY-SA za slike), a izvor svakog podatka prikazuje se u aplikaciji. Preporuke ne zavise od asortimana ni
 komercijalnih interesa jednog lanca, a nepoznati proizvodi mogu se vratiti zajednici.
 
@@ -123,7 +122,7 @@ Konkretne tehnologije su samo imenovane, a njihov izbor i detalji opisani su u I
 
 \subsubsection{Šta korisnik može da uradi}
 
-Slika~\ref{fig:use-cases} i tabela~\ref{tab:use-cases} daju pregled slučajeva korišćenja. Centralni tok počinje
+Slika~\ref{fig:use-cases} i Tabela~\ref{tab:use-cases} daju pregled slučajeva korišćenja. Centralni tok počinje
 skeniranjem, ručnim unosom barkoda ili pretragom po nazivu, nastavlja se prikazom proizvoda i preporuka, a završava
 se ocenom preporuke ili otvaranjem nekog od preporučenih proizvoda, čime počinje novi krug. Ekran \enquote{Analytics} i
 istorija su pomoćni tokovi koji korisniku pokazuju šta aplikacija o njemu \enquote{zna}. Podaci postoje samo na njegovom
@@ -183,7 +182,7 @@ nivou arhitekture, a ne obećanjem. Server ne može da otkrije ili zloupotrebi i
 personalizacija i dalje radi na serveru, gde su katalog i model, jer telefon šalje kontekst uz upit. Drugo, teški
 računski koraci (izbor kataloga, vektori za desetine hiljada proizvoda, klasterizacija, izbor parametara) rade se
 periodično, kontrolisano i proverljivo van \textit{runtime}-a aplikacije, a ne pri svakom upitu, pa odgovor servera traje nekoliko desetina milisekundi. Treće,
-backend izvršava model u Javi, bez Python-a u produkciji, što zadržava jedan servis umesto dva; cena te odluke je
+backend izvršava model u Javi, bez Python-a u produkciji, što zadržava jedan servis umesto dva. Cena te odluke je
 obavezna provera da Java daje iste rezultate kao Python (odeljak~\ref{sec:offline}).
 
 Proizvod i preporuke su u odgovoru dva odvojena ishoda. Ako preporuke iz bilo kog razloga ne uspeju, podaci o
@@ -195,7 +194,7 @@ prepoznatom proizvodu ostaju vidljivi, jer je za kupca prepoznavanje proizvoda (
 
 Slika~\ref{fig:tok} prikazuje ceo tok jednog upita. Aplikacija dobija barkod skeniranjem ili ručnim unosom, ili dobija tekst
 pretrage, pročita najnovije događaje iz lokalne istorije i šalje upit backend-u. Za barkod backend najpre razrešava
-proizvod, a zatim, ako je proizvod poznat, računa preporuke; za tekst odmah traži odgovarajuće proizvode. Odgovor
+proizvod, a zatim, ako je proizvod poznat, računa preporuke, dok za tekst odmah traži odgovarajuće proizvode. Odgovor
 sadrži proizvod, poseban ishod preporuka sa objašnjenjima i koordinate za mapu. Tek kada korisnik zaista otvori
 proizvod, aplikacija upisuje pregled u lokalnu istoriju, a ocene preporuka upisuje odmah po dodiru. Svaki neuspeh ima
 svoje stanje u interfejsu, tj. nedostupan server i nedostupni izvori podataka nude ponovni pokušaj, a nepoznat proizvod
@@ -228,7 +227,7 @@ namerno ne vraća rezultate, opisano je u odeljku~\ref{sec:pretraga}.
 
 Duboko učenje za čitanje barkoda je jedna od tehnologija na kojima se projekat zasniva (Izveštaj~1), a sopstveni čitač
 je planirani deo rešenja. Opšti čitač je privremeno rešenje koje je omogućilo da se ostatak sistema razvije i proveri
-od početka do kraja; zamena treba da donese čitač čije ponašanje je izmereno i pod kontrolom projekta.
+od početka do kraja, a zamena treba da donese čitač čije ponašanje je izmereno i pod kontrolom projekta.
 
 Planirani čitač radi u dva koraka na samom telefonu. Konvoluciona neuronska mreža (CNN), izvršavana pomoću TensorFlow
 Lite-a, pronalazi barkod u kadru kamere, odnosno određuje oblast slike u kojoj se nalazi. Ta oblast se zatim predaje
@@ -256,7 +255,7 @@ poznati naziv, brend i kategorija. Podaci se spajaju \textbf{polje po polje}, za
 vrednost po prioritetu izvora, a izvor svakog polja se pamti i prikazuje. Ovo rešava problem rasutih podataka (P6), odnosno
 jedan izvor može dati naziv i sliku, a drugi brend, itd. Vrednosti iz različitih izvora se nikada ne mešaju u jednu, a polje
 koje nijedan izvor ne daje ostaje prazno. Prema uslovima korišćenja, rezultati Open Food Facts-a se kratko keširaju, a
-rezultati UPCitemdb-a se ne čuvaju i podležu dnevnoj kvoti korisničkog API-ja ovog servisa. izvor koji uzastopno ne odgovara privremeno se preskače.
+rezultati UPCitemdb-a se ne čuvaju i podležu dnevnoj kvoti korisničkog API-ja ovog servisa. Izvor koji uzastopno ne odgovara privremeno se preskače.
 Proizvod razrešen na ovaj način dobija preporuke kao i proizvod koji je u katalogu -- njegov opis se pretvara u vektor istim modelom u trenutku
 upita.
 
@@ -269,7 +268,7 @@ U ovom slučaju aplikacija nudi ponovni pokušaj. Razlikovanje poslednja dva sta
 Barkodovi sa prefiksima 200--299 su interni kodovi prodavnice (na primer za voće ili meso) i nemaju značenje van
 lanca koji ih je dodelio. Oni se nikada ne šalju spoljnim servisima, traže se samo u sopstvenom katalogu, a ako ih
 tamo nema, proizvod je nepoznat i ne nudi se dodavanje u Open Food Facts. Tako se izbegavaju i pogrešni pogoci i
-nepotrebno dodavanje podataka.
+nepotrebno curenje podataka.
 
 \subsubsection{Predstavljanje proizvoda po značenju}
 
@@ -320,7 +319,7 @@ korisnik pregledao dovoljno proizvoda, između koraka kandidata i diversifikacij
 
 \subsubsection{Vektorska baza kao prva faza pretrage}
 
-Linearna pretraga, odnosno poređenje upita sa svakim drugim proizvodom u katalogu je semantički tačna metoda, ali njena cena raste linearno sa veličinom kataloga. Da bi
+Linearna pretraga, odnosno poređenje upita sa svakim drugim proizvodom u katalogu je egzaktna metoda, ali njena cena raste linearno sa veličinom kataloga. Da bi
 katalog mogao da raste bez usporavanja odgovora, prvi korak pretrage prepušten je vektorskoj bazi (PostgreSQL sa
 proširenjem \texttt{pgvector}). Ona pomoću HNSW indeksa \cite{hnsw} brzo, ali približno, vraća ograničen broj najbližih
 proizvoda po semantičkom vektoru. Ovom skupu dodaju se i proizvodi koji su najbliži po drugoj metodi, TF-IDF-u, jer bi se
@@ -360,119 +359,120 @@ mehurića na ekranu telefona ne bi bilo čitljivo, pa mapa podrazumevano prikazu
 najaktivniji i deset najvećih kategorija, uz istoriju i poslednji skenirani proizvod. Ipak, postoji \textit{switch} \enquote{Show all}, čijim se uključivanjem
 prikazuju sve kategorije kao male tačke. Uz mapu, ekran prikazuje
 najčešće kategorije korisnika, izvore podataka i aktivnost u poslednjih 14 dana. PCA je razmatrana i za smanjenje
-dimenzije vektora u pretrazi, ali to nije usvojeno, jer je smanjenje primetno menjalo liste najbližih proizvoda, što je i objašnjeno malim udelom varijanse koje bivaju enkodirane sa PC1 i PC2.
+dimenzije vektora u pretrazi, ali to nije usvojeno, jer je smanjenje primetno menjalo liste najbližih proizvoda, što je i objašnjeno malim udelom varijanse koji obuhvataju PC1 i PC2.
 
 \subsubsection{Personalizacija}
 \label{sec:personalizacija}
 
-Personalizacija rešava problem preporuka koje ne poznaju korisnika (P5), uz poštovanje privatnosti (P4): sve što je za
-nju potrebno telefon šalje uz upit, a server iz toga gradi profil samo za taj jedan odgovor.
+Personalizacija rešava problem preporuka koje ne poznaju korisnika (P5), uz poštovanje privatnosti (P4). Sve što je
+za nju potrebno telefon šalje uz upit, a server iz toga gradi profil samo za taj jedan odgovor i zatim ga zaboravlja.
 
-\textbf{Hladan start.} Dok korisnik nije pregledao bar tri različita proizvoda iz kataloga, preporuke su opšte
-(\enquote{Similar products}) i zavise samo od proizvoda iz upita. Prag postoji zato što profil od jednog ili dva
-proizvoda nije pouzdan i samo bi skretao preporuke u nasumičnom pravcu. Aplikacija stanje jasno prikazuje: korisnik zna
-da li gleda opšte ili lične preporuke. Proizvodi razrešeni uživo ne ulaze u profil, jer server, koji ništa ne
-čuva, za njih nema unapred izračunate vektore.
+Dok korisnik nije pregledao bar tri različita proizvoda iz kataloga, preporuke su opšte (\enquote{Similar products}) i
+zavise samo od proizvoda iz upita. Ovaj \textbf{hladan start} postoji zato što profil od jednog ili dva proizvoda nije
+pouzdan i samo bi skretao preporuke u nasumičnom pravcu. Aplikacija jasno prikazuje u kom je stanju, pa korisnik uvek
+zna da li gleda opšte ili lične preporuke. Proizvodi pronađeni \textit{real-time} upitom ka spoljnim servisima ne ulaze
+u profil, jer server, koji ništa ne čuva, za njih nema unapred izračunate vektore.
 
-\textbf{Profil sa više interesovanja.} Prvobitna ideja (Izveštaj~1) bila je da se korisnik predstavi jednim
-centroidom, prosekom vektora pregledanih proizvoda. To ne odgovara stvarnom ponašanju: korisnik koji gleda hranu za
-mačke i kremu za lice ima centroid negde između, u delu prostora koji ne odgovara nijednom njegovom interesovanju.
-Merenja su to potvrdila: jedan centroid nije značajno popravio preporuke, a kvarilo ih je skeniranje van uobičajenih
-interesovanja. Zato se istorija deli po kategorijama proizvoda i za svaku se računa poseban centroid
-(interesovanje). Za dati upit koristi se samo interesovanje najbliže proizvodu iz upita, pa skeniranje hrane za
-ljubimce koristi interesovanje za hranu za ljubimce, a ne prosek svega. Konačni skor kandidata je kombinacija
-sličnosti sa upitom i sličnosti sa izabranim interesovanjem, pri čemu sličnost sa upitom ima veću težinu: proizvod u
-ruci ostaje glavni kriterijum, a profil samo preuređuje kandidate u korist onoga što korisnik voli.
+Prvobitna ideja (Izveštaj~1) bila je da se korisnik predstavi jednim centroidom, odnosno prosekom vektora pregledanih
+proizvoda. Takav profil, međutim, ne odgovara stvarnom ponašanju kupca. Korisnik koji gleda hranu za mačke i kremu za
+lice dobija centroid negde između, u delu prostora koji ne odgovara nijednom njegovom interesovanju. Zato se koristi
+\textbf{profil sa više interesovanja}, gde se istorija deli po kategorijama proizvoda i za svaku kategoriju računa
+poseban centroid. Za dati upit koristi se samo interesovanje najbliže proizvodu iz upita, pa skeniranje hrane za
+ljubimce oslanja na interesovanje za hranu za ljubimce, a ne na prosek svega što je korisnik gledao. Ovaj pristup je u
+eksperimentima dao bolje rezultate od jednog centroida na skupu za podešavanje, pa je on i izabran. Konačni skor
+kandidata je kombinacija sličnosti sa upitom i sličnosti sa izabranim interesovanjem, pri čemu sličnost sa upitom ima
+veću težinu. Proizvod u ruci tako ostaje glavni kriterijum, a profil samo preuređuje kandidate u korist onoga što
+korisnik voli.
 
-\textbf{Novije je važnije.} Pregledi u profilu imaju težinu koja opada sa starošću, tako da je posle nekoliko novijih
-pregleda težina starog pregleda prepolovljena. Interesovanja se menjaju, a nedavni pregledi bolje opisuju trenutnu
-kupovinu. Telefon šalje ograničen broj najnovijih događaja, što ograničava i veličinu upita i ono što server vidi.
+Pregledi u profilu nemaju jednaku težinu. Težina pregleda opada sa njegovom starošću, tako da se posle tri novija
+pregleda prepolovi. Interesovanja kupca se menjaju, a nedavni pregledi bolje opisuju ono što on trenutno traži. Telefon
+pri tome šalje samo ograničen broj najnovijih događaja, čime je ograničena i veličina upita i količina podataka koju
+server uopšte vidi.
 
-\textbf{Ocene.} Proizvod označen sa \enquote{sviđa mi se} ulazi u profil sa većom težinom od običnog pregleda i računa
-se u prag od tri proizvoda. Proizvod označen sa \enquote{ne sviđa mi se} više se nikada ne preporučuje, ne računa se u
-prag, a proizvodi veoma slični njemu blago se potiskuju. Ponovni dodir uklanja ocenu. Ocene, kao i pregledi, postoje
-samo na telefonu.
+Ocene dodatno usmeravaju profil. Proizvod označen sa \enquote{sviđa mi se} ulazi u profil sa znatno većom težinom od
+običnog pregleda i računa se u prag od tri proizvoda. Proizvod označen sa \enquote{ne sviđa mi se} se više nikada ne
+preporučuje i ne računa se u prag. Eksperimenti su pokazali da dodatno potiskivanje proizvoda sličnih onome koji se
+korisniku ne sviđa ne popravlja preporuke, pa se ono ne primenjuje. Ponovni dodir uklanja ocenu, a ocene, kao i
+pregledi, postoje samo na telefonu.
 
 \subsubsection{Objašnjenja preporuka}
 \label{sec:objasnjenja}
 
 Svaka preporuka uz skeniran proizvod nosi tačno jedan kratak razlog, jer preporuka bez razloga deluje nasumično, a
-spisak više razloga korisnik ne čita (P5). Razlog nije naknadno smišljen tekst, već se izvodi iz samog postupka
-rangiranja; primenjuje se prvo pravilo koje važi:
-\begin{enumerate}
-  \item \enquote{Because you viewed X} -- preporuka je personalizovana i ne bi se našla na spisku da nije bilo profila;
-    X je pregledani proizvod najsličniji preporuci;
-  \item \enquote{Something different, for variety} -- proizvod nije među deset najboljih po skoru, već ga je uvela
-    diversifikacija;
-  \item \enquote{Same kind of product} -- proizvod je u istoj kategoriji kao proizvod iz upita;
-  \item \enquote{Similar to the scanned product} -- u svim ostalim slučajevima.
-\end{enumerate}
+spisak od više razloga korisnik ne bi ni čitao (P5). Razlog nije naknadno smišljen tekst, već se izvodi iz samog
+postupka rangiranja, proverom pravila određenim redom. Ako je preporuka personalizovana i ne bi se našla na spisku da
+nije bilo profila, razlog je \enquote{Because you viewed X}, gde je X pregledani proizvod najsličniji preporuci. Ako
+proizvod nije među deset najboljih po skoru, već ga je na spisak uvela diversifikacija, razlog je \enquote{Something
+different, for variety}. Proizvod iz iste kategorije kao proizvod iz upita dobija razlog \enquote{Same kind of
+product}, a u svim ostalim slučajevima prikazuje se \enquote{Similar to the scanned product}.
 
-Najvažniji zahtev je vernost: razlog mora da tvrdi samo ono što je stvarno uticalo na rangiranje. Zato se, na primer,
-\enquote{Because you viewed X} daje samo kada preporuka zaista nestaje bez profila, a vernost imenovanog proizvoda je
-proverena merenjem: uklanjanje proizvoda X iz istorije mnogo češće izbacuje preporuku sa spiska nego uklanjanje nekog
-drugog pregledanog proizvoda. Ograničenje je u tome što profil nastaje iz više proizvoda, a razlog imenuje samo jedan.
-Rezultati pretrage po nazivu nemaju razlog, jer je razlog u tom slučaju sam upit.
+Najvažniji zahtev je vernost, odnosno razlog sme da tvrdi samo ono što je zaista uticalo na rangiranje. Zato se
+\enquote{Because you viewed X} daje samo kada preporuka bez profila zaista nestaje sa spiska. Vernost imenovanog
+proizvoda proverena je i merenjem, tako što je proizvod X uklanjan iz istorije. Takvo uklanjanje znatno češće izbacuje
+preporuku sa spiska nego uklanjanje nekog drugog pregledanog proizvoda. Ograničenje ovog pristupa je to što profil
+nastaje iz više proizvoda, a razlog imenuje samo jedan. Rezultati pretrage po nazivu nemaju razlog, jer je razlog u
+tom slučaju sam upit.
 
 \subsubsection{Pretraga po nazivu}
 \label{sec:pretraga}
 
-Upisani tekst se normalizuje i predstavlja na isti način kao proizvod, istim modelom i istim karakterskim TF-IDF-om,
-pa se proizvodi traže hibridnom sličnošću, sa sažimanjem varijanti i diversifikacijom. Težina leksičkog dela je za
-tekstualne upite veća nego kod poređenja dva proizvoda, jer kratak upit često sadrži naziv brenda ili proizvoda koji
-treba pogoditi doslovno. Pretraga nije personalizovana: upit već izričito kaže šta korisnik traži.
+Upisani tekst se normalizuje i predstavlja na isti način kao proizvod, istim modelom i istim karakterskim TF-IDF-om.
+Proizvodi se zatim traže hibridnom sličnošću, uz sažimanje varijanti i diversifikaciju. Udeo leksičke sličnosti je za
+tekstualne upite veći nego kod poređenja dva proizvoda, jer kratak upit često sadrži naziv brenda ili proizvoda koji
+treba pogoditi doslovno. Pretraga nije personalizovana, jer upit već izričito kaže šta korisnik traži.
 
-Pretraga najbližih suseda uvek vraća neki rezultat, čak i za besmislen upit ili upit o proizvodu koga u katalogu nema.
-Prikazivanje deset nasumičnih proizvoda u tom slučaju bi korisnika navelo da poveruje da su to stvarni pogoci. Zato
-postoji \textbf{prag}: ako ni najbolji proizvod nije dovoljno sličan upitu, aplikacija prikazuje poruku \enquote{No
-close matches} umesto rezultata. Prag je izabran tako da zadrži veliku većinu stvarnih upita, a da odbije besmislene;
-na skupu za proveru nijedan besmislen upit nije prošao. Cena je to što se odbija i mali deo stvarnih upita, naročito
-onih na jeziku različitom od jezika naziva proizvoda u katalogu.
+Pretraga najbližih suseda uvek vraća neki rezultat, čak i za besmislen upit ili za proizvod koga u katalogu nema.
+Prikazivanje deset nasumičnih proizvoda u takvom slučaju navelo bi korisnika da poveruje da su to stvarni pogoci. Zato
+postoji \textbf{prag sličnosti}. Ako ni najbolji proizvod nije dovoljno sličan upitu, aplikacija umesto rezultata
+prikazuje poruku \enquote{No close matches}. Prag je određen eksperimentalno, tako da zadrži veliku većinu stvarnih
+upita i odbije besmislene, i na skupu za proveru nijedan besmislen upit nije prošao. Cena ovakvog izbora je to što se
+odbija i mali deo stvarnih upita, naročito onih na jeziku različitom od jezika naziva proizvoda u katalogu.
 
 \subsubsection{Povratna sprega}
 
-Rešenje ima dve petlje povratne sprege. Prva je \textbf{lična}: ocene \enquote{sviđa mi se / ne sviđa mi se} odmah
-menjaju profil korisnika i time već sledeći spisak preporuka (odeljak~\ref{sec:personalizacija}). Težina ocene i
-jačina potiskivanja proizvoda sličnih onima koji se ne sviđaju izabrane su u notebook-u, na isti način kao ostali
-parametri, uz proveru da ocene popravljaju preporuke, a da se proizvodi koji se korisniku ne sviđaju više ne
-prikazuju.
+Rešenje ima dve petlje povratne sprege. Prva je \textbf{lična}, jer ocene \enquote{sviđa mi se / ne sviđa mi se} odmah
+menjaju profil korisnika, a time i već sledeći spisak preporuka (odeljak~\ref{sec:personalizacija}). Težina ocena
+izabrana je eksperimentalno, na isti način kao ostali parametri, uz proveru da ocene zaista popravljaju preporuke i da
+se proizvodi koji se korisniku ne sviđaju više ne prikazuju.
 
-Druga petlja je \textbf{zajednička}: kada proizvod nije pronađen, aplikacija otvara obrazac za dodavanje proizvoda u
+Druga petlja je \textbf{zajednička}. Kada proizvod nije pronađen, aplikacija otvara obrazac za dodavanje proizvoda u
 Open Food Facts, sa već popunjenim barkodom. Sam unos i prijava obavljaju se na stranici Open Food Facts-a, bez
-posredovanja ASAP servera. Kada zajednica doda proizvod, živi upit ga pronalazi već pri sledećem skeniranju, pa svako
-neuspešno skeniranje može da popravi podatke za sve korisnike (P6). Ponovno izračunavanje kataloga i parametara iz
-novih izvoza podataka obavlja offline \textit{pipeline}.
+posredovanja ASAP servera. Kada zajednica doda proizvod, \textit{real-time} upit ga pronalazi već pri sledećem
+skeniranju, pa svako neuspešno skeniranje može da popravi podatke za sve korisnike (P6). Ponovno izračunavanje
+kataloga i parametara iz novih izvoza podataka obavlja offline \textit{pipeline}.
 
 \subsubsection{Privatnost}
 
-Privatnost (P4) je ugrađena u nekoliko odluka koje su već opisane, a ovde su sabrane. Aplikacija nema nalog i ne traži
-nikakve lične podatke. Istorija pregleda i ocena čuva se samo na telefonu, ograničena je na 50 najnovijih događaja ne
-starijih od 90 dana i briše se jednim dodirom, uz obaveštenje o privatnosti. Server dobija samo najnoviji deo istorije
-kao deo pojedinačnog upita, proverava ga kao nepouzdan ulaz i ne čuva ga. Interni kodovi prodavnice nikada ne napuštaju
-backend, a slika kamere nikada ne napušta telefon. Jedini izuzetak koji je svesno prihvaćen jesu slike proizvoda:
-telefon ih učitava direktno sa servera Open Food Facts-a, što tim serverima otkriva IP adresu uređaja. Alternativa,
-prosleđivanje slika preko backend-a, može se uvesti pri postavljanju sistema u produkciju.
+Privatnost (P4) je ugrađena u više odluka koje su već opisane, a ovde su sabrane na jednom mestu. Aplikacija nema
+korisnički nalog i ne traži nikakve lične podatke. Istorija pregleda i ocena čuva se samo na telefonu, ograničena je na
+50 najnovijih događaja ne starijih od 90 dana i briše se jednim dodirom, uz obaveštenje o privatnosti. Server dobija
+samo najnoviji deo istorije kao deo pojedinačnog upita, proverava ga kao nepouzdan ulaz i ne čuva ga. Interni kodovi
+prodavnice nikada ne napuštaju backend, a slika kamere nikada ne napušta telefon. Jedini svesno prihvaćen izuzetak su
+slike proizvoda, koje telefon učitava direktno sa servera Open Food Facts-a, čime tim serverima otkriva IP adresu
+uređaja. Alternativa, odnosno prosleđivanje slika preko backend-a, može se uvesti pri postavljanju sistema u
+produkciju.
 
 \subsubsection{Offline \textit{pipeline}: proverljivi parametri i usklađenost implementacija}
 \label{sec:offline}
 
-Svaka AI komponenta ima parametre: težinu hibridne sličnosti, broj kategorija, težinu personalizacije, brzinu
-zaboravljanja, parametar diversifikacije, prag pretrage, težinu ocena i broj kandidata iz vektorske baze. Ti parametri
-se ne podešavaju ručno dok rezultat ne izgleda dobro, već se biraju u notebook-ovima po pravilima koja su zapisana
-\textbf{pre pokretanja}: koje mere se računaju, na kom delu podataka se parametar bira, na kom se proverava i kada se
-izbor smatra uspešnim. Podaci se dele na deo za podešavanje i deo za proveru, razlike se izražavaju intervalima
-poverenja, a rezultat se prijavljuje i kada pravilo nije zadovoljeno. Ovakav postupak sprečava nesvesno
-prilagođavanje rezultata očekivanjima i čini tvrdnje u Izveštaju~4 proverljivim. Svi notebook-ovi koriste fiksno
-seme i istu biblioteku koja izvozi artefakte, pa je ono što je izmereno isto ono što se izvozi.
+Svaka AI komponenta ima svoje parametre, kao što su težina hibridne sličnosti, broj kategorija, težina
+personalizacije, brzina zaboravljanja starijih pregleda, parametar diversifikacije, prag pretrage, težina ocena i broj
+kandidata iz vektorske baze. Ti parametri se ne podešavaju ručno dok rezultat ne izgleda dobro, već se određuju
+eksperimentalno u notebook-ovima. Za svaki eksperiment unapred je određeno koje se mere računaju, na kom delu podataka
+se parametar bira, na kom se proverava i kada se izbor smatra uspešnim. Podaci se dele na deo za podešavanje i deo za
+proveru, razlike se izražavaju intervalima poverenja, a rezultat se prijavljuje i kada nije onakav kakav se očekivao.
+Na taj način se izbegava nesvesno prilagođavanje rezultata očekivanjima, a sve tvrdnje o kvalitetu sistema postaju
+proverljive. Svi notebook-ovi koriste fiksno seme i istu biblioteku koja izvozi artefakte, pa je ono što je izmereno
+upravo ono što se izvozi.
 
-Rezultat \textit{pipeline}-a je \textbf{verzionisan paket artefakata}: katalog, vektori, karakterski TF-IDF rečnik,
-centroidi kategorija sa nazivima, PCA projekcija, svi izabrani parametri i jezički model u ONNX formatu, uz kontrolne
-sume svih datoteka. Backend proverava kontrolne sume pri pokretanju i odbija da radi sa oštećenim ili neusklađenim
-paketom, a verzija paketa vraća se u svakom odgovoru. Tako se svaka preporuka može povezati sa tačnim stanjem modela iz
-kog je nastala.
+Rezultat \textit{pipeline}-a je \textbf{verzionisan paket artefakata} koji sadrži katalog, vektore, karakterski TF-IDF
+rečnik, centroide kategorija sa nazivima, PCA projekciju, sve izabrane parametre i jezički model u ONNX formatu, uz
+kontrolne sume svih datoteka. Backend proverava kontrolne sume pri pokretanju i odbija da radi sa oštećenim ili
+neusklađenim paketom, a verzija paketa vraća se u svakom odgovoru. Tako se svaka preporuka može povezati sa tačnim
+stanjem modela iz kog je nastala.
 
-Budući da backend ponovo implementira u Javi ono što je izmereno u Python-u, paket sadrži i \textbf{kontrolne primere}:
-očekivane izlaze Python implementacije za vektore, TF-IDF, pretragu, profile korisnika, diversifikaciju, kategorije,
-mapu, objašnjenja i pretragu po nazivu. Automatski testovi backend-a proveravaju da Java implementacija daje iste
-rezultate, u granicama numeričke tolerancije. Bez ove provere rezultati iz notebook-ova ne bi važili za sistem koji
-korisnik zaista koristi.
+Budući da backend u Javi ponovo implementira ono što je izmereno u Python-u, paket sadrži i \textbf{kontrolne
+primere}, odnosno očekivane izlaze Python implementacije za vektore, TF-IDF, pretragu, profile korisnika,
+diversifikaciju, kategorije, mapu, objašnjenja i pretragu po nazivu. Automatski testovi backend-a proveravaju da Java
+implementacija daje iste rezultate, u granicama numeričke tolerancije. Bez ove provere rezultati iz notebook-ova ne bi
+važili za sistem koji korisnik zaista koristi.
