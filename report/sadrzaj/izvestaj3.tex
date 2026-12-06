@@ -1,81 +1,309 @@
 \izvestaj{3}{Izbor tehnologija i skupova podataka}
 
-\subsection{Izbor tehnologija}
+Ovaj izveštaj opisuje tehnologije na kojima se rešenje zasniva i podatke nad kojima radi. Klasične softverske
+tehnologije opisane su sažeto, jer same po sebi ne čine inteligentni deo sistema. Veći deo izveštaja posvećen je
+tehnologijama veštačke inteligencije, skupu podataka i eksperimentima kojima su izabrani parametri iz Izveštaja~2.
 
-\textbf{Tehnologije:}
-\begin{itemize}
-  \item \textbf{Android aplikacija:} Java 17, XML prikazi i Material 3 komponente; Retrofit~3, Moshi i OkHttp~5 za
-    komunikaciju sa backend-om; Google Code Scanner (ML Kit) za čitanje barkoda do zamene CNN modelom. Ciljna verzija
-    Android 16 (API 36), najniža Android 6 (API 23).
-  \item \textbf{Backend:} Java 21 i Spring Boot~4.1 kao jedan modularni monolit sa REST API-jem (\texttt{/api/v2}); Maven.
-  \item \textbf{Vektorska baza:} PostgreSQL~17 sa proširenjem pgvector~0.8 (HNSW indeks), pokrenuta u Docker kontejneru.
-  \item \textbf{Offline ML \textit{pipeline}:} Python~3.13, Jupyter notebook-ovi, NumPy, pandas, scikit-learn, PyTorch (CPU),
-    sentence-transformers i ONNX.
-  \item \textbf{Dokumentacija:} PlantUML dijagrami i \LaTeX.
-\end{itemize}
+\subsection{Programska osnova sistema}
 
-\textbf{AI tehnologije:}
-\begin{itemize}
-  \item \textbf{Semantički vektori:} \textit{intfloat/multilingual-e5-small} \cite{e5} (384 dimenzije, više od 90 jezika),
-    izvezen u ONNX format; u backend-u se izvršava preko ONNX Runtime-a i DJL tokenizera, bez Python-a u produkciji.
-  \item \textbf{Leksička sličnost:} TF-IDF nad karakterskim n-gramima dužine 3--5 \cite{tfidf}, otporan na skraćenice,
-    pakovanja i nazive na različitim jezicima.
-  \item \textbf{Hibridna sličnost:} $r(q,x) = \alpha \cos_{\mathrm{e5}}(q,x) + (1-\alpha)\cos_{\mathrm{tfidf}}(q,x)$; težina
-    $\alpha$ bira se u notebook-u.
-  \item \textbf{Klasterizacija:} sferični k-means \cite{kmeans} nad vektorima tipa proizvoda (kategorije proizvoda), uz HDBSCAN
-    \cite{hdbscan} kao poređenje.
-  \item \textbf{Redukcija dimenzionalnosti:} PCA \cite{pca} za dvodimenzionalnu mapu kategorija.
-  \item \textbf{Diversifikacija:} Maximal Marginal Relevance (MMR) \cite{mmr}.
-  \item \textbf{Personalizacija:} profil sa više interesovanja (centroid po kategoriji), sa vremenskim opadanjem težine i
-    ocenama korisnika.
-  \item \textbf{Približna pretraga najbližih suseda:} HNSW \cite{hnsw} u pgvector-u kao prva faza pretrage.
-  \item \textbf{CNN čitač barkoda} (TensorFlow Lite na telefonu) -- planiran, odeljak~\ref{sec:cnn}.
-\end{itemize}
+Mobilna aplikacija razvijena je za Android, u Javi, sa klasičnim XML prikazima i komponentama Material 3. Android je
+izabran zato što je dominantna mobilna platforma u Srbiji i regionu, a Java zato što je ista na telefonu i na serveru, pa
+se modeli podataka i pravila validacije pišu jednim jezikom. Aplikacija komunicira sa serverom preko REST API-ja, a
+istoriju pregleda i ocena čuva u lokalnoj bazi na telefonu. Barkod se do zamene sopstvenim CNN čitačem čita
+gotovim Google Code Scanner modulom.
 
-Model \textit{multilingual-e5-small} izabran je u notebook-u 01 poređenjem sa modelom
-\textit{paraphrase-multilingual-MiniLM-L12-v2} i sa samim TF-IDF-om: e5 je bio bolji od MiniLM-a, a razlika prema
-karakterskom TF-IDF-u bila je mala (na prvom katalogu od 10\,000 proizvoda nije je ni bilo). Kombinacija oba bila je
-statistički značajno bolja od svakog pojedinačno, pa se u celom sistemu koristi hibridna sličnost (Izveštaj~4).
-Mali model (oko 450\,MB u ONNX formatu) omogućava enkodiranje jednog proizvoda za oko 10\,ms na procesoru, što je važno
-za proizvode koji nisu u katalogu i za tekstualne upite.
+Backend je jedna Spring Boot aplikacija u Javi 21, organizovana kao modularni monolit. Za sistem ove veličine to je
+najjednostavnija arhitektura koja i dalje jasno razdvaja odgovornosti (razrešavanje proizvoda, AI \textit{pipeline},
+API). Jezički model se na serveru izvršava pomoću ONNX Runtime-a, bez Python-a u produkciji, a vektorska baza je
+PostgreSQL sa proširenjem pgvector. Svi ovi alati su otvorenog koda i ne zahtevaju plaćene servise.
 
-Svi izbori parametara (težina $\alpha$, broj kategorija $k$, težina personalizacije, parametar MMR-a, prag za pretragu, težina
-ocena) donose se u notebook-ovima po pravilima koja su zapisana pre pokretanja; rezultati su dati u Izveštaju~4.
+Offline deo sistema pisan je u Python-u, jer su tamo dostupne biblioteke za jezičke modele, klasterizaciju i
+statističku analizu (PyTorch, sentence-transformers, scikit-learn, NumPy). Python se koristi samo za izračunavanje
+paketa artefakata i za eksperimente, a server samo učitava njihov rezultat.
+
+\subsection{Tehnologije veštačke inteligencije}
+
+\subsubsection{Višejezični jezički model}
+
+Semantički vektori proizvoda dobijaju se modelom \textit{multilingual-e5-small} \cite{e5}. To je transformer enkoder
+\cite{vaswani} sa 12 slojeva, treniran tako da tekstovi sličnog značenja dobiju bliske vektore, i to na oko stotinu jezika
+istovremeno. Tekst se najpre deli na podreči (\textit{tokens}), koje prolaze kroz slojeve enkodera, gde svaki sloj, pomoću
+mehanizma pažnje (\textit{attention}), menja predstavu svake podreči u zavisnosti od ostatka teksta. Vektor celog teksta
+je prosek vektora svih podreči (\textit{mean pooling}), normalizovan na jediničnu dužinu, kao kod modela za rečenične
+vektore \cite{sbert} (slika~\ref{fig:e5}). Rezultat je vektor od 384 dimenzije.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{e5-vektor.png}
+  \caption{Od teksta proizvoda do semantičkog vektora.}
+  \label{fig:e5}
+\end{figure}
+
+Višejezičnost je bila presudan zahtev, jer su nazivi proizvoda u katalogu na desetinama jezika, a isti proizvod se
+prodaje pod nazivima na različitim jezicima. Mala varijanta modela izabrana je zato što izračunava vektor jednog teksta
+za oko 10\,ms na običnom procesoru, bez grafičke kartice, što je dovoljno za \textit{real-time} upit. Model je
+upoređen sa drugim popularnim višejezičnim modelom iste veličine (\textit{paraphrase-multilingual-MiniLM-L12-v2}) i
+bio je jasno bolji (odeljak~\ref{sec:rezultati}).
+
+Model je izvezen u ONNX format \cite{onnx}, otvoren standard za zapis neuronskih mreža, pa ga server u Javi izvršava
+bez Python-a. Izvoz je proveren poređenjem vektora za 500 proizvoda, a najmanja kosinusna sličnost između vektora iz
+Python-a i iz ONNX modela bila je 0,9999999. Server tako računa iste vektore kao offline \textit{pipeline}, što je
+neophodno za proizvode koji nisu u katalogu, a čiji se vektor računa tek pri upitu.
+
+\subsubsection{Karakterski TF-IDF}
+
+Leksička reprezentacija je TF-IDF \cite{tfidf} nad nizovima od tri do pet uzastopnih karaktera unutar reči. Težina
+svakog niza raste sa brojem njegovih pojavljivanja u tekstu proizvoda (logaritamski, da duga ponavljanja ne bi
+dominirala) i opada sa brojem proizvoda u kojima se pojavljuje, pa retki nizovi, kao što su delovi naziva brenda,
+nose najviše informacija. Nizovi koji se pojavljuju u samo jednom proizvodu se odbacuju. Karakteri su izabrani umesto
+celih reči zato što su otporni na padeže, sastavljene reči, skraćenice i greške u kucanju, što je kod kratkih naziva
+proizvoda na više jezika čest slučaj.
+
+Ova reprezentacija je jednostavna i nema \enquote{razumevanje} značenja, ali tačno prepoznaje ono što jezički model lako
+previdi, a to su nazivi brendova, oznake pakovanja i specifične reči. Upravo zbog toga se dve reprezentacije
+dopunjuju, kao što pokazuju eksperimenti u odeljku~\ref{sec:rezultati}.
+
+\subsubsection{Vektorska baza i HNSW indeks}
+
+Pronalaženje najbližih vektora među svim proizvodima je osnovna operacija sistema. Egzaktna pretraga poredi upit sa
+svakim proizvodom, pa njeno vreme raste linearno sa katalogom. Približne metode žrtvuju mali deo tačnosti za
+višestruko brži odgovor, a HNSW (\textit{Hierarchical Navigable Small World}) \cite{hnsw} je danas najčešće korišćena
+među njima.
+
+HNSW gradi graf u više slojeva (slika~\ref{fig:hnsw}). Najniži sloj sadrži sve vektore, od kojih je svaki povezan sa
+nekoliko najbližih suseda, a svaki viši sloj sadrži sve manji, slučajno izabran podskup vektora. Pretraga počinje u
+najvišem sloju, gde retke veze omogućavaju velike skokove kroz prostor, i pohlepno se kreće ka susedu najbližem upitu.
+Kada u sloju više nema bližeg suseda, pretraga se spušta sloj niže i nastavlja od dostignutog čvora. U najnižem sloju
+pretraga održava listu od $ef$ najboljih kandidata, pa veće $ef$ daje tačniji, ali sporiji rezultat. Broj koraka raste
+približno logaritamski sa brojem vektora, umesto linearno.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.72\linewidth]{hnsw.png}
+  \caption{Pretraga u HNSW grafu, od retkog najvišeg sloja do sloja sa svim proizvodima. Šematski prikaz, ponovo
+  nacrtan prema \cite{hnsw}.}
+  \label{fig:hnsw}
+\end{figure}
+
+Za vektorsku bazu izabran je PostgreSQL sa proširenjem pgvector \cite{pgvector}, koje dodaje vektorski tip podatka i
+HNSW indeks. Specijalizovane vektorske baze (Qdrant, Milvus i slične) nude više mogućnosti, ali su zaseban servis koji
+treba pokrenuti, održavati i obezbediti. Za katalog od nekoliko desetina hiljada proizvoda pgvector daje dovoljno
+brz odgovor, a PostgreSQL je standardna relaciona baza koja se može koristiti i za ostale podatke sistema. Indeks
+koristi skalarni proizvod kao meru, što za normalizovane vektore odgovara kosinusnoj sličnosti, sa podrazumevanim
+parametrima izgradnje ($M = 16$ veza po čvoru, širina izgradnje 64). Širina pretrage $ef = 100$ i broj kandidata
+$K = 100$ izabrani su eksperimentalno.
+
+\subsubsection{Klasterizacija}
+
+Kategorije proizvoda dobijaju se sferičnim k-means algoritmom \cite{kmeans}. Klasični k-means svaki vektor dodeljuje
+najbližem od $k$ centroida i zatim pomera centroide u prosek dodeljenih vektora, sve dok se dodele ne ustale. Sferična
+varijanta radi sa normalizovanim vektorima i normalizuje i centroide, pa je mera bliskosti kosinusna sličnost, ista
+kao u ostatku sistema. Algoritam je brz (oko 14 sekundi za ceo katalog), deterministički za fiksno početno stanje i
+svaki proizvod dodeljuje tačno jednoj kategoriji, a novi proizvod se kategoriji dodeljuje jednim poređenjem sa 150
+centroida.
+
+Broj kategorija $k$ nije zadat unapred, već je biran poređenjem četiri mere kvaliteta za $k$ od 20 do 150. Silueta
+\cite{silhouette} meri koliko je proizvod bliži svojoj grupi nego najbližoj drugoj, Davies--Bouldin indeks
+\cite{daviesbouldin} odnos rasipanja unutar grupa i razmaka između njih, normalizovana uzajamna informacija (NMI) slaganje
+sa taksonomijom Open Food Facts-a, a prilagođeni Randov indeks (ARI) \cite{ari} stabilnost grupa pri različitim
+početnim stanjima. Izabran je $k$ sa najboljim prosečnim rangom po sve četiri mere.
+
+Alternativa je bio HDBSCAN \cite{hdbscan}, koji sam određuje broj grupa na osnovu gustine podataka. Na istim vektorima
+on je pronašao 560 grupa, ali je 27\,\% proizvoda proglasio šumom, odnosno nije ih dodelio nijednoj grupi, dok je
+slaganje sa taksonomijom bilo slabije nego kod k-means-a (NMI 0,61 naspram 0,72). Pošto svaki proizvod u aplikaciji
+mora imati kategoriju, izabran je k-means.
+
+\subsubsection{PCA i MMR}
+
+Analiza glavnih komponenti \cite{pca} izabrana je za mapu kategorija zato što je linearna i deterministička. Projekcija
+je jedno množenje matricom, pa backend za nju ne treba nikakav model, a isti vektor uvek daje istu tačku, što nelinearne
+metode (t-SNE, UMAP) ne garantuju i što bi otežalo poređenje mape kroz vreme. Cena je mali udeo varijanse u dve
+dimenzije, zbog čega mapa služi samo za orijentaciju.
+
+Maximal Marginal Relevance \cite{mmr} izabran je za diversifikaciju zato što ima samo jedan parametar sa jasnim
+značenjem, ne zahteva učenje i radi nad malim skupom kandidata za manje od jedne milisekunde. Bogatije metode
+diversifikacije pretpostavljaju podatke o ponašanju mnogo korisnika, koje sistem bez naloga i bez istorije na serveru
+namerno nema.
+
+\subsubsection{CNN čitač barkoda}
+
+Planirani čitač barkoda (odeljak~\ref{sec:cnn}) zasniva se na konvolucionoj neuronskoj mreži koja se izvršava na
+telefonu pomoću TensorFlow Lite-a \cite{tflite}. TensorFlow Lite je izabran zato što je namenjen mobilnim uređajima,
+podržava kvantizovane modele male veličine i ubrzanje na grafičkom i neuronskom procesoru telefona, a ima zvaničnu
+podršku za Android i Javu. Mreža rešava lokalizaciju barkoda u kadru, što je zadatak detekcije objekata, pa su prirodni
+kandidati lake arhitekture za detekciju na mobilnim uređajima. Izbor arhitekture, skupa slika za učenje i dekodera
+deo je ove faze projekta.
+
 \subsection{Skup podataka}
+\label{sec:podaci}
 
-\textbf{Katalog proizvoda} je izabran iz zvaničnih izvoza četiri otvorene baze iz porodice Open Food Facts
-\cite{off}: Open Food Facts (hrana i piće), Open Beauty Facts (kozmetika i nega), Open Pet Food Facts (hrana za
-ljubimce) i Open Products Facts (ostali proizvodi: kuća, elektronika, knjige, kancelarija, igračke). Podaci su pod
-licencom ODbL~1.0, a slike pod CC~BY-SA; atribucija se prikazuje u aplikaciji.
+\subsubsection{Izvori}
 
-Katalog ima \textbf{40\,000 proizvoda}, izabranih determinističkim postupkom (fiksno seme): proizvod mora imati ispravan
-javni barkod (EAN-13, EAN-8 ili UPC-A sa tačnom kontrolnom cifrom), naziv na latinici i oznake iz engleske
-Open Food Facts taksonomije; duvanski proizvodi su isključeni. Izbor je stratifikovan po grupi najvišeg nivoa te taksonomije, a unutar grupe
-prednost imaju proizvodi prodavani u Srbiji i okolnim zemljama, pa potpuniji zapisi.
+Katalog je sastavljen iz javnih izvoza četiri otvorene baze proizvoda porodice Open Food Facts \cite{off}. Open Food
+Facts sadrži prehrambene proizvode, Open Beauty Facts kozmetiku, Open Pet Food Facts hranu za kućne ljubimce, a Open
+Products Facts ostale proizvode. Podatke unosi zajednica korisnika, uglavnom fotografisanjem ambalaže, a baze su
+dostupne pod licencom ODbL, koja dozvoljava upotrebu uz navođenje izvora. Izvozi su CSV datoteke koje se preuzimaju
+jednom i obrađuju offline. Za proizvode kojih nema u katalogu sistem koristi i dva \textit{real-time} izvora, API
+servise Open Food Facts-a i UPCitemdb-a \cite{upcitemdb}.
 
-\begin{table}[H]
-  \centering\small
-  \begin{tabular}{@{}lrrrr@{}}
+\subsubsection{Formiranje kataloga}
+
+Izvozi zajedno sadrže preko 1,4 miliona upotrebljivih proizvoda, odnosno proizvoda sa nazivom, barkodom i bar jednom
+oznakom taksonomije. Ceo skup nije preuzet u katalog iz praktičnih razloga, jer bi paket artefakata i vreme
+izračunavanja porasli desetostruko, a većina proizvoda bila bi iz zapadne Evrope. Katalog od 40\,000 proizvoda zato je
+izabran stratifikovano. Proizvodi svake baze grupisani su po osnovnoj grupi taksonomije, zadržane su najveće grupe, a
+iz svake grupe izabrani su prvo proizvodi koji se prodaju u Srbiji i okolnim zemljama, pa zatim proizvodi sa
+najpotpunijim zapisima. Grupe se popunjuju naizmenično do kvote svake baze, pa nijedna vrsta proizvoda ne istiskuje
+ostale. Izbor je deterministički, jer zavisi samo od izvoza i fiksnog početnog stanja generatora slučajnih brojeva.
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabular}{lrrrr}
     \toprule
-    Izvor & Pogodnih proizvoda & Izabrano & Grupa taksonomije & Iz regiona \\
+    Izvor & Upotrebljivo & Grupe (zadržano / ukupno) & U katalogu & Iz regiona \\
     \midrule
-    Open Food Facts & 1\,381\,718 & 31\,000 & 40 & 15\,409 \\
-    Open Beauty Facts & 11\,356 & 4\,500 & 16 & 102 \\
-    Open Pet Food Facts & 2\,842 & 2\,500 & 8 & 102 \\
-    Open Products Facts & 9\,014 & 2\,000 & 14 & 66 \\
+    Open Food Facts     & 1\,381\,718 & 40 / 9\,849 & 31\,000 & 15\,409 \\
+    Open Beauty Facts   &    11\,356  & 16 / 738    &  4\,500 &    102 \\
+    Open Pet Food Facts &     2\,842  &  8 / 116    &  2\,500 &    102 \\
+    Open Products Facts &     9\,013  & 14 / 806    &  2\,000 &     66 \\
     \midrule
-    Ukupno & & 40\,000 & & 15\,679 \\
+    Ukupno              & 1\,404\,929 & 78 / 11\,509 & 40\,000 & 15\,679 \\
     \bottomrule
   \end{tabular}
-  \caption{Sastav kataloga po izvoru (izvozi od 6.~oktobra i 5.~decembra 2026).}
-  \label{tab:katalog}
+  \caption{Izvori kataloga.}
+  \label{tab:izvori}
 \end{table}
 
-U katalogu 90\,\% proizvoda ima brend, 29\,\% opis, a 96\,\% sliku. \textbf{Proizvodi van kataloga} razrešavaju se uživo:
-prvo preko Open Food Facts API-ja (sve četiri baze), zatim preko UPCitemdb servisa; i takvi proizvodi dobijaju preporuke,
-jer se njihov opis enkodira istim modelom.
+Tabela~\ref{tab:izvori} pokazuje rezultat. Kvote su određene tako da hrana čini najveći deo kataloga, jer se ona
+najčešće skenira, a da kozmetika, hrana za ljubimce i ostali proizvodi budu dovoljno zastupljeni da imaju sopstvene
+kategorije i preporuke. Iz manjih baza preuzet je veliki deo svih upotrebljivih proizvoda. Proizvodi iz regiona čine
+39\,\% kataloga, mnogo više nego u izvornim bazama.
 
-Za evaluaciju se koriste upiti izvedeni iz samog kataloga (bez ručnog označavanja): proizvodi sa istom oznakom najnižeg
-nivoa smatraju se relevantnim za upit, a za personalizaciju se koriste sintetički korisnici sa istorijom iz nekoliko
-grupa taksonomije. Kako ovakve oznake delimično potiču iz istih oznaka taksonomije koje opisuju proizvod, rezultati mere doslednost
-sistema, a ne zadovoljstvo stvarnih korisnika; to je navedeno kao ograničenje u Izveštaju~5.
+\subsubsection{Kvalitet i osobine podataka}
+
+Zapisi su neujednačeni, što je očekivano za podatke koje unosi zajednica (slika~\ref{fig:podaci}). Brend ima 90\,\%
+proizvoda, a sliku 96\,\%, dok opis ima samo 29\,\% proizvoda, a oznake kvaliteta (organsko, bez glutena i slično)
+52\,\%. Open Products Facts uopšte nema polje brenda, a Open Pet Food Facts ima najmanje popunjene zapise. Nazivi su
+kratki, sa medijanom od 21 karaktera, pa tekst proizvoda u proseku čine naziv, brend i nekoliko oznaka taksonomije.
+Zbog toga je reprezentacija koja dobro radi sa kratkim tekstom, kombinacija jezičkog modela i karakterskog TF-IDF-a,
+važnija od obrade dugih opisa.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{podaci.png}
+  \caption{Popunjenost polja po izvoru i jezik prednje etikete proizvoda u katalogu.}
+  \label{fig:podaci}
+\end{figure}
+
+Jezik je procenjen na osnovu jezika koji je saradnik naveo za fotografiju prednje strane ambalaže, što je posredna, ali
+pouzdana mera. U katalogu je zastupljen 51 jezik. Francuski i engleski su najčešći, zbog porekla zajednice Open Food
+Facts-a, dok jezici regiona čine 15\,\% proizvoda sa slikom. Ovaj podatak je direktno uticao na izbor višejezičnog
+modela. Podaci su i ažurni, jer je 84\,\% zapisa menjano od 2023. godine.
+
+Kategorije dobijene klasterizacijom imaju od 43 do 909 proizvoda, sa medijanom od 221. Najveće su šamponi i regeneratori,
+hrana za mačke i pse i sosevi i začini, a najmanje čips i jaja. U 46 kategorija nalaze se proizvodi iz više baza, na
+primer sapuni iz Open Food Facts-a i Open Beauty Facts-a, što pokazuje da kategorije prate vrstu proizvoda, a ne izvor
+podataka.
+
+\subsubsection{Obrada}
+
+Iz svakog zapisa zadržavaju se naziv, brend, kategorija, oznake taksonomije, oznake kvaliteta, kratak opis, slika i
+podaci o izvoru. Tekstovi se normalizuju, oznake taksonomije prevode u čitljiv oblik, a duplikati po barkodu uklanjaju.
+Posebno su obrađene oznake koje opisuju bazu iz koje proizvod potiče umesto vrste proizvoda (na primer
+\enquote{Open Beauty Facts} kao kategorija). Takve oznake su zamenjene najspecifičnijom oznakom taksonomije, jer bi
+inače stvarale veštačke kategorije sastavljene samo od proizvoda iste baze.
+
+\textit{Real-time} izvori provereni su ograničenim probnim upitima. Svaki izvor pojedinačno poznavao je od 58 do 67\,\%
+probnih proizvoda, a spajanje podataka polje po polje iz oba izvora dalo je naziv, brend i kategoriju za sve probne
+proizvode. Odgovor Open Food Facts-a trajao je u proseku 160\,ms, a UPCitemdb-a 520\,ms.
+
+\subsection{Eksperimenti i rezultati}
+\label{sec:rezultati}
+
+\subsubsection{Metodologija}
+
+Sistem nema stvarne korisnike čije bi ponašanje služilo kao mera kvaliteta, pa su relevantni proizvodi određeni iz
+samih podataka. Za poređenje dva proizvoda, proizvod je relevantan za upit ako deli njegovu najspecifičniju oznaku
+taksonomije, uz uslov da takva oznaka ima bar pet proizvoda. Da bi poređenje metoda bilo nepristrasno,
+tekst proizvoda pri merenju ne sadrži nijedno polje kategorije. U suprotnom bi metode koje doslovno porede reči samo
+pronalazile iste nazive kategorija, što je oblik curenja podataka, i rezultat ne bi govorio ništa o razumevanju
+proizvoda. Na punom tekstu leksički TF-IDF postiže nDCG@10 od 0,80, a bez polja kategorije 0,34.
+
+Glavna mera je nDCG@10 \cite{ndcg}, koja nagrađuje relevantne proizvode utoliko više ukoliko su bliže vrhu liste od
+deset preporuka,
+\begin{equation}
+  \mathrm{nDCG@10} = \frac{1}{\mathrm{IDCG@10}} \sum_{i=1}^{10} \frac{2^{g_i} - 1}{\log_2(i + 1)},
+\end{equation}
+gde je $g_i$ ocena relevantnosti proizvoda na poziciji $i$, a IDCG@10 vrednost istog zbira za idealan redosled.
+
+Personalizacija, diversifikacija, objašnjenja i ocene mereni su na sintetičkim korisnicima. Svaki ima od jednog do tri
+interesovanja (osnovne grupe taksonomije) i istoriju od 20 pregleda, pri čemu pet najnovijih pregleda većinom pripada
+trenutnom interesovanju. Proizvod iz upita dolazi iz trenutnog interesovanja, osim u 20\,\% slučajeva, kada je van
+interesovanja. Relevantnost je stepenovana, pa proizvod iste najspecifičnije oznake kao upit dobija ocenu 2, proizvod
+iz interesovanja korisnika ocenu 1, a ostali 0.
+
+Svaki parametar biran je na skupu za podešavanje (500 upita ili korisnika), a rezultat je jednom izmeren na odvojenom
+test-skupu (500 do 1\,000 upita ili korisnika). Razlike između metoda izražene su 95\,\% intervalima poverenja
+dobijenim uparenim \textit{bootstrap} postupkom \cite{bootstrap} sa 1\,000 ponavljanja, a razlika se smatra značajnom
+samo ako ceo interval leži iznad nule.
+
+\subsubsection{Rezultati}
+
+Na slici~\ref{fig:eksperimenti} prikazana su dva tipična izbora parametra. Sam jezički model postiže nDCG@10 od 0,354, a
+sam TF-IDF 0,339, dok hibridna sličnost sa $\alpha = 0{,}9$ postiže 0,366 i statistički je značajno bolja od obe
+pojedinačne metode. Drugi višejezični model postigao je samo 0,259, pa je izabran \textit{multilingual-e5-small}. Kod
+diversifikacije, manje $\lambda$ daje više kategorija među deset preporuka po ceni relevantnosti, a izabrana je najmanja
+vrednost koja zadržava bar 95\,\% relevantnosti. Na test-skupu ona gubi 1,9\,\% relevantnosti, a broj kategorija među
+preporukama raste sa 1,9 na 2,4.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth]{eksperimenti.png}
+  \caption{Izbor parametra hibridne sličnosti (levo) i diversifikacije (desno) na skupu za podešavanje.}
+  \label{fig:eksperimenti}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.7cm}X}
+    \toprule
+    Komponenta & Izabrani parametri & Rezultat na test-skupu (95\,\% interval poverenja) \\
+    \midrule
+    Hibridna sličnost & $\alpha = 0{,}9$ & nDCG@10 0,366 naspram 0,354 (jezički model) i 0,339 (TF-IDF), razlike
+      $[0{,}004;\ 0{,}021]$ i $[0{,}018;\ 0{,}037]$ \\
+    Kategorije & $k = 150$ & NMI sa taksonomijom 0,72, stabilnost (ARI) 0,70, bez proizvoda van kategorija \\
+    Smanjenje dimenzije & nije usvojeno & sa 128 dimenzija samo 71\,\% istih deset najbližih proizvoda \\
+    Personalizacija & $\beta = 0{,}2$, $H = 3$ & nDCG@10 $+0{,}002$, $[-0{,}0002;\ 0{,}005]$, nije značajno \\
+    Diversifikacija & $\lambda = 0{,}6$ & relevantnost $-1{,}9\,\%$, kategorija u preporukama 1,9 $\rightarrow$ 2,4 \\
+    Pretraga po nazivu & $\alpha_s = 0{,}7$, $\lambda_s = 0{,}7$ & MRR 0,667, bolje od TF-IDF-a
+      ($+0{,}056$, $[0{,}045;\ 0{,}067]$) \\
+    Prag pretrage & $\tau = 0{,}724$ & 0\,\% besmislenih upita prihvaćeno, 7,8\,\% stvarnih odbijeno \\
+    Objašnjenja & -- & uklanjanje imenovanog proizvoda izbacuje preporuku u 27,8\,\% slučajeva, a drugog
+      pregledanog u 6,8\,\% ($+0{,}21$, $[0{,}19;\ 0{,}23]$) \\
+    Ocene & $w_{\mathit{like}} = 5$, $\gamma = 0$ & nDCG@10 $+0{,}008$, $[0{,}004;\ 0{,}011]$, nesviđeni proizvodi
+      u preporukama 2,1\,\% $\rightarrow$ 0\,\% \\
+    Vektorska baza & $K = 100$, $ef = 100$ & 99,3\,\% istih preporuka kao egzaktna pretraga, odziv HNSW-a 0,964,
+      upit 1,8\,ms (p95) \\
+    \bottomrule
+  \end{tabularx}
+  \caption{Izabrani parametri i izmereni rezultati.}
+  \label{tab:rezultati}
+\end{table}
+
+Tabela~\ref{tab:rezultati} sabira sve rezultate. Većina komponenti ispunila je unapred postavljene kriterijume, a
+dva rezultata zahtevaju objašnjenje. Kod pretrage po nazivu hibrid je značajno bolji od TF-IDF-a za upite koji traže
+konkretan proizvod, ali je za upite po vrsti proizvoda neznatno slabiji od njega (nDCG@10 0,783 naspram 0,789), što je
+prihvaćeno, jer je razlika mala, a kod traženja konkretnog proizvoda hibrid je znatno bolji.
+
+Personalizacija nije ispunila svoj kriterijum. Profil menja redosled preporuka u 96\,\% zahteva, ali je poboljšanje
+relevantnosti na sintetičkim korisnicima malo i interval poverenja dodiruje nulu. Pre ispravke kategorija sastavljenih
+od proizvoda iste baze, rezultat je bio malo bolji i značajan ($+0{,}003$), a na manjem katalogu od 10\,000 proizvoda
+iznosio je $+0{,}007$. Razlog je delom u samoj meri, jer najveću ocenu dobijaju proizvodi iste vrste kao upit, koje
+sistem nalazi i bez profila, pa profil može da pomogne samo u manjem delu liste. Personalizacija je zadržana, jer ne
+smanjuje relevantnost, a ocene koje se na nju oslanjaju daju značajno poboljšanje. Pravu proveru njene vrednosti može
+dati samo test sa stvarnim korisnicima.
+
+Vremena odziva su u okviru ciljeva. Ceo personalizovani zahtev na serveru traje 24\,ms (p95) sa vektorskom bazom, a
+37\,ms sa egzaktnom pretragom, mereno na katalogu od 40\,000 proizvoda.
