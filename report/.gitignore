@@ -16,3 +16,4 @@
 *.synctex(busy)
 # Draft PDFs; the chosen final version is added deliberately with `git add -f` (T-014/S3).
 *.pdf
+*.dvi
