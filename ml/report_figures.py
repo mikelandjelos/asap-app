@@ -244,7 +244,7 @@ def transformer():
                             boxstyle="round,pad=0.02,rounding_size=0.08", fc=fc, ec="#8b949e", lw=0.8)),
                             ax.text(1.8, y + 0.24, t, ha="center", va="center", fontsize=7.5, color=INK))
     arrow = lambda y0, y1: ax.annotate("", xy=(1.8, y1), xytext=(1.8, y0), arrowprops=dict(arrowstyle="->", color=MUTED, lw=0.9))
-    ax.add_patch(matplotlib.patches.FancyBboxPatch((0.25, 1.05), 3.1, 3.35, boxstyle="round,pad=0.02,rounding_size=0.12",
+    ax.add_patch(matplotlib.patches.FancyBboxPatch((0.15, 1.0), 3.2, 3.4, boxstyle="round,pad=0.02,rounding_size=0.12",
                  fc="none", ec=BUBBLE, lw=1.1, ls="--"))
     ax.text(3.45, 2.7, "\u00d7 12", fontsize=9, color=BUBBLE, va="center")
     box(0.15, "vektori podreči + pozicija", "#e8f2e9")
@@ -255,11 +255,13 @@ def transformer():
     box(4.65, "kontekstni vektori podreči", "#e8f2e9")
     for y0, y1 in ((0.63, 1.3), (1.78, 2.05), (2.53, 2.8), (3.28, 3.55), (4.03, 4.65)):
         arrow(y0, y1)
-    for y0, y1 in ((1.1, 2.29), (2.6, 3.79)):  # residual connections
-        ax.annotate("", xy=(0.5, y1), xytext=(0.5, y0), arrowprops=dict(arrowstyle="->", color=ACCENT, lw=0.9,
-                    connectionstyle="arc3,rad=0.6"))
-    ax.text(0.0, 1.75, "rezidualna\nveza", fontsize=6.3, color=ACCENT, ha="center", va="center")
-    ax.set_xlim(-0.35, 3.9)
+    # residual connections: branch off the stream before each sub-layer, rejoin at its "add & norm" box
+    for y0, y1 in ((1.15, 2.29), (2.67, 3.79)):
+        ax.plot([1.8, 0.33, 0.33], [y0, y0, y1], color=ACCENT, lw=0.9)
+        ax.annotate("", xy=(0.5, y1), xytext=(0.33, y1), arrowprops=dict(arrowstyle="->", color=ACCENT, lw=0.9))
+        ax.scatter([1.8], [y0], s=8, color=ACCENT, zorder=4)
+    ax.text(0.08, 1.72, "rezidualna\nveza", fontsize=6.3, color=ACCENT, ha="right", va="center")
+    ax.set_xlim(-0.55, 3.9)
     ax.set_ylim(0.05, 5.2)
     fig.tight_layout(pad=0.2)
     fig.savefig(OUT / "transformer.png")

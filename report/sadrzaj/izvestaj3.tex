@@ -46,7 +46,7 @@ $V$, a nove predstave podreči su
 \end{equation}
 gde je $d_k$ dimenzija ključa. Skalarni proizvod upita jedne podreči sa ključevima svih ostalih određuje koliko pažnje
 ona posvećuje svakoj od njih, a funkcija softmax te ocene pretvara u težine čiji je zbir jedan. Nova predstava podreči
-je tako ponderisani zbir vrednosti svih podreči, pa predstava reči \enquote{keks} u nazivu \enquote{Plazma keks} zavisi
+je tako konveksna kombinacija vrednosti svih podreči, pa predstava reči \enquote{keks} u nazivu \enquote{Plazma keks} zavisi
 i od reči koja joj prethodi. Sloj računa više ovakvih pažnji paralelno (višeglava pažnja), a posle nje sledi mala
 potpuno povezana mreža. Rezidualne veze i normalizacija oko oba dela stabilizuju učenje duboke mreže.
 
@@ -104,7 +104,9 @@ HNSW gradi graf u više slojeva (slika~\ref{fig:hnsw}). Najniži sloj sadrži sv
 nekoliko najbližih suseda, a svaki viši sloj sadrži sve manji, slučajno izabran podskup vektora. Pretraga počinje u
 najvišem sloju, gde retke veze omogućavaju velike skokove kroz prostor, i pohlepno se kreće ka susedu najbližem upitu.
 Kada u sloju više nema bližeg suseda, pretraga se spušta sloj niže i nastavlja od dostignutog čvora. U najnižem sloju
-pretraga održava listu od $ef$ najboljih kandidata, pa veće $ef$ daje tačniji, ali sporiji rezultat. Broj koraka raste
+pretraga ne prati samo jedan čvor, već održava listu najboljih do sada pronađenih kandidata. Dužina te liste je
+parametar $ef$, odnosno širina pretrage (u pgvector-u \texttt{ef\_search}). Veće $ef$ znači da se ispituje više
+putanja kroz graf, što daje tačniji, ali sporiji rezultat. Broj koraka raste
 približno logaritamski sa brojem vektora, umesto linearno.
 
 \begin{figure}[H]
@@ -120,7 +122,7 @@ HNSW indeks. Specijalizovane vektorske baze (Qdrant, Milvus i slične) nude viš
 treba pokrenuti, održavati i obezbediti. Za katalog od nekoliko desetina hiljada proizvoda pgvector daje dovoljno
 brz odgovor, a PostgreSQL je standardna relaciona baza koja se može koristiti i za ostale podatke sistema. Indeks
 koristi skalarni proizvod kao meru, što za normalizovane vektore odgovara kosinusnoj sličnosti, sa podrazumevanim
-parametrima izgradnje ($M = 16$ veza po čvoru, širina izgradnje 64). Širina pretrage $ef = 100$ i broj kandidata
+parametrima izgradnje ($M = 16$ veza po čvoru, širina liste kandidata pri izgradnji 64). Širina pretrage $ef = 100$ i broj kandidata
 $K = 100$ izabrani su eksperimentalno.
 
 \subsubsection{Klasterizacija}
@@ -159,7 +161,7 @@ početnim stanjima. Izabran je $k$ sa najboljim prosečnim rangom po sve četiri
 
 Mere se uglavnom poboljšavaju sve do gornje granice ispitanog opsega (slika~\ref{fig:k-izbor}), pa je izabrano
 $k = 150$. Veće vrednosti nisu ispitane, jer svaku kategoriju treba ručno imenovati i pregledati, a i sa 150
-kategorija one već odgovaraju konkretnim vrstama proizvoda. Ovo je zabeleženo kao ograničenje izbora.
+kategorija one već odgovaraju konkretnim vrstama proizvoda. Ovo je zabeleženo kao ograničenje ove metodologije izbora broja klastera.
 
 Alternativa je bio HDBSCAN \cite{hdbscan}, koji sam određuje broj grupa na osnovu gustine podataka. Na istim vektorima
 on je pronašao 560 grupa, ali je 27\,\% proizvoda proglasio šumom, odnosno nije ih dodelio nijednoj grupi, dok je
