@@ -18,11 +18,11 @@ Ceo opis rešenja, korišćenih tehnologija i podataka, razvoja i rezultata nala
 
 ```mermaid
 flowchart LR
-    A["📷 Skeniranje<br/>barkoda ili naziv"] --> B["🏷️ Proizvod<br/>naziv, brend, kategorija"]
-    B --> C["🔍 Slični proizvodi<br/>po značenju opisa"]
-    C --> D["👤 Lični izbor<br/>prema pregledanim<br/>proizvodima"]
-    D --> E["✨ Deset raznovrsnih<br/>preporuka, svaka<br/>sa razlogom"]
-    E -. "👍 / 👎 ocene" .-> D
+    A["Skeniranje<br/>barkoda ili naziv"] --> B["Proizvod<br/>naziv, brend, kategorija"]
+    B --> C["Slični proizvodi<br/>po značenju opisa"]
+    C --> D["Lični izbor<br/>prema pregledanim<br/>proizvodima"]
+    D --> E["Deset raznovrsnih<br/>preporuka, svaka<br/>sa razlogom"]
+    E -. "ocene sviđa mi se / ne sviđa mi se" .-> D
 ```
 
 Svaki proizvod je tačka u prostoru značenja, pa slični proizvodi leže blizu jedni drugima. Na slici je taj prostor
