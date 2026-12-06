@@ -52,8 +52,11 @@ The report is one document (T-014):
 
 ```sh
 cd report
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../build mihajlo-madic-2119-is-izvestaj-asap.tex   # run twice
+M=mihajlo-madic-2119-is-izvestaj-asap
+pdflatex $M.tex && bibtex $M && pdflatex $M.tex && pdflatex $M.tex
 ```
+
+References live in `report/literatura.bib` (BibTeX, `unsrt` style: numbered by first citation). Texmaker: Options → Configure Texmaker → Quick Build → "PdfLaTeX + Bib(la)tex + PdfLaTeX (x2) + View Pdf".
 
 Beamer presentation:
 
