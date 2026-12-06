@@ -1,0 +1,6 @@
+src,has_brand,has_description,has_labels,has_image,OFF completeness score (median)
+Open Beauty Facts,97.0,21.6,37.9,88.4,0.59
+Open Food Facts,96.6,31.3,58.1,97.0,0.89
+Open Pet Food Facts,74.4,13.5,22.1,94.6,0.46
+Open Products Facts,0.0,26.2,27.3,95.0,0.56
+All,90.4,28.9,52.1,95.8,0.79

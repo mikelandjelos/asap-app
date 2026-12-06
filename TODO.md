@@ -50,7 +50,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [x] S3: pgvector u Docker-u kao prva faza pretrage, notebook 07 (K = 100), egzaktna pretraga ostaje referenca (D-051).
 - [x] S4: ekran Analytics pregledan i sa 150 kategorija: podrazumevano samo korisnikove kategorije + 10 najvećih kao mehurići; "Show all" sve kao male tačke, preklopljene oznake se preskaču.
 - [ ] Proširenje (ako ostane vremena, posle lean varijante): do ~100k, (pgvector vs Qdrant tek posle izveštaja, odluka korisnika 2026-12-05), istražiti još izvora (i scraping lokalnih marketa uz proveru uslova korišćenja).
-- [ ] Proširenje: 333 proizvoda (0,8 %) imaju naziv baze kao kategoriju (npr. "Open-beauty-facts") iz izvoza; očistiti u `catalog.py` (menja tekst za embedding, pa traži ponovno pokretanje notebook-a).
+- [x] Proširenje (urađeno 2026-12-06, D-053): 336 proizvoda (0,8 %) imali su naziv baze kao kategoriju (npr. "Open-beauty-facts") iz izvoza; očistiti u `catalog.py` (menja tekst za embedding, pa traži ponovno pokretanje notebook-a).
 6. CNN/TFLite skener samo ako ostane vremena, pa popuniti njegovu sekciju izveštaja.
 
 Bez testiranja sa korisnicima.

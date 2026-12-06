@@ -466,3 +466,11 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Measured (Java backend, 40k, localhost, catalog products):** personalized request p95 24 ms with pgvector vs 37 ms exact; generic 12 ms vs 20 ms.
 - **New dependencies:** PostgreSQL JDBC driver and HikariCP (backend, versions managed by Spring Boot); `psycopg[binary]` 3.3.9 (Python).
 - **Not done (widening):** Qdrant comparison and HNSW build-parameter tuning; hosting the database for deployment.
+
+## D-053 — Real product types instead of source names as categories; re-run (T-013 follow-up)
+
+- **Date:** 2026-12-06 (user: "definitely keep the fix"; category names: "they're ok … from the stratified sample I examined, seems fine")
+- **Decision:** when a product's `main_category_en` is a source or meta name ("Open-beauty-facts", "Non-food-products", …), the catalog uses its most specific English taxonomy tag instead ("Toothpastes", "Cat food"); meta tags match regardless of spaces/hyphens, and `en:non-food-product` joins the meta list. Same 40,000 products; 336 category texts changed; none left.
+- **Re-run of notebooks 01–07 (unchanged rules):** k = 150 again, but k-means produced a different partition; 83 names carried over by member overlap (≥ 80 %, `ml/carry_theme_labels.py`), 67 re-drafted from notebook-02 evidence and accepted by the user after a sample check. Re-chosen parameters: recency half-life 5 → 3, like weight 3 → 5, dislike penalty 0.1 → 0 (disliked products stay hidden). Bundle `20261205-b3438028`.
+- **Results:** retrieval improved (hybrid 0.366 vs 0.354 / 0.339); explanations, feedback, MMR, search gate and the vector database still pass. **Personalization no longer passes its rule:** +0.0023, CI [−0.0002, 0.0048] (before: +0.0027, CI [0.0002, 0.0052]). It is kept and reported as a small, not significant gain; the evaluation labels themselves changed with the fix.
+- **Also:** notebook 08 (dataset profile, descriptive) added as material for the report.

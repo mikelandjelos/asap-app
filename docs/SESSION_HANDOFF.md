@@ -21,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-T-013 closed (S1–S4 committed). Next: T-014 report (fuller version, to be extended); the user has a structure in mind — ask for it, then plan the next report subtask for approval. Backend may still be running on pgvector (port 8080); `pkill -f "^java -jar target/asap-backend"` stops it.
+D-053 committed (category fix, re-run, notebook 08, bundle `20261205-b3438028`). Next: agree on the writing style with the user (Izveštaj 2 review notes), then T-014 S3 (Izveštaj 3). Known report fact to fix when allowed: Izveštaj 2 "Ocene" says products similar to a disliked one are pushed down — with γ = 0 they no longer are (only the disliked product is hidden).
 
 ## Environment notes
 

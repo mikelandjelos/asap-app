@@ -25,7 +25,7 @@ SOURCES = [  # (label, file, quota, number of top-level strata kept)
     ("open_products_facts", "en.openproductsfacts.org.products.csv.gz", 2000, 14),
 ]
 PER_STRATUM_POOL = 6000
-META_TAGS = {"en:undefined", "en:non-food-products", "en:open-beauty-facts", "en:open-pet-food-facts",
+META_TAGS = {"en:undefined", "en:non-food-products", "en:non-food-product", "en:open-beauty-facts", "en:open-pet-food-facts",
              "en:open-products-facts", "en:non-open-products-facts", "en:to-be-completed",
              "en:incorrect-product-type"}
 EXCLUDED_TAGS = {"en:tobacco-products", "en:cigarettes", "en:tobacco"}  # not recommended to shoppers (D-050)
@@ -65,6 +65,12 @@ def tiebreak(code):
     return hashlib.sha256(f"{SEED}:{code}".encode()).hexdigest()
 
 
+def taxonomy_name(tag):
+    """'en:hair-shampoos' -> 'Hair shampoos'."""
+    text = tag.split(":", 1)[1].replace("-", " ").strip()
+    return text[:1].upper() + text[1:]
+
+
 def candidates(path, label):
     with gzip.open(path, "rt", encoding="utf-8", newline="") as f:
         for row in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
@@ -74,8 +80,10 @@ def candidates(path, label):
             tags = [c.lower() for c in (row.get("categories_tags") or "").split(",")]
             if EXCLUDED_TAGS.intersection(tags):
                 continue
-            cats = [c for c in tags if c.startswith("en:") and c not in META_TAGS]
+            cats = [c for c in tags if c.startswith("en:") and c.replace(" ", "-") not in META_TAGS]
             category = clean(row.get("main_category_en"), 120)
+            if category and "en:" + category.lower().replace(" ", "-") in META_TAGS and cats:
+                category = taxonomy_name(cats[-1])  # main category is a source name, not a product kind (D-053)
             if not fmt or not name or not cats or not latin_script(name) or not category or ":" in category:
                 continue
             countries = set((row.get("countries_tags") or "").split(","))

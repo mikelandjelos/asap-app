@@ -145,9 +145,9 @@
       "region_selected": 102
     },
     "open_products_facts": {
-      "eligible_unique": 9014,
-      "eligible_rows": 9014,
-      "strata_total": 807,
+      "eligible_unique": 9013,
+      "eligible_rows": 9013,
+      "strata_total": 806,
       "strata_kept": {
         "en:home-garden": 274,
         "en:health-beauty": 241,
@@ -169,5 +169,5 @@
     }
   },
   "total": 40000,
-  "catalog_sha256": "33ebff07baa1eee5b59462e4df665fccd39ecc727931676622f14602a3337f03"
+  "catalog_sha256": "33ff63a91778bbfb398b14c2b7c84ef397670cc5b5b7f22a1994602550a3a7a0"
 }

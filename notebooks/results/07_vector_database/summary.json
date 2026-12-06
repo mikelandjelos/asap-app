@@ -3,9 +3,9 @@
   "python": "3.13.0",
   "numpy": "2.5.3",
   "pgvector": "0.8.1",
-  "bundle": "20261205-65f6b0dd",
+  "bundle": "20261205-b3438028",
   "products": 40000,
-  "run_utc": "2026-12-05T15:41:32Z"
+  "run_utc": "2026-12-05T20:03:47Z"
  },
  "hnsw": {
   "m": 16,
@@ -19,15 +19,15 @@
  "rule1_candidates": {
   "K": 100,
   "passed": true,
-  "tune_overlap": 0.9948,
-  "test_overlap": 0.9937,
+  "tune_overlap": 0.995,
+  "test_overlap": 0.9933,
   "test_ci95": [
-   0.9918,
-   0.9954
+   0.9916,
+   0.995
   ],
   "test_by_mode": {
-   "generic": 0.9945,
-   "personal": 0.9929
+   "generic": 0.9947,
+   "personal": 0.992
   }
  },
  "rule2_recall": {
@@ -39,29 +39,29 @@
   }
  },
  "rule3_latency": {
-  "db_p95_ms": 1.97,
+  "db_p95_ms": 1.8,
   "passed": true
  },
  "latency": {
   "db_K100": {
-   "p50_ms": 1.55,
-   "p95_ms": 1.97
+   "p50_ms": 1.38,
+   "p95_ms": 1.8
   },
   "db_K200": {
-   "p50_ms": 2.57,
-   "p95_ms": 3.65
+   "p50_ms": 2.13,
+   "p95_ms": 2.64
   },
   "db_K400": {
-   "p50_ms": 4.24,
-   "p95_ms": 5.34
+   "p50_ms": 3.66,
+   "p95_ms": 4.53
   },
   "db_K800": {
-   "p50_ms": 7.81,
-   "p95_ms": 9.47
+   "p50_ms": 6.81,
+   "p95_ms": 8.12
   },
   "numpy_exact_e5": {
-   "p50_ms": 4.27,
-   "p95_ms": 9.05
+   "p50_ms": 2.41,
+   "p95_ms": 4.73
   }
  },
  "all_rules_passed": true

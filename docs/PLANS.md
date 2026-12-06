@@ -208,6 +208,11 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
   - No backend/contract change (the app does not draw the 3,750 sample points); fix the stale "60" in `V2_CONTRACT.md` and the `ThemeMapView` comment.
   - Verification: app build + unit tests; screenshots of both views via adb; user phone check. Docs: TODO, PLANS, handoff, status if needed.
 - **Second vector database: not before the report is finished** (user, 2026-12-05: "it's determined"); pgvector stays.
+- **Category-text fix + re-run (user: "Both, in that order", 2026-12-05), accepted 2026-12-06 (user: "definitely keep the fix"; names fine on a sample check) → D-053:**
+  - `catalog.py`: a `main_category_en` that is a source/meta name falls back to the most specific taxonomy tag; meta-tag match ignores spaces; `en:non-food-product` added. Same 40,000 products; 336 category texts changed; 0 leaks left.
+  - Notebooks 01–07 re-run: k = 150 again but a different partition (1.4 % identical ids); 83 names carried (>= 80 % overlap), 67 re-drafted → `ml/theme_labels_review.md` for review. Changed parameters: half-life 5 → 3, w_like 3 → 5, gamma 0.1 → 0.
+  - Rules: retrieval hybrid 0.366 vs 0.354 / 0.339 ✅; explanations ✅; feedback +0.008 CI [0.004, 0.011] ✅; MMR, gate ✅; notebook 07 ✅ (K 100, overlap 0.993); **personalization +0.0023, CI [−0.0002, 0.0048] ❌ (was [0.0002, 0.0052])**.
+  - Bundle `20261205-b3438028` (verifier 10/10), pgvector reloaded. Notebook 08 (dataset profile) added. Previous state is in git (bundle `20261205-65f6b0dd`, still on disk).
 - **Logged for widening:** 333 products whose category is a source-database name (export data issue).
 - **S2 accepted 2026-12-05** (user: "150 is ok, and enough"): 150 names approved as drafted (`ml/theme_labels_review.md`); bundle `20261205-65f6b0dd`, verifier 10/10.
 

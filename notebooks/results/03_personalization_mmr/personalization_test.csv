@@ -1,4 +1,4 @@
 ,ndcg@10,ndcg@10_in_interest,ndcg@10_out_of_interest,similar_share@10,interest_share@10,rank_changed
-generic,0.7669,0.7833,0.7069,0.6595,0.8236,0.0
-centroid,0.7688,0.7867,0.7038,0.6581,0.8306,0.946
-multi_interest,0.7696,0.7874,0.7044,0.6573,0.8331,0.959
+generic,0.7685,0.7853,0.7069,0.6631,0.8255,0.0
+centroid,0.771,0.7894,0.704,0.6626,0.8333,0.943
+multi_interest,0.7707,0.7887,0.705,0.6604,0.8349,0.959

@@ -1,6 +1,6 @@
 ,median_ms,p95_ms
-encode_single_torch,22.698,34.463
-search_top50_n1000,0.057,0.084
-search_top50_n10000,3.898,17.614
-search_top50_n100000,11.563,28.211
-encode_single_onnx,18.23,49.593
+encode_single_torch,17.293,24.831
+search_top50_n1000,0.036,0.043
+search_top50_n10000,0.105,3.001
+search_top50_n100000,6.481,11.823
+encode_single_onnx,9.408,21.812

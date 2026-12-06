@@ -1,6 +1,6 @@
 ,ndcg@10,disliked_leaf_share@10,disliked_product_shown
-no feedback (today),0.7083,0.0361,0.0272
-chosen feedback,0.7143,0.03,0.0
-likes only (γ=0),0.7168,0.0335,0.0
-dislikes only (w_like=1),0.7156,0.0295,0.0
-hide disliked only,0.7177,0.0336,0.0
+no feedback (today),0.7107,0.036,0.021
+chosen feedback,0.7185,0.0329,0.0
+likes only (γ=0),0.7185,0.0329,0.0
+dislikes only (w_like=1),0.7194,0.0337,0.0
+hide disliked only,0.7194,0.0337,0.0
