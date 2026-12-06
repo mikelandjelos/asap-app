@@ -1,6 +1,6 @@
 # Session handoff
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Start here
 
@@ -21,7 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-D-053 committed (category fix, re-run, notebook 08, bundle `20261205-b3438028`). Next: agree on the writing style with the user (Izveštaj 2 review notes), then T-014 S3 (Izveštaj 3). Known report fact to fix when allowed: Izveštaj 2 "Ocene" says products similar to a disliked one are pushed down — with γ = 0 they no longer are (only the disliked product is hidden).
+T-014/S2: Izveštaj 2 is restyled (agreed style, no run-in headings), reviewed by the user up to Personalizacija, and now has equations (hybrid similarity, MMR, candidate set, PCA, profile/likes/dislikes, text search and gate), the PCA map figure (`ml/report_figures.py`) and the artifact-bundle diagram. Bibliography uses BibTeX `unsrt`. Next: the user's review of the new equations and of the rest of Izveštaj 2, then T-014 S3 (Izveštaj 3: technologies with credited diagrams, datasets from notebook 08, experiments and measured values).
 
 ## Environment notes
 

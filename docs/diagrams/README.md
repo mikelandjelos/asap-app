@@ -11,6 +11,7 @@ Canonical PlantUML sources for ASAP. They show the **planned final state** of th
 | `recommendation-pipeline.puml` | Backend ranking stages: retrieval, personalization, MMR, explanations |
 | `ai-enrichment-flow.puml` | Data lineage: facts vs AI-derived artifacts |
 | `domain-model.puml` | Domain classes, ownership and the AI-derivation boundary |
+| `artifact-bundle.puml` | Versioned artifact bundle: what it contains, how the offline pipeline produces it, who loads and checks it |
 
 ## Rules
 

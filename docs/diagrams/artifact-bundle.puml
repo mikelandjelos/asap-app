@@ -1,0 +1,82 @@
+@startuml
+!include includes/theme.puml
+
+!ifdef SERBIAN
+  !define DIAGRAM_TITLE ASAP — Verzionisan paket artefakata
+  !define P_OFFLINE Offline pipeline (Python)
+  !define C_DATA Izvozi otvorenih baza\n→ katalog od 40 000 proizvoda
+  !define C_NB Notebook-ovi 01–07\n(eksperimenti, izbor parametara)
+  !define C_EXPORT Izvoz paketa\n(ista biblioteka kao notebook-ovi)
+  !define P_BUNDLE Paket artefakata (verzija = datum + heš)
+  !define A_MANIFEST • manifest.json — verzija, model, parametri, SHA-256 svih datoteka
+  !define A_CATALOG • catalog.jsonl — katalog proizvoda
+  !define A_EMB • embeddings.f32 — semantički vektori (40 000 × 384)
+  !define A_TFIDF • tfidf.json — TF-IDF rečnik i težine
+  !define A_TYPE • type_embeddings.f32 — vektori vrste proizvoda
+  !define A_THEMES • cluster_centroids.f32, themes.json — centroidi i nazivi kategorija
+  !define A_PCA • pca_mean.f32, pca_components.f32 — PCA projekcija
+  !define A_MODEL • model/ — jezički model u ONNX formatu
+  !define A_FIX • fixtures/ — kontrolni primeri (izlazi Python-a)
+  !define P_RUNTIME Upotreba
+  !define C_BACKEND Backend (Java)\nprovera kontrolnih suma pri pokretanju,\nverzija paketa u svakom odgovoru
+  !define C_TESTS Testovi usklađenosti\nJava = Python u granicama tolerancije
+  !define C_DB Vektorska baza (pgvector)\noznačena verzijom paketa
+  !define L_RULES parametri i rezultati
+  !define L_WRITES izvozi
+  !define L_LOADS učitava
+  !define L_CHECKS proveravaju
+  !define L_FILLS puni
+  !define L_SAME ista verzija ili odbijanje
+!else
+  !define DIAGRAM_TITLE ASAP — Versioned artifact bundle
+  !define P_OFFLINE Offline pipeline (Python)
+  !define C_DATA Open database exports\n→ 40,000-product catalog
+  !define C_NB Notebooks 01–07\n(experiments, parameter choice)
+  !define C_EXPORT Bundle export\n(same library as the notebooks)
+  !define P_BUNDLE Artifact bundle (version = date + hash)
+  !define A_MANIFEST • manifest.json — version, model, parameters, SHA-256 of every file
+  !define A_CATALOG • catalog.jsonl — product catalog
+  !define A_EMB • embeddings.f32 — semantic vectors (40,000 × 384)
+  !define A_TFIDF • tfidf.json — TF-IDF vocabulary and weights
+  !define A_TYPE • type_embeddings.f32 — product-type vectors
+  !define A_THEMES • cluster_centroids.f32, themes.json — category centroids and names
+  !define A_PCA • pca_mean.f32, pca_components.f32 — PCA projection
+  !define A_MODEL • model/ — language model in ONNX format
+  !define A_FIX • fixtures/ — parity fixtures (Python outputs)
+  !define P_RUNTIME Use
+  !define C_BACKEND Backend (Java)\nchecksums verified at startup,\nbundle version in every response
+  !define C_TESTS Parity tests\nJava = Python within tolerance
+  !define C_DB Vector database (pgvector)\ntagged with the bundle version
+  !define L_RULES parameters and results
+  !define L_WRITES exports
+  !define L_LOADS loads
+  !define L_CHECKS verify
+  !define L_FILLS fills
+  !define L_SAME same version or refuse
+!endif
+
+title DIAGRAM_TITLE
+
+package "P_OFFLINE" {
+  component "C_DATA" as data
+  component "C_NB" as nb
+  component "C_EXPORT" as export
+}
+
+artifact "P_BUNDLE\n\nA_MANIFEST\nA_CATALOG\nA_EMB\nA_TFIDF\nA_TYPE\nA_THEMES\nA_PCA\nA_MODEL\nA_FIX" as bundle
+
+package "P_RUNTIME" {
+  component "C_BACKEND" as backend
+  component "C_TESTS" as tests
+  database "C_DB" as db
+}
+
+data -right-> nb
+nb -right-> export : L_RULES
+export --> bundle : L_WRITES
+bundle --> tests : L_CHECKS
+bundle --> db : L_FILLS
+bundle --> backend : L_LOADS
+db -right-> backend : L_SAME
+
+@enduml

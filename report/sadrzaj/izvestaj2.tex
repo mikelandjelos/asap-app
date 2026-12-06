@@ -280,9 +280,20 @@ italijanski i srpski naziv iste vrste proizvoda prepoznaju kao srodni. \textbf{L
 nizovima od tri do pet karaktera \cite{tfidf}, zato što ona hvata ono što jezički model lako previdi, a to su nazivi brendova,
 skraćenice, oznake pakovanja i delovi reči.
 
-Sličnost dva proizvoda je konveksna kombinacija kosinusnih sličnosti u oba latentna prostora (hibridna sličnost, pri čemu je udeo svake mere određen faktorom $\alpha$). Takva kombinacija nije izabrana unapred, već je posledica eksperimentalnih merenja kvaliteta različitih reprezentacija. Sam jezički model nije bio značajno bolji od TF-IDF-a, a
+Sličnost dva proizvoda $x$ i $y$ je konveksna kombinacija kosinusnih sličnosti u oba latentna prostora, odnosno
+hibridna sličnost
+\begin{equation}
+  r(x,y) = \alpha \cos(\mathbf{e}_x,\mathbf{e}_y) + (1-\alpha)\cos(\mathbf{t}_x,\mathbf{t}_y),
+  \qquad
+  \cos(\mathbf{u},\mathbf{v}) = \frac{\mathbf{u}^{\top}\mathbf{v}}{\lVert\mathbf{u}\rVert\,\lVert\mathbf{v}\rVert},
+  \label{eq:hibrid}
+\end{equation}
+gde je $\mathbf{e}_x$ semantički vektor proizvoda $x$, $\mathbf{t}_x$ njegov TF-IDF vektor, a faktor $\alpha \in [0,1]$
+određuje udeo svake mere. Oba vektora čuvaju se normalizovana na jediničnu dužinu, pa se kosinusna sličnost svodi na
+skalarni proizvod. Takva kombinacija nije izabrana unapred, već je posledica eksperimentalnih merenja kvaliteta različitih reprezentacija. Sam jezički model nije bio značajno bolji od TF-IDF-a, a
 njihova kombinacija bila je statistički značajno bolja od svakog pojedinačno. Dve reprezentacije imaju slabosti na različitim
-mestima, pa se međusobno dopunjuju. Težina svake od njih izabrana je eksperimentalno, zasebno za poređenje dva proizvoda i za tekstualne upite.
+mestima, pa se međusobno dopunjuju. Težina svake od njih izabrana je eksperimentalno, zasebno za poređenje dva proizvoda i za tekstualne upite. Izabrane vrednosti ovog i ostalih parametara iz nastavka
+poglavlja, kao i eksperimenti kojima su određene, opisani su u Izveštaju~3.
 
 \subsubsection{Slični proizvodi}
 
@@ -297,7 +308,9 @@ konkretan nedostatak naivnog pristupa \enquote{vrati $N$ najbližih proizvoda}.
 \end{figure}
 
 Određivanje kandidata za preporuku, kao što je već rečeno, za proizvod iz upita se izvršava tako što se nađu njemu najsličniji proizvodi iz kataloga po hibridnoj sličnosti. Sam
-proizvod iz upita i proizvodi koje je korisnik već video ili ocenio isključuju se, jer ih korisnik već poznaje.
+proizvod iz upita i proizvodi koje je korisnik već video ili ocenio isključuju se, jer ih korisnik već poznaje. Ako
+je $q$ proizvod iz upita, skor kandidata $x$ bez personalizacije je $s(x) = r(q,x)$, a skup kandidata $C$ čini
+ograničen broj proizvoda sa najvećim skorom.
 
 Otvorene baze sadrže isti proizvod u više pakovanja, sa istim nazivom i brendom, a
 različitim barkodom. Bez posebnog koraka za \textbf{sažimanje varijanti} spisak preporuka se puni istim proizvodom, na primer pet pakovanja istog
@@ -307,7 +320,15 @@ ovog koraka u relevantnosti je zanemarljiva, a duplikati u preporukama nestaju.
 
 Ipak, čak i bez duplikata, deset najbližih proizvoda su često gotovo isti proizvodi različitih
 brendova. Maximal Marginal Relevance \cite{mmr} je metod \textbf{diversifikacije} koji bira preporuke jednu po jednu tako da svaka bude relevantna za upit, a
-istovremeno što različitija od već izabranih. Parametar $\lambda$ određuje ovu ravnotežu, $\lambda = 1$ je čisto rangiranje
+istovremeno što različitija od već izabranih. Ako je $S$ skup već izabranih preporuka, sledeća preporuka je
+\begin{equation}
+  x^{*} = \operatorname*{arg\,max}_{x \in C \setminus S}
+  \Big[\lambda\, s(x) - (1-\lambda) \max_{y \in S} \cos(\mathbf{e}_x,\mathbf{e}_y)\Big],
+  \label{eq:mmr}
+\end{equation}
+pri čemu je drugi sabirak jednak nuli dok je $S$ prazan. Prvi sabirak nagrađuje relevantnost, a drugi kažnjava
+sličnost sa najsličnijom već izabranom preporukom, i postupak se ponavlja dok se ne izabere deset preporuka.
+Parametar $\lambda$ određuje ovu ravnotežu, $\lambda = 1$ je čisto rangiranje
 po relevantnosti, a manje vrednosti daju više raznovrsnosti. Pravilo izbora vrednosti $\lambda$ je određeno za ovu specifičnu upotrebu tako što je izabrana najmanja
 vrednost $\lambda$ koja zadržava bar 95\,\% relevantnosti rangiranja bez diversifikacije, što je izmereno eksperimentom. Time je cena raznovrsnosti
 unapred ograničena, a deset preporuka pokriva primetno više kategorija proizvoda (P2).
@@ -322,9 +343,14 @@ Linearna pretraga, odnosno poređenje upita sa svakim drugim proizvodom u katalo
 katalog mogao da raste bez usporavanja odgovora, prvi korak pretrage prepušten je vektorskoj bazi (PostgreSQL sa
 proširenjem \texttt{pgvector}). Ona pomoću HNSW indeksa \cite{hnsw} brzo, ali sa određenim procentom greške (aproksimativna metoda), vraća ograničen broj najbližih
 proizvoda datom semantičkom vektoru. Ovom skupu dodaju se i proizvodi koji su najbliži po drugoj metodi, TF-IDF-u, jer bi se
-inače izgubili kandidati koji su slični samo po nazivu.
+inače izgubili kandidati koji su slični samo po nazivu. Skup kandidata je tako
+\begin{equation}
+  C = \mathrm{HNSW}_K(\mathbf{e}_q) \cup \mathrm{TFIDF}_K(\mathbf{t}_q),
+\end{equation}
+gde $\mathrm{HNSW}_K$ označava $K$ približno najbližih proizvoda po semantičkom vektoru, a $\mathrm{TFIDF}_K$ $K$
+najbližih proizvoda po TF-IDF vektoru.
 
-Nad ovim, sada malim, skupom kandidata backend ponovo računa tačnu hibridnu sličnost, a svi naredni koraci
+Nad ovim, sada malim, skupom kandidata backend ponovo računa tačnu hibridnu sličnost (jednačina~\ref{eq:hibrid}), a svi naredni koraci
 (personalizacija, sažimanje varijanti, MMR, objašnjenja) ostaju isti. Vektorska baza se dakle koristi samo kao optimizacioni korak koji sužava izbor, ali ne
 odlučuje o redosledu proizvoda u konačnom rezultatu. Zbog toga približna pretraga skoro ne menja rezultat, liste od deset preporuka gotovo su
 identične onima koje daje linearna pretraga nad celim katalogom, a odgovor je brži, pri čemu prednost raste sa veličinom kataloga. Tačna pretraga u memoriji zadržana je
@@ -350,9 +376,29 @@ grupi i ručno pregledani. Mešovite grupe dobile su adekvatno široke nazive um
 sadrži.
 
 \textbf{Mapa kategorija} na ekranu \enquote{Analytics} prikazuje kategorije i korisnika u dve dimenzije, dobijene
-analizom glavnih komponenti (PCA \cite{pca}) u istom prostoru vrste proizvoda. Položaj korisnika (\enquote{You}) je
-prosek vektora vrste proizvoda iz njegove istorije, pa korisnik i kategorije leže u istom prostoru i mogu se porediti.
-Dve dimenzije čuvaju samo mali deo ukupne varijanse, pa mapa služi za orijentaciju, a ne za precizno merenje
+analizom glavnih komponenti (PCA \cite{pca}) u istom prostoru vrste proizvoda. PCA se računa jednom, u offline
+\textit{pipeline}-u, nad vektorima vrste proizvoda $\mathbf{v}_x$ celog kataloga. Iz njih se izračunavaju srednja
+vrednost $\boldsymbol{\mu}$ i dva sopstvena vektora kovarijansne matrice sa najvećim sopstvenim vrednostima, odnosno
+prve dve glavne komponente, koje čine kolone matrice $W_2$. Svaka tačka na mapi je zatim dvodimenzionalna projekcija
+\begin{equation}
+  \mathbf{z} = W_2^{\top}(\mathbf{v} - \boldsymbol{\mu}),
+  \label{eq:pca}
+\end{equation}
+bilo da je $\mathbf{v}$ vektor proizvoda, centroid kategorije ili položaj korisnika. Backend iz paketa artefakata
+koristi samo $\boldsymbol{\mu}$ i $W_2$, pa je projekcija jedno množenje matrice i vektora. Položaj korisnika
+(\enquote{You}) je normalizovan prosek vektora vrste proizvoda iz njegove istorije, pa korisnik i kategorije leže u
+istom prostoru i mogu se porediti (slika~\ref{fig:pca-mapa}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{pca-mapa.png}
+  \caption{Mapa kategorija u ravni prve dve glavne komponente. Sivo su prikazani proizvodi iz uzorka kataloga, zeleno
+  kategorije (površina kruga odgovara broju proizvoda), a narandžasto istorija i položaj primera korisnika koji je
+  pregledao hranu za ljubimce i šampone.}
+  \label{fig:pca-mapa}
+\end{figure}
+
+Dve dimenzije čuvaju samo oko deset procenata ukupne varijanse, pa mapa služi za orijentaciju, a ne za precizno merenje
 udaljenosti, pokazuje kojim delovima ponude se korisnik kreće i koliko su mu interesovanja raznolika. Sto pedeset
 mehurića na ekranu telefona ne bi bilo čitljivo, pa mapa podrazumevano prikazuje samo kategorije u kojima je korisnik
 najaktivniji i deset najvećih kategorija, uz istoriju i poslednji skenirani proizvod. Ipak, postoji \textit{switch} \enquote{Show all}, čijim se uključivanjem
@@ -374,7 +420,8 @@ u profil, jer server, koji ništa ne čuva, za njih nema unapred izračunate vek
 
 Prvobitna ideja (Izveštaj~1) bila je da se korisnik predstavi jednim centroidom, odnosno prosekom vektora pregledanih
 proizvoda. Takav profil, međutim, ne odgovara stvarnom ponašanju kupca. Korisnik koji gleda hranu za mačke i kremu za
-lice dobija centroid negde između, u delu prostora koji ne odgovara nijednom njegovom interesovanju. Zato se koristi
+lice dobija centroid negde između, u delu prostora koji ne odgovara nijednom njegovom interesovanju. Isti efekat vidi se i na mapi kategorija
+(slika~\ref{fig:pca-mapa}), gde položaj primera korisnika pada između dve grupe proizvoda koje je pregledao. Zato se koristi
 \textbf{profil sa više interesovanja}, gde se istorija deli po kategorijama proizvoda i za svaku kategoriju računa
 poseban centroid. Za dati upit koristi se samo interesovanje najbliže proizvodu iz upita, pa skeniranje hrane za
 ljubimce oslanja na interesovanje za hranu za ljubimce, a ne na prosek svega što je korisnik gledao. Ovaj pristup je u
@@ -390,9 +437,33 @@ server uopšte vidi.
 
 Ocene dodatno usmeravaju profil. Proizvod označen sa \enquote{sviđa mi se} ulazi u profil sa znatno većom težinom od
 običnog pregleda i računa se u prag od tri proizvoda. Proizvod označen sa \enquote{ne sviđa mi se} se više nikada ne
-preporučuje i ne računa se u prag. Eksperimenti su pokazali da dodatno potiskivanje proizvoda sličnih onome koji se
-korisniku ne sviđa ne popravlja preporuke, pa se ono ne primenjuje. Ponovni dodir uklanja ocenu, a ocene, kao i
-pregledi, postoje samo na telefonu.
+preporučuje i ne računa se u prag. Ponovni dodir uklanja ocenu, a ocene, kao i pregledi, postoje samo na telefonu.
+
+Profil se formalno računa na sledeći način. Neka su $h_1, \dots, h_n$ pregledani proizvodi, a $l_1, \dots, l_m$
+proizvodi označeni sa \enquote{sviđa mi se}, oba niza poređana od najnovijeg. Njihove težine su
+\begin{equation}
+  w(h_i) = 0{,}5^{(i-1)/H},
+  \qquad
+  w(l_j) = w_{\mathit{like}} \cdot 0{,}5^{(j-1)/H},
+  \label{eq:tezine}
+\end{equation}
+gde je $H$ broj novijih događaja posle kog se težina prepolovi, a $w_{\mathit{like}}$ govori koliko puta ocena vredi
+više od pregleda. Za svaku kategoriju $c$ iz istorije računa se centroid interesovanja
+\begin{equation}
+  \mathbf{p}_c = \frac{\sum_{x \in P_c} w(x)\,\mathbf{e}_x}{\big\lVert \sum_{x \in P_c} w(x)\,\mathbf{e}_x \big\rVert},
+  \label{eq:centroid}
+\end{equation}
+gde je $P_c$ skup pregledanih i pozitivno ocenjenih proizvoda iz kategorije $c$. Za upit $q$ bira se interesovanje
+$c^{*} = \arg\max_c \cos(\mathbf{p}_c, \mathbf{e}_q)$, a skor kandidata postaje
+\begin{equation}
+  s(x) = (1-\beta)\, r(q,x) + \beta \cos(\mathbf{p}_{c^{*}}, \mathbf{e}_x),
+  \label{eq:personal}
+\end{equation}
+pri čemu je $\beta < 0{,}5$, jer proizvod iz upita ostaje glavni kriterijum. Ovaj skor zatim ulazi u diversifikaciju
+(jednačina~\ref{eq:mmr}). Proizvodi iz skupa $D$ označeni sa \enquote{ne sviđa mi se} isključuju se iz skupa kandidata
+$C$. Razmatrano je i dodatno potiskivanje proizvoda sličnih njima, umanjivanjem skora za
+$\gamma \max_{d \in D} \cos(\mathbf{e}_d, \mathbf{e}_x)$, ali su eksperimenti pokazali da ono ne popravlja preporuke,
+pa je $\gamma = 0$ i potiskivanje se ne primenjuje.
 
 \subsubsection{Objašnjenja preporuka}
 \label{sec:objasnjenja}
@@ -415,15 +486,22 @@ tom slučaju sam upit.
 \subsubsection{Pretraga po nazivu}
 \label{sec:pretraga}
 
-Upisani tekst se normalizuje i predstavlja na isti način kao proizvod, istim modelom i istim TF-IDF-om.
-Proizvodi se zatim traže ovom hibridnom sličnošću, uz sažimanje varijanti i diversifikaciju. Udeo leksičke sličnosti je za
-tekstualne upite veći nego kod poređenja dva proizvoda, jer kratak upit često sadrži naziv brenda ili proizvoda koji
+Upisani tekst $u$ se normalizuje i predstavlja na isti način kao proizvod, istim modelom i istim TF-IDF-om, pa
+dobija vektore $\mathbf{e}_u$ i $\mathbf{t}_u$. Relevantnost proizvoda $x$ za upit je hibridna sličnost sa sopstvenim
+faktorom $\alpha_s$,
+\begin{equation}
+  r_s(u,x) = \alpha_s \cos(\mathbf{e}_u,\mathbf{e}_x) + (1-\alpha_s)\cos(\mathbf{t}_u,\mathbf{t}_x),
+  \label{eq:pretraga}
+\end{equation}
+a proizvodi se zatim rangiraju uz sažimanje varijanti i diversifikaciju (jednačina~\ref{eq:mmr}), takođe sa
+sopstvenim parametrom $\lambda_s$. Udeo leksičke sličnosti je za tekstualne upite veći nego kod poređenja dva proizvoda
+($\alpha_s < \alpha$), jer kratak upit često sadrži naziv brenda ili proizvoda koji
 treba pogoditi doslovno. Pretraga nije personalizovana, jer upit već izričito kaže šta korisnik traži.
 
 Pretraga najbližih suseda uvek vraća neki rezultat, čak i za besmislen upit ili za proizvod koga u katalogu nema.
 Prikazivanje deset nasumičnih proizvoda u takvom slučaju navelo bi korisnika da poveruje da su to stvarni pogoci. Zato
-postoji \textbf{prag sličnosti}. Ako ni najbolji proizvod nije dovoljno sličan upitu, aplikacija umesto rezultata
-prikazuje poruku \enquote{No close matches}. Prag je određen eksperimentalno, tako da zadrži veliku većinu stvarnih
+postoji \textbf{prag sličnosti}. Ako ni najbolji proizvod nije dovoljno sličan upitu, odnosno ako je $\max_x r_s(u,x) < \tau$, aplikacija umesto rezultata
+prikazuje poruku \enquote{No close matches}. Prag $\tau$ je određen eksperimentalno, tako da zadrži veliku većinu stvarnih
 upita i odbije besmislene, i na test-skupu nijedan besmislen upit nije prošao ovu proveru. Cena ovakvog izbora je to što se
 potencijalno odbija i mali deo stvarnih upita, naročito onih na jeziku različitom od jezika naziva proizvoda u katalogu.
 
@@ -468,7 +546,15 @@ Rezultat \textit{pipeline}-a je \textbf{verzionisan paket artefakata} koji sadr�
 rečnik, centroide kategorija sa nazivima, PCA projekciju, sve izabrane parametre i jezički model u ONNX formatu, uz
 kontrolne sume svih datoteka. Backend proverava kontrolne sume pri pokretanju i odbija da radi sa oštećenim ili
 neusklađenim paketom, a verzija paketa vraća se u svakom odgovoru. Tako se svaka preporuka može povezati sa tačnim
-stanjem modela iz kog je nastala.
+stanjem modela iz kog je nastala. Sadržaj paketa, njegov nastanak i upotreba prikazani su na
+slici~\ref{fig:paket}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\linewidth]{artifact-bundle.png}
+  \caption{Verzionisan paket artefakata, njegov nastanak u offline \textit{pipeline}-u i upotreba.}
+  \label{fig:paket}
+\end{figure}
 
 Budući da backend u Javi ponovo implementira ono što je izmereno u Python-u, paket sadrži i \textbf{kontrolne
 primere}, odnosno očekivane izlaze Python implementacije za vektore, TF-IDF, pretragu, profile korisnika,
