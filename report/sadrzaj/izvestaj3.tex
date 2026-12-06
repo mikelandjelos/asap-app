@@ -4,11 +4,10 @@ Ovaj izveštaj opisuje tehnologije na kojima se rešenje zasniva i podatke nad k
 tehnologije opisane su sažeto, jer same po sebi ne čine inteligentni deo sistema. Veći deo izveštaja posvećen je
 tehnologijama veštačke inteligencije, skupu podataka i eksperimentima kojima su izabrani parametri iz Izveštaja~2.
 
-\subsection{Programska osnova sistema}
+\subsection{Softverska osnova sistema}
 
-Mobilna aplikacija razvijena je za Android, u Javi, sa klasičnim XML prikazima i komponentama Material 3. Android je
-izabran zato što je dominantna mobilna platforma u Srbiji i regionu, a Java zato što je ista na telefonu i na serveru, pa
-se modeli podataka i pravila validacije pišu jednim jezikom. Aplikacija komunicira sa serverom preko REST API-ja, a
+Mobilna aplikacija razvijena je za Android platformu, u Javi, sa klasičnim XML prikazima i komponentama iz biblioteke Material 3. Android je
+izabran zato što je dominantna mobilna platforma, a Java se koristi i na serveru da bi se mogli upotrebiti isti modeli podataka i pravila validacije, deljeni sa klijentom. Aplikacija komunicira sa serverom preko REST API-ja, a
 istoriju pregleda i ocena čuva u lokalnoj bazi na telefonu. Barkod se do zamene sopstvenim CNN čitačem čita
 gotovim Google Code Scanner modulom.
 
@@ -45,17 +44,16 @@ za oko 10\,ms na običnom procesoru, bez grafičke kartice, što je dovoljno za 
 upoređen sa drugim popularnim višejezičnim modelom iste veličine (\textit{paraphrase-multilingual-MiniLM-L12-v2}) i
 bio je jasno bolji (odeljak~\ref{sec:rezultati}).
 
-Model je izvezen u ONNX format \cite{onnx}, otvoren standard za zapis neuronskih mreža, pa ga server u Javi izvršava
-bez Python-a. Izvoz je proveren poređenjem vektora za 500 proizvoda, a najmanja kosinusna sličnost između vektora iz
-Python-a i iz ONNX modela bila je 0,9999999. Server tako računa iste vektore kao offline \textit{pipeline}, što je
-neophodno za proizvode koji nisu u katalogu, a čiji se vektor računa tek pri upitu.
+Model je \textit{export}-ovan u ONNX format \cite{onnx}, otvoren standard za među-formate (\textit{intermediary format}) neuronskih mreža, 
+što nam omogućava da ga server u Javi izvršava bez Python-a. Ovaj \textit{export} je proveren poređenjem vektora za 500 proizvoda, a najmanja kosinusna  sličnost između vektora iz Python-a i iz ONNX modela bila je 0,9999999. Server tako računa iste vektore kao offline \textit{pipeline}, 
+što je neophodno za proizvode koji nisu u katalogu, a čiji se vektor računa tek pri upitu.
 
-\subsubsection{Karakterski TF-IDF}
+\subsubsection{TF-IDF na nivou slogova}
 
-Leksička reprezentacija je TF-IDF \cite{tfidf} nad nizovima od tri do pet uzastopnih karaktera unutar reči. Težina
-svakog niza raste sa brojem njegovih pojavljivanja u tekstu proizvoda (logaritamski, da duga ponavljanja ne bi
-dominirala) i opada sa brojem proizvoda u kojima se pojavljuje, pa retki nizovi, kao što su delovi naziva brenda,
-nose najviše informacija. Nizovi koji se pojavljuju u samo jednom proizvodu se odbacuju. Karakteri su izabrani umesto
+Leksička reprezentacija je TF-IDF \cite{tfidf} nad slogovima, odnosno nizovima od tri do pet uzastopnih karaktera unutar reči. Težina
+svakog sloga raste sa brojem njegovih pojavljivanja u tekstu proizvoda (logaritamski, da duga ponavljanja ne bi
+dominirala) i opada sa brojem proizvoda u kojima se pojavljuje, pa retki slogovi, kao što su delovi naziva brenda,
+nose najviše informacija. Slogovi koji se pojavljuju u samo jednom proizvodu se odbacuju. Slogovi su izabrani umesto
 celih reči zato što su otporni na padeže, sastavljene reči, skraćenice i greške u kucanju, što je kod kratkih naziva
 proizvoda na više jezika čest slučaj.
 
@@ -65,7 +63,7 @@ dopunjuju, kao što pokazuju eksperimenti u odeljku~\ref{sec:rezultati}.
 
 \subsubsection{Vektorska baza i HNSW indeks}
 
-Pronalaženje najbližih vektora među svim proizvodima je osnovna operacija sistema. Egzaktna pretraga poredi upit sa
+Pronalaženje najbližih vektora među svim proizvodima je osnovna operacija sistema. Linearna pretraga poredi upit sa
 svakim proizvodom, pa njeno vreme raste linearno sa katalogom. Približne metode žrtvuju mali deo tačnosti za
 višestruko brži odgovor, a HNSW (\textit{Hierarchical Navigable Small World}) \cite{hnsw} je danas najčešće korišćena
 među njima.
@@ -77,10 +75,10 @@ Kada u sloju više nema bližeg suseda, pretraga se spušta sloj niže i nastavl
 pretraga održava listu od $ef$ najboljih kandidata, pa veće $ef$ daje tačniji, ali sporiji rezultat. Broj koraka raste
 približno logaritamski sa brojem vektora, umesto linearno.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
-  \includegraphics[width=0.72\linewidth]{hnsw.png}
-  \caption{Pretraga u HNSW grafu, od retkog najvišeg sloja do sloja sa svim proizvodima. Šematski prikaz, ponovo
+  \includegraphics[width=0.65\linewidth]{hnsw.png}
+  \caption{Pretraga u HNSW grafu, od retkog najvišeg sloja do sloja sa svim proizvodima. Šematski prikaz,
   nacrtan prema \cite{hnsw}.}
   \label{fig:hnsw}
 \end{figure}
@@ -125,7 +123,7 @@ značenjem, ne zahteva učenje i radi nad malim skupom kandidata za manje od jed
 diversifikacije pretpostavljaju podatke o ponašanju mnogo korisnika, koje sistem bez naloga i bez istorije na serveru
 namerno nema.
 
-\subsubsection{CNN čitač barkoda}
+\subsubsection[CNN čitač barkoda]{\cnnhl{CNN čitač barkoda}}
 
 Planirani čitač barkoda (odeljak~\ref{sec:cnn}) zasniva se na konvolucionoj neuronskoj mreži koja se izvršava na
 telefonu pomoću TensorFlow Lite-a \cite{tflite}. TensorFlow Lite je izabran zato što je namenjen mobilnim uređajima,
@@ -139,22 +137,22 @@ deo je ove faze projekta.
 
 \subsubsection{Izvori}
 
-Katalog je sastavljen iz javnih izvoza četiri otvorene baze proizvoda porodice Open Food Facts \cite{off}. Open Food
+Katalog je sastavljen iz javnih \textit{export}-a četiri otvorene baze proizvoda porodice Open Food Facts \cite{off}. Open Food
 Facts sadrži prehrambene proizvode, Open Beauty Facts kozmetiku, Open Pet Food Facts hranu za kućne ljubimce, a Open
 Products Facts ostale proizvode. Podatke unosi zajednica korisnika, uglavnom fotografisanjem ambalaže, a baze su
-dostupne pod licencom ODbL, koja dozvoljava upotrebu uz navođenje izvora. Izvozi su CSV datoteke koje se preuzimaju
-jednom i obrađuju offline. Za proizvode kojih nema u katalogu sistem koristi i dva \textit{real-time} izvora, API
-servise Open Food Facts-a i UPCitemdb-a \cite{upcitemdb}.
+dostupne pod licencom ODbL, koja dozvoljava upotrebu uz navođenje izvora. \textit{Export}-i su CSV datoteke koje se preuzimaju
+jednom i obrađuju offline. Za proizvode kojih nema u katalogu sistem koristi i dva \textit{online} servisa, API
+Open Food Facts-a i UPCitemdb-a \cite{upcitemdb}.
 
 \subsubsection{Formiranje kataloga}
 
-Izvozi zajedno sadrže preko 1,4 miliona upotrebljivih proizvoda, odnosno proizvoda sa nazivom, barkodom i bar jednom
+\textit{Export}-i zajedno sadrže preko 1,4 miliona upotrebljivih proizvoda, odnosno proizvoda sa nazivom, barkodom i bar jednom
 oznakom taksonomije. Ceo skup nije preuzet u katalog iz praktičnih razloga, jer bi paket artefakata i vreme
 izračunavanja porasli desetostruko, a većina proizvoda bila bi iz zapadne Evrope. Katalog od 40\,000 proizvoda zato je
 izabran stratifikovano. Proizvodi svake baze grupisani su po osnovnoj grupi taksonomije, zadržane su najveće grupe, a
 iz svake grupe izabrani su prvo proizvodi koji se prodaju u Srbiji i okolnim zemljama, pa zatim proizvodi sa
 najpotpunijim zapisima. Grupe se popunjuju naizmenično do kvote svake baze, pa nijedna vrsta proizvoda ne istiskuje
-ostale. Izbor je deterministički, jer zavisi samo od izvoza i fiksnog početnog stanja generatora slučajnih brojeva.
+ostale. Izbor je deterministički, jer zavisi samo od \textit{export}-a i fiksnog početnog stanja generatora slučajnih brojeva.
 
 \begin{table}[!htbp]
   \centering
@@ -186,7 +184,7 @@ Zapisi su neujednačeni, što je očekivano za podatke koje unosi zajednica (sli
 proizvoda, a sliku 96\,\%, dok opis ima samo 29\,\% proizvoda, a oznake kvaliteta (organsko, bez glutena i slično)
 52\,\%. Open Products Facts uopšte nema polje brenda, a Open Pet Food Facts ima najmanje popunjene zapise. Nazivi su
 kratki, sa medijanom od 21 karaktera, pa tekst proizvoda u proseku čine naziv, brend i nekoliko oznaka taksonomije.
-Zbog toga je reprezentacija koja dobro radi sa kratkim tekstom, kombinacija jezičkog modela i karakterskog TF-IDF-a,
+Zbog toga je reprezentacija koja dobro radi sa kratkim tekstom, kombinacija jezičkog modela i TF-IDF-a na nivou slogova,
 važnija od obrade dugih opisa.
 
 \begin{figure}[!htbp]
@@ -214,7 +212,7 @@ Posebno su obrađene oznake koje opisuju bazu iz koje proizvod potiče umesto vr
 \enquote{Open Beauty Facts} kao kategorija). Takve oznake su zamenjene najspecifičnijom oznakom taksonomije, jer bi
 inače stvarale veštačke kategorije sastavljene samo od proizvoda iste baze.
 
-\textit{Real-time} izvori provereni su ograničenim probnim upitima. Svaki izvor pojedinačno poznavao je od 58 do 67\,\%
+\textit{Online} servisi provereni su ograničenim probnim upitima. Svaki izvor pojedinačno poznavao je od 58 do 67\,\%
 probnih proizvoda, a spajanje podataka polje po polje iz oba izvora dalo je naziv, brend i kategoriju za sve probne
 proizvode. Odgovor Open Food Facts-a trajao je u proseku 160\,ms, a UPCitemdb-a 520\,ms.
 
@@ -257,7 +255,7 @@ diversifikacije, manje $\lambda$ daje više kategorija među deset preporuka po 
 vrednost koja zadržava bar 95\,\% relevantnosti. Na test-skupu ona gubi 1,9\,\% relevantnosti, a broj kategorija među
 preporukama raste sa 1,9 na 2,4.
 
-\begin{figure}[!htbp]
+\begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth]{eksperimenti.png}
   \caption{Izbor parametra hibridne sličnosti (levo) i diversifikacije (desno) na skupu za podešavanje.}

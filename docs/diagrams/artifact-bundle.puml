@@ -4,9 +4,9 @@
 !ifdef SERBIAN
   !define DIAGRAM_TITLE ASAP — Verzionisan paket artefakata
   !define P_OFFLINE Offline pipeline (Python)
-  !define C_DATA Izvozi otvorenih baza\n→ katalog od 40 000 proizvoda
+  !define C_DATA Export-i otvorenih baza\n→ katalog od 40 000 proizvoda
   !define C_NB Notebook-ovi 01–07\n(eksperimenti, izbor parametara)
-  !define C_EXPORT Izvoz paketa\n(ista biblioteka kao notebook-ovi)
+  !define C_EXPORT Export paketa\n(ista biblioteka kao notebook-ovi)
   !define P_BUNDLE Paket artefakata (verzija = datum + heš)
   !define A_MANIFEST • manifest.json — verzija, model, parametri, SHA-256 svih datoteka
   !define A_CATALOG • catalog.jsonl — katalog proizvoda
@@ -22,7 +22,7 @@
   !define C_TESTS Testovi usklađenosti\nJava = Python u granicama tolerancije
   !define C_DB Vektorska baza (pgvector)\noznačena verzijom paketa
   !define L_RULES parametri i rezultati
-  !define L_WRITES izvozi
+  !define L_WRITES export
   !define L_LOADS učitava
   !define L_CHECKS proveravaju
   !define L_FILLS puni

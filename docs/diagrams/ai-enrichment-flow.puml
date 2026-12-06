@@ -3,7 +3,7 @@
 
 !ifdef SERBIAN
   !define DIAGRAM_TITLE ASAP — Poreklo podataka i AI obogaćivanje
-  !define SOURCE_LABEL Izvozi otvorenih podataka\ni spoljni API-ji
+  !define SOURCE_LABEL Export-i otvorenih podataka\ni spoljni API-ji
   !define NORMALIZE_LABEL Deterministička normalizacija\n(spajanje po poljima)
   !define PRODUCT_LABEL Normalizovan proizvod\n(činjenice + poreklo)
   !define FACT_UI_LABEL Činjenični detalji proizvoda

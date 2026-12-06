@@ -51,7 +51,7 @@ ASAP (\textit{Automatska Semantička Analiza Proizvoda}) je Android aplikacija s
 sekundi kaže šta je proizvod koji drži u ruci i šta još može da pogleda. Kupac skenira barkod kamerom telefona, ukuca
 njegove cifre ili upiše naziv proizvoda (P7). Aplikacija prikazuje naziv, brend, kategoriju i sliku proizvoda, zajedno
 sa izvorom podataka i licencom (P1). Podaci dolaze prvo iz sopstvenog kataloga od 40\,000 proizvoda izabranih iz
-otvorenih baza porodice Open Food Facts, a za proizvode van kataloga iz \textit{real-time} upita ka Open Food Facts i UPCitemdb
+otvorenih baza porodice Open Food Facts, a za proizvode van kataloga iz upita ka \textit{online} servisima Open Food Facts i UPCitemdb
 servisima, pri čemu se podaci spajaju polje po polje i nikada ne generišu veštačkim putem (P6).
 
 Uz svaki proizvod aplikacija prikazuje deset raznovrsnih sličnih proizvoda (P2). Sličnost se računa po značenju opisa
@@ -95,7 +95,7 @@ se baza dopuni. Projekat zauzvrat koristi otvorene podatke uz poštovanje licenc
 
 Prva prednost je to što \textbf{ASAP preporučuje proizvode po semantičkom značenju}, a ne po tačnom nazivu. Za razliku od aplikacija koje
 ocenjuju sastav proizvoda, ASAP odgovara na pitanje \enquote{šta je slično ovome}. Proizvodi se porede po značenju opisa, uz pomoć višejezičnog modela,
-i po sličnosti naziva na nivou karaktera. Zato preporuke funkcionišu i kada se proizvodi zovu različito ili su opisani
+i po sličnosti naziva na nivou slogova. Zato preporuke funkcionišu i kada se proizvodi zovu različito ili su opisani
 na različitim jezicima, i to za sve četiri vrste proizvoda iz otvorenih baza, a ne samo za hranu.
 
 Druga prednost su \textbf{raznovrsne preporuke bez ponavljanja}. Spisak sličnih proizvoda ne sadrži isti proizvod u drugom pakovanju niti
@@ -175,7 +175,7 @@ svaki upit ona šalje najnoviji deo te istorije (prozor). \textbf{Backend} je je
 barkod u proizvod i računa preporuke. On nema bazu korisnika i posle odgovora ne pamti ništa o upitu. Katalog proizvoda
 i njihovi vektori nalaze se u vektorskoj bazi, a ostali naučeni artefakti u verzionisanom paketu koji backend učitava
 pri pokretanju. \textbf{Offline \textit{pipeline}} (skup Jupyter notebook-ova i Python biblioteke) bira
-katalog, računa vektore, kategorije i parametre, proverava ih i izvozi kao paket.
+katalog, računa vektore, kategorije i parametre, proverava ih i \textit{export}-uje kao paket.
 
 Ovakva podela je posledica tri odluke. Prvo, server bez stanja (\textit{stateless}) rešava problem privatnosti (P4) na
 nivou arhitekture. Server ne može da otkrije ili zloupotrebi istoriju koju ne čuva. Istovremeno,
@@ -222,7 +222,7 @@ odmah, umesto da se pogrešan broj pošalje serveru i kupcu prikaže kao \enquot
 pomaže kada proizvod nema čitljiv barkod ili kada kupac traži nešto što nema u ruci. Kako pretraga radi i zašto ponekad
 namerno ne vraća rezultate, opisano je u odeljku~\ref{sec:pretraga}.
 
-\subsubsection{Planirani CNN čitač barkoda}
+\subsubsection[Planirani CNN čitač barkoda]{\cnnhl{Planirani CNN čitač barkoda}}
 \label{sec:cnn}
 
 Duboko učenje za čitanje barkoda je jedna od tehnologija na kojima se projekat zasniva (Izveštaj~1), a sopstveni čitač
@@ -276,8 +276,8 @@ Da bi se proizvodi poredili po značenju (P2), svaki proizvod se predstavlja tek
 najspecifičnijih oznaka taksonomije Open Food Facts-a i kratkog opisa, kada postoje. Taj tekst se zatim predstavlja na dva
 načina. \textbf{Semantički vektor} dobija se višejezičnim jezičkim modelom \textit{multilingual-e5-small} \cite{e5},
 proizvodi sličnog značenja dobijaju bliske vektore (gde je metrika kosinusna sličnost), čak i kada su opisani na različitim jezicima, pa se, na primer,
-italijanski i srpski naziv iste vrste proizvoda prepoznaju kao srodni. \textbf{Leksička reprezentacija} je TF-IDF nad
-nizovima od tri do pet karaktera \cite{tfidf}, zato što ona hvata ono što jezički model lako previdi, a to su nazivi brendova,
+italijanski i srpski naziv iste vrste proizvoda prepoznaju kao srodni. \textbf{Leksička reprezentacija} je TF-IDF na nivou
+slogova, odnosno nizova od tri do pet karaktera \cite{tfidf}, zato što ona hvata ono što jezički model lako previdi, a to su nazivi brendova,
 skraćenice, oznake pakovanja i delovi reči.
 
 Sličnost dva proizvoda $x$ i $y$ je konveksna kombinacija kosinusnih sličnosti u oba latentna prostora, odnosno
@@ -415,7 +415,7 @@ za nju potrebno telefon šalje uz upit, a server iz toga gradi profil samo za ta
 Dok korisnik nije pregledao bar tri različita proizvoda iz kataloga, preporuke su opšte (\enquote{Similar products}) i
 zavise samo od proizvoda iz upita. Ovaj \textbf{hladan start} postoji zato što profil od jednog ili dva proizvoda nije
 pouzdan i samo bi skretao preporuke u nasumičnom pravcu. Aplikacija jasno prikazuje u kom je stanju, pa korisnik uvek
-zna da li gleda opšte ili lične preporuke. Proizvodi pronađeni \textit{real-time} upitom ka spoljnim servisima ne ulaze
+zna da li gleda opšte ili lične preporuke. Proizvodi pronađeni preko \textit{online} servisa ne ulaze
 u profil, jer server, koji ništa ne čuva, za njih nema unapred izračunate vektore.
 
 Prvobitna ideja (Izveštaj~1) bila je da se korisnik predstavi jednim centroidom, odnosno prosekom vektora pregledanih
@@ -514,9 +514,9 @@ se proizvodi koji se korisniku ne sviđaju više ne prikazuju.
 
 Druga petlja je \textbf{zajednička}. Kada proizvod nije pronađen, aplikacija otvara obrazac za dodavanje proizvoda u
 Open Food Facts, sa već popunjenim barkodom. Sam unos i prijava obavljaju se na stranici Open Food Facts-a, bez
-posredovanja ASAP servera. Kada zajednica doda proizvod, \textit{real-time} upit ga pronalazi već pri sledećem
+posredovanja ASAP servera. Kada zajednica doda proizvod, upit ka \textit{online} servisima ga pronalazi već pri sledećem
 skeniranju, pa svako neuspešno skeniranje može da popravi podatke za sve korisnike (P6). Ponovno izračunavanje
-kataloga i parametara iz novih izvoza podataka obavlja offline \textit{pipeline}.
+kataloga i parametara iz novih \textit{export}-a podataka obavlja offline \textit{pipeline}.
 
 \subsubsection{Privatnost}
 
@@ -539,8 +539,8 @@ eksperimentalno u notebook-ovima. Za svaki eksperiment unapred je određeno koje
 se parametar bira, na kom se proverava i kada se izbor smatra uspešnim. Podaci se dele na deo za podešavanje i deo za
 proveru, razlike se izražavaju intervalima poverenja, a rezultat se prijavljuje i kada nije onakav kakav se očekivao.
 Na taj način se izbegava nesvesno prilagođavanje rezultata očekivanjima, a sve tvrdnje o kvalitetu sistema postaju
-proverljive. Svi notebook-ovi koriste fiksan \textit{RNG seed} i istu biblioteku koja izvozi artefakte, pa je ono što je izmereno
-upravo ono što se izvozi.
+proverljive. Svi notebook-ovi koriste fiksan \textit{RNG seed} i istu biblioteku koja \textit{export}-uje artefakte, pa je ono što je
+izmereno upravo ono što se \textit{export}-uje.
 
 Rezultat \textit{pipeline}-a je \textbf{verzionisan paket artefakata} koji sadrži katalog, vektore, TF-IDF
 rečnik, centroide kategorija sa nazivima, PCA projekciju, sve izabrane parametre i jezički model u ONNX formatu, uz

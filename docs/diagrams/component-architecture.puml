@@ -27,8 +27,8 @@
   !define VECTOR_DB_LABEL Katalog + vektorska baza\n(PostgreSQL + pgvector)
   !define BUNDLE_LABEL Paket artefakata\n(TF-IDF, klasteri, PCA, parametri)
   !define OFFLINE_LABEL Offline ML pipeline
-  !define EXPORT_LABEL Izvozi otvorenih podataka\n(Open Food/Beauty/Pet Food/Products Facts)
-  !define NOTEBOOKS_LABEL Notebook-ovi + ml/\n(evaluacija, izvoz)
+  !define EXPORT_LABEL Export-i otvorenih podataka\n(Open Food/Beauty/Pet Food/Products Facts)
+  !define NOTEBOOKS_LABEL Notebook-ovi + ml/\n(evaluacija, export)
   !define REFIT_LABEL Pipeline ponovnog fitovanja\n(drift, orkestracija)
   !define OFF_LABEL Open Facts API
   !define UPC_LABEL UPCitemdb API
