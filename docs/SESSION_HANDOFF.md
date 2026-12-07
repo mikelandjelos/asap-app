@@ -14,7 +14,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
   - The app scans with our reader: Zharkov ONNX → zxing-cpp + ZBar vote → full-frame fallback → confirmed in 2 of 5 frames. Google Code Scanner only if the model fails to load.
   - User's first scans: 11 of 13 confirmed, one product never read. The user says the catalog is "the one big problem", not discussed yet.
 - **Backend:** HTML in live descriptions fixed (c2a3ac5); the jar running on :8080 includes it.
-- **Git:** the local commits since ee17bde are not pushed. A push containing the wine scanner frame (`report/slike/t3-skener.png`, handwritten notebook in view) was blocked earlier; the user pushes it themselves (`! git push`) or replaces that frame. The C4 scanner screenshots will replace it anyway.
+- **Git:** local commits since ee17bde are not pushed. `report/slike/t3-skener.png` (handwritten notebook in view) is deleted from the tree in C4, but it is still in the unpushed history (commit a8dda74 and later); a push still carries it, so the user decides (push it themselves with `! git push`, or rewrite that history before pushing).
 - **Scratchpad (not durable):** `logo-regen/` with Nano Banana prompts for the logo and title image (the user may bring back `asap-logo.png`, `asap-logo-symbol.png`, `naslovna-slika.png`).
 
 ## Next action
@@ -22,8 +22,8 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 0. Notebook 09b done (0d8b1e2), measured and **not shipped** (user: only our CNN + current decoders); see PLANS T-015. The ML Kit reference mode was built and removed again at the user's request. Bibliography entries for C4 are in `report/literatura.bib` (barber-eaai, barber-icpr, zharkov, yolov8, rtdetr, zxingcpp, zbar), not yet cited.
 
 1. **C3 done:** 18/18 scans confirmed by our reader, median 0.73 s (details in PLANS T-015). The user notes that scanned products resolve through live lookups instead of the catalog — the catalog-coverage problem, to discuss next (not started).
-2. **C4 (in progress):** done: `sec:cnn` prose + `tab:cnn` (Izv 2), Izv 3 subsection (ONNX Runtime) + `tab:rezultati` row, Izv 5 (73 tests, reader limitation), component/deployment diagrams (ONNX, zxing-cpp + ZBar). Left: new scanner screenshots for Izv 5 (`app-skener.png`, `t3-skener.png`, user approval; the old t3 frame shows a handwritten notebook), caption "Čitač barkoda je za sada gotov Google Code Scanner modul" in Izv 5, remove `\cnnhl` (preambula + captions). The read-rate figure of notebook 09 is not used in the report (table instead). Report is 38 PDF pages, literature from p. 36.
-   - Demo products: a background agent writes `presentation/demo_products.csv` (Serbian market products whose barcode is in the catalog; Pulmoll is the out-of-catalog example).
+2. **C4 done:** `sec:cnn` + `tab:cnn` (Izv 2), Izv 3 (ONNX Runtime, `tab:rezultati` row), Izv 5 (new screenshot of our reader on Pulmoll in `app-skener.png`, approved by the user; `t3-skener.png` removed from the unknown-product figure; 73 tests; reader limitation), diagrams, `\cnnhl` removed. Report: 38 PDF pages, literature from p. 36. T-015 awaits the user's acceptance.
+   - Demo products: `presentation/demo_products.csv` (e18db5c), 19 Serbian-market products whose barcode is in the catalog (13 verified on Idea's online shop); Pulmoll is the out-of-catalog example.
 3. **T-014/S6:** final pass, compression to ≤ 35 pages, literature check.
 
 ## Environment notes
