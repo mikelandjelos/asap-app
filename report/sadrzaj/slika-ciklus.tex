@@ -6,19 +6,19 @@
     tok/.style={-latex, line width=0.9pt, fTeal!70!fInk}
   ]
   \foreach \i/\stil/\tekst in {
-      1/korak/{Pravilo izbora\\postavljeno unapred},
-      2/korak/{Eksperiment na skupu\\za podešavanje},
-      3/korak/{Merenje na\\test-skupu},
+      1/korak/{Očekivane performanse\\određene unapred},
+      2/korak/{Eksperiment na\\trening skupu},
+      3/korak/{Merenje na\\test skupu},
       4/korak/{Odluka, i kada\\rezultat nije povoljan},
-      5/svetao/{\textit{Export} verzionisanog\\paketa artefakata},
-      6/svetao/{Implementacija u Javi\\i testovi usklađenosti},
-      7/svetao/{Provera na\\telefonu},
-      8/svetao/{Novi podaci\\ili nalazi}} {
+      5/svetao/{\textit{Export} verzije\\paketa artefakata},
+      6/svetao/{Implementacija u Javi\\i diferencijalni testovi},
+      7/svetao/{Provera na\\uređaju (telefonu)},
+      8/svetao/{Novi podaci\\ili ispravke modela}} {
     \node[\stil] (c\i) at ({157.5 - 45*(\i-1)}:{5.7cm and 2.35cm}) {\tekst};
   }
   \foreach \i [evaluate=\i as \j using {int(mod(\i,8)+1)}] in {1,...,8} {
     \draw[tok] (c\i) to[bend left=12] (c\j);
   }
   \node[align=center, font=\footnotesize\bfseries, text=fInk] at (0,0.18) {AI razvojni ciklus};
-  \node[align=center, font=\scriptsize, text=fInk] at (0,-0.32) {\textcolor{fTeal}{\rule{1.6ex}{1.6ex}} izbor parametara\quad \textcolor{fGlow}{\rule{1.6ex}{1.6ex}} ugradnja};
+  \node[align=center, font=\scriptsize, text=fInk] at (0,-0.32) {\textcolor{fTeal}{\rule{1.6ex}{1.6ex}} Izbor parametara\quad \textcolor{fGlow}{\rule{1.6ex}{1.6ex}} Ugradnja modela};
 \end{tikzpicture}
