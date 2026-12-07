@@ -30,6 +30,7 @@ import androidx.core.content.ContextCompat;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import rs.ac.ni.elfak.asap.BuildConfig;
 import rs.ac.ni.elfak.asap.R;
 
 /**
@@ -45,7 +46,7 @@ public final class CnnScannerActivity extends AppCompatActivity {
 
     private final ExecutorService analysis = Executors.newSingleThreadExecutor();
     private final ReadVote.Confirmer confirmer = new ReadVote.Confirmer();
-    private CnnBarcodeReader reader;
+    private FrameReader reader;
     private PreviewView preview;
     private BoxView overlay;
     private long firstFrameNs;
@@ -84,7 +85,8 @@ public final class CnnScannerActivity extends AppCompatActivity {
 
         analysis.execute(() -> {
             try {
-                reader = new CnnBarcodeReader(getApplicationContext());
+                reader = "mlkit".equals(BuildConfig.READER)
+                        ? new MlKitReferenceReader() : new CnnBarcodeReader(getApplicationContext());
                 runOnUiThread(this::requestCamera);
             } catch (Throwable t) {
                 Log.w(TAG, "model failed to load", t);
@@ -152,8 +154,8 @@ public final class CnnScannerActivity extends AppCompatActivity {
         if (confirmed != null && !done) {
             done = true;
             long ms = (System.nanoTime() - firstFrameNs) / 1_000_000;
-            Log.i(TAG, String.format(Locale.ROOT, "source=CNN value=%s stage=%s frames=%d timeToValueMs=%d",
-                    confirmed, f.stage, frames, ms));
+            Log.i(TAG, String.format(Locale.ROOT, "source=%s value=%s stage=%s frames=%d timeToValueMs=%d",
+                    reader.source(), confirmed, f.stage, frames, ms));
             runOnUiThread(() -> {
                 setResult(RESULT_OK, new Intent().putExtra(EXTRA_VALUE, confirmed));
                 finish();

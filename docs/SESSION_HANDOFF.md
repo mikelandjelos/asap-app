@@ -23,7 +23,8 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
    - It adds OpenCV's barcode reader, zxing-cpp `tryDenoise` / GlobalHistogram, and crop scales 1.5/2.0 to the chosen pipeline.
    - Same rule as notebook 09: val choice within 100 ms, simpler if within 1 point, test once.
    - Adopt on the phone only if it clearly wins and the change is small (zxing settings/scales). OpenCV on the phone only for a large gain.
-   - **Agreed for C3 (user):** add an ML Kit Barcode Scanning *reference* mode to the scanner screen (e.g. `-Pasap.reader=mlkit`, logged `source=MLKIT`). Same products, same screen and confirmation rule; ML Kit never feeds our numbers. ML Kit is not used as our decoder (it would make Google's model do the reading).
+   - **C3 prep done (approved by the user):** ML Kit *reference* mode, `-Pasap.reader=mlkit` → `MlKitReferenceReader` behind the `FrameReader` interface; same frames, check-digit filter, 2-of-5 confirmer and timing, logged `source=MLKIT`. ML Kit is not our decoder. It adds `libbarhopper_v3.so` (≈5 MB) to every debug/release APK; acceptable for the measurement, could be removed after C3.
+   - Bibliography entries for C4 are in `report/literatura.bib` (barber-eaai, barber-icpr, zharkov, yolov8, rtdetr, zxingcpp, zbar), not yet cited.
 
 1. **C3 (the user scans):**
    - build `./gradlew installDebug -Pasap.cnnOnly=true` (and `adb reverse tcp:8080 tcp:8080`);

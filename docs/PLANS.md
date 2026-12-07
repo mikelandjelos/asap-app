@@ -297,5 +297,5 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 | --- | --- | --- |
 | C1 | `ml/asap_ml/barcode/` (split, experts, decoders, evaluation, combination), notebook 09 | Split identical to BarBeR's script (fold 2, 8 748 images, 0 mismatches); fold-leak assert; nbconvert exit 0; rules and chosen pipeline printed |
 | C2 | ONNX export, Android reader (CameraX, ONNX Runtime, zxing-cpp 3.2.1 = Python version), GCS fallback, source tags | Java parity test; unit, lint, assemble; MainFlowTest |
-| C3 | Phone measurement, CNN-only | Phone log `source=CNN` only; p95 and success |
+| C3 | Phone measurement: our reader (`-Pasap.cnnOnly=true`) vs ML Kit reference (`-Pasap.reader=mlkit`, same screen/confirmer) on the same products; prep done (reference mode, user-approved) | Phone log `source=CNN` / `source=MLKIT` kept apart; success and time to value (median, p95) |
 | C4 | Report `sec:cnn`, table row, screenshots, bibliography; decision and docs | LaTeX build; docs synced |
