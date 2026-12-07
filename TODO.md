@@ -49,7 +49,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [x] C2: ONNX izvoz i Android čitač (CameraX, ONNX Runtime, zxing-cpp + ZBar glasanje, potvrda u 2 od 5 kadrova; GCS samo ako model ne može da se učita; D-054). 73 jedinična i 11 UI testova prolaze. Prvo skeniranje korisnika: 11 od 13 pokušaja potvrđeno (0,3–2,4 s), jedan proizvod nije pročitan ni u jednom kadru.
 - [x] C3: merenje na telefonu, samo naš čitač (`-Pasap.cnnOnly=true`): 15–20 proizvoda, uspešnost i vreme do vrednosti (18/18, medijana 0,73 s).
 - [x] Sveska 09b: dodatni dekoderi (OpenCV, podešavanja zxing-cpp, uvećani isečci) izmereni; ne ugrađuju se (više pogrešnih čitanja, +34 MB).
-- [ ] C4: izveštaj (`sec:cnn`) i dokumentacija.
+- [ ] C4: izveštaj (`sec:cnn`) i dokumentacija. Urađeno: `sec:cnn` (Izv 2) prepisan sa tabelom `tab:cnn`, Izv 3 (ONNX Runtime umesto TFLite, red u `tab:rezultati`), Izv 5 (testovi, ograničenje čitača), dijagrami komponenti i raspoređivanja. Ostaje: snimci ekrana skenera (uz odobrenje), naslovi slika u Izv 5, uklanjanje `\cnnhl`.
 
 ## T-013: vektorska baza i veći katalog — zatvoren 2026-12-05 (lean varijanta; proširenje ispod ostaje otvoreno)
 

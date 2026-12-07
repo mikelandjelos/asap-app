@@ -161,7 +161,7 @@ licenci, pa je cena rada jedan server sa bazom podataka, zavisno od potražnje i
 
 Funkcionalnost je proverena na više nivoa. Server ima 71 automatski test, koji pokrivaju razrešavanje proizvoda, API
 i AI \textit{pipeline}. Među njima su i diferencijalni testovi, u kojima Java implementacija mora da reprodukuje primere izračunate u Python-u, počevši od generisanih vektora jezičkog modela do konačnih lista preporuka i razloga, ali u granicama
-tolerancije numeričkih izračunavanja. Pri pokretanju server proverava kontrolne sume svih datoteka iz paketa artefakata i u slučaju neslaganja odbija vektorsku bazu napunjenu iz nepoznate verzije paketa. Aplikacija ima 64 jedinična testa i 11 testova korisničkog interfejsa koji su 
+tolerancije numeričkih izračunavanja. Pri pokretanju server proverava kontrolne sume svih datoteka iz paketa artefakata i u slučaju neslaganja odbija vektorsku bazu napunjenu iz nepoznate verzije paketa. Aplikacija ima 73 jedinična testa i 11 testova korisničkog interfejsa koji su 
 izvršavani na stvarnom klijentskom uređaju (telefonu), uz zamenski server sa unapred zadatim odgovorima, pa pokrivaju i stanja kao što su
 nepoznat proizvod, pogrešno unet barkod, nedostupan server i pretraga bez bliskih rezultata. Svaki parametar AI komponenti izabran je
 eksperimentom sa unapred očekivanim performansama, a rezultati su zbirno prikazani u tabeli~\ref{tab:rezultati}. Na
@@ -170,4 +170,5 @@ izveštaju.
 
 Provera ipak ima i jasna ograničenja. Relevantnost preporuka merena je na sintetičkim korisnicima i oznakama taksonomije,
 pa pokazuje da sistem radi ono što je zamišljeno na veštački stvorenim test primerima, ali ne i koliko su preporuke korisne stvarnim kupcima. Upiti na srpskom jeziku ponekad ostaju zanemarene zbog praga pretrage, jer katalog ne sadrži dovoljno naziva na srpskom, a domaći proizvodi,
-iako zastupljeni mnogo više nego u izvornim bazama, čine manjinu kataloga. Barkod se za sada čita gotovim modulom, a zamena sopstvenim CNN čitačem opisana je u poglavlju~\ref{sec:cnn}.
+iako zastupljeni mnogo više nego u izvornim bazama, čine manjinu kataloga. Sopstveni CNN čitač na zahtevnom skupu BarBeR ispravno čita 87,3\,\% barkodova, manje od postavljenog cilja od 95\,\%, a
+glavni prostor za poboljšanje je dekodiranje sitnih i zamućenih barkodova (odeljak~\ref{sec:cnn}).

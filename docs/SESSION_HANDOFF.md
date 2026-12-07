@@ -22,10 +22,8 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 0. Notebook 09b done (0d8b1e2), measured and **not shipped** (user: only our CNN + current decoders); see PLANS T-015. The ML Kit reference mode was built and removed again at the user's request. Bibliography entries for C4 are in `report/literatura.bib` (barber-eaai, barber-icpr, zharkov, yolov8, rtdetr, zxingcpp, zbar), not yet cited.
 
 1. **C3 done:** 18/18 scans confirmed by our reader, median 0.73 s (details in PLANS T-015). The user notes that scanned products resolve through live lookups instead of the catalog — the catalog-coverage problem, to discuss next (not started).
-2. **C4:**
-   - rewrite `sec:cnn` (Izveštaj 2) as prose: the localize→decode split, Zharkov's architecture, cascade and vote, protocol, results table (notebook 09 summary.json), phone results, BarBeR attribution and licence, ONNX instead of TFLite;
-   - add a CNN row to `tab:rezultati` (Izv 3) and fix the read-rate figure (vote baseline, references on the same subset);
-   - new scanner screenshots with the user's approval; Izv 5 wording ("gotov modul"); cite the bibliography entries already added; mention notebook 09b (more decoders: +4 points but 1.16 % wrong reads, not shipped); remove `\cnnhl`.
+2. **C4 (in progress):** done: `sec:cnn` prose + `tab:cnn` (Izv 2), Izv 3 subsection (ONNX Runtime) + `tab:rezultati` row, Izv 5 (73 tests, reader limitation), component/deployment diagrams (ONNX, zxing-cpp + ZBar). Left: new scanner screenshots for Izv 5 (`app-skener.png`, `t3-skener.png`, user approval; the old t3 frame shows a handwritten notebook), caption "Čitač barkoda je za sada gotov Google Code Scanner modul" in Izv 5, remove `\cnnhl` (preambula + captions). The read-rate figure of notebook 09 is not used in the report (table instead). Report is 38 PDF pages, literature from p. 36.
+   - Demo products: a background agent writes `presentation/demo_products.csv` (Serbian market products whose barcode is in the catalog; Pulmoll is the out-of-catalog example).
 3. **T-014/S6:** final pass, compression to ≤ 35 pages, literature check.
 
 ## Environment notes

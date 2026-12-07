@@ -156,7 +156,7 @@ telefonu.
 \subsubsection{Arhitektura i podela odgovornosti}
 
 Rešenje čine tri dela sa jasno odvojenim odgovornostima (slika~\ref{fig:arhitektura}) -- Android aplikacija, backend
-servis i offline ML \textit{pipeline}. Dijagram prikazuje ciljno stanje sistema, uključujući planirani CNN čitač
+servis i offline ML \textit{pipeline}. Dijagram prikazuje ceo sistem, uključujući CNN čitač
 barkoda.
 
 \begin{figure}[!htbp]
@@ -207,8 +207,8 @@ nudi dodavanje u Open Food Facts.
 
 Kupac do proizvoda dolazi na jedan od tri načina, jer nijedan sam ne pokriva sve situacije u prodavnici (P7).
 \textbf{Skeniranje kamerom} je osnovni način, gde čitač prepoznaje formate EAN-13, EAN-8, UPC-A i UPC-E, koji pokrivaju
-praktično sve maloprodajne proizvode, i vraća vrednost koju barkod enkodira zajedno sa formatom. U trenutnoj verziji čitanje obavlja
-Google Code Scanner (ML Kit). Njegova zamena sopstvenim CNN modelom opisana je u nastavku.
+praktično sve maloprodajne proizvode, i vraća vrednost koju barkod enkodira zajedno sa formatom. Čitanje obavlja
+sopstveni CNN čitač, opisan u nastavku.
 
 \textbf{Ručni unos} postoji za oštećene ili teško čitljive barkodove i za situacije kada kamera nije dostupna. Format se
 određuje iz broja cifara, a kontrolna cifra se proverava na telefonu pre slanja upita. Time se greška u kucanju otkriva
@@ -218,25 +218,84 @@ odmah, umesto da se pogrešan broj pošalje serveru i kupcu prikaže kao \enquot
 pomaže kada proizvod nema čitljiv barkod ili kada kupac traži nešto što nema u ruci. Kako pretraga radi i zašto ponekad
 namerno ne vraća rezultate, opisano je u odeljku~\ref{sec:pretraga}.
 
-\subsubsection[Planirani CNN čitač barkoda]{\cnnhl{Planirani CNN čitač barkoda}}
+\subsubsection{CNN čitač barkoda}
 \label{sec:cnn}
 
-Duboko učenje za čitanje barkoda je jedna od tehnologija na kojima se projekat zasniva (Izveštaj~1), a sopstveni čitač
-je planirani deo rešenja. Opšti čitač je privremeno rešenje koje je omogućilo da se ostatak sistema razvije i proveri
-od početka do kraja, a zamena treba da donese čitač čije ponašanje je izmereno i pod kontrolom projekta.
+Duboko učenje za čitanje barkoda jedna je od tehnologija na kojima se projekat zasniva (Izveštaj~1). Opšti čitač
+Google Code Scanner bio je privremeno rešenje koje je omogućilo da se ostatak sistema razvije i proveri od početka do
+kraja, a u poslednjoj fazi zamenjen je sopstvenim čitačem čije je ponašanje izmereno i pod kontrolom projekta. Čitač
+radi u dva koraka na samom telefonu. Konvoluciona neuronska mreža pronalazi barkod u kadru kamere, a klasični dekoderi
+iz pronađene oblasti čitaju vrednost i format. Razdvajanje koraka omogućava da se greške svakog od njih mere posebno, a
+rad na telefonu znači da slika kamere nikada ne napušta uređaj (P4) i da čitanje ne zavisi od kvaliteta veze.
 
-Planirani čitač radi u dva koraka na samom telefonu. Konvoluciona neuronska mreža (CNN), izvršavana pomoću TensorFlow
-Lite-a, pronalazi barkod u kadru kamere, odnosno određuje oblast slike u kojoj se nalazi. Ta oblast se zatim predaje
-dekoderu koji iz nje čita vrednost i format -- klasičnom dekoderu (na primer ZXing) ili, kao alternativa koju treba
-proceniti, DL modelu koji i dekodira. Razdvajanje lokalizacije i dekodiranja omogućava da se greške svakog koraka mere
-posebno, a lokalizacija je deo u kom učenje najviše pomaže, barkod na zakrivljenoj ambalaži, pod uglom ili pri slabom
-svetlu (P7). Rad na telefonu znači da se slika kamere nikada ne šalje na mrežu, što je u skladu sa zahtevom privatnosti
-(P4), i da čitanje ne zavisi od kvaliteta veze.
+Umesto učenja mreže od nule, za koje u projektu nije bilo ni dovoljno označenih slika ni vremena, iskorišćen je javni
+skup BarBeR \cite{barber-icpr,barber-eaai}. On sadrži 8\,748 stvarnih fotografija sa označenim položajem i vrednošću
+svakog barkoda, kao i modele za lokalizaciju koje su autori naučili na pet različitih podela skupa. Za projekat je
+izdvojeno 5\,333 slike sa EAN i UPC kodovima. Svaki model ocenjen je samo na slikama iz dela podele koji nije video
+tokom učenja, kombinacija je birana na validacionom delu, a test-deo je pokrenut jednom, po istim pravilima kao ostale
+AI komponente (odeljak~\ref{sec:offline}). Kao kandidati za telefon upoređene su segmentaciona mreža Zharkova i
+Zagaynova \cite{zharkov} i najmanja varijanta YOLOv8 \cite{yolov8}, svaka sa tri veličine ulazne slike, dok su veća
+varijanta YOLOv8 i RT-DETR \cite{rtdetr}, prevelike i prespore za telefon, poslužile kao referenca.
 
-Novi čitač daje isti izlaz kao postojeći, vrednost i format barkoda, i zamenjuje ga iza iste granice u aplikaciji, pa
-razrešavanje proizvoda i preporuke ostaju nepromenjeni. Ciljevi su da se ispravno pročita najmanje 95\,\% stvarnih
-EAN/UPC barkodova i da 95\,\% čitanja traje manje od jedne sekunde. Izbor skupa podataka, arhitekture mreže i dekodera,
-kao i njihova provera po istim pravilima kao ostale AI komponente (odeljak~\ref{sec:offline}), deo su ove faze.
+Izabrana je mreža Zharkova, sa samo 42\,411 parametara (175\,KB). Prva tri konvoluciona sloja smanjuju sliku četiri
+puta, a šest narednih koristi proširene (eng.\ \textit{dilated}) konvolucije sa razmacima 1, 2, 4, 8, 16 i 1, pa svaki
+izlazni piksel obuhvata široku okolinu bez daljeg smanjivanja slike. Izlaz je mapa koja za svaki piksel daje
+verovatnoću da pripada barkodu i da je taj barkod linijski. Pikseli iznad praga spajaju se u povezane oblasti, zadržavaju
+se dovoljno velike linijske oblasti, a svaka se uokviruje, proširuje malom marginom i iseca iz slike pune rezolucije.
+Isečci se dekodiraju redom po pouzdanosti, a ako nijedan ne da vrednost, dekodira se ceo kadar.
+
+Merenje je pokazalo da lokalizacija nije usko grlo. Referentni detektori pronalaze 99,7--99,8\,\% barkodova, ali dekoder
+ne uspeva da pročita svaki pronađen isečak. Zato se koriste dva nezavisna dekodera otvorenog koda, zxing-cpp
+\cite{zxingcpp} i ZBar \cite{zbar}, koji glasaju. Vrednost oko koje se slažu ima prednost, jedna nesporna vrednost se
+prihvata, a međusobno različite vrednosti se odbacuju i čeka se sledeći kadar. Glasanje je dodato posle prvog pokretanja,
+kada se pokazalo da dekoder uz tačnu vrednost povremeno vrati i lažnu vrednost sa ispravnom kontrolnom cifrom. Problem
+je uočen pregledom grešaka na test-skupu, pa je to odstupanje od pravila zabeleženo, a izbor je zatim ponovljen na
+validacionom skupu.
+
+Pravilo izbora bio je najveći udeo ispravno pročitanih barkodova na validacionom skupu, uz model do 10\,MB i najviše
+100\,ms po kadru na jednom jezgru procesora, pri čemu razlika manja od jednog procentnog poena ide u korist
+jednostavnijeg rešenja. Kaskada mreže Zharkova i YOLOv8 bila je bolja za manje od jednog poena, pa je izabrana
+jednostavnija varijanta sa jednom mrežom i ulaznom slikom od 480 piksela. Tabela~\ref{tab:cnn} prikazuje rezultate na
+test-skupu. Izabrani čitač ispravno čita 87,3\,\% barkodova, deset poena više od jednog dekodera nad celim kadrom, uz
+0,47\,\% pogrešnih čitanja. Bolji je i od referentnih detektora, iako oni barkod pronalaze pouzdanije, jer mreža Zharkova
+daje uske isečke samog barkoda, a pored nje se dekodira i ceo kadar. Cilj od 95\,\% nije dostignut. Najteži su pojedini
+izvorni skupovi unutar BarBeR-a, na kojima se čita 64--66\,\% barkodova.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Čitač & Pročitano ispravno & Pogrešno & Vreme po kadru \\
+    \midrule
+    Ceo kadar, zxing-cpp & 77,2\,\% & 2,0\,\% & 10\,ms \\
+    Ceo kadar, glasanje dva dekodera & 84,7\,\% & 0,4\,\% & 60\,ms \\
+    Mreža Zharkova i glasanje (izabrano) & 87,3\,\% & 0,5\,\% & 66\,ms \\
+    \midrule
+    \multicolumn{4}{l}{\textit{Podskup od 1\,749 slika}} \\
+    YOLOv8 (srednja varijanta) i glasanje & 83,9\,\% & 0,6\,\% & 1\,482\,ms \\
+    RT-DETR i glasanje & 84,1\,\% & 0,5\,\% & 3\,397\,ms \\
+    Mreža Zharkova i glasanje (izabrano) & 88,2\,\% & 0,3\,\% & 65\,ms \\
+    \bottomrule
+  \end{tabular}
+  \caption{Čitanje EAN/UPC barkodova na test-skupu BarBeR, vreme na jednom jezgru procesora računara.}
+  \label{tab:cnn}
+\end{table}
+
+U zasebnom eksperimentu dodati su OpenCV-ov dekoder kao treći glas i dekodiranje uvećanih isečaka. Udeo ispravnih
+čitanja porastao je na 91,2\,\%, ali su pogrešna čitanja porasla na 1,16\,\%, najsporiji kadrovi postali su dvostruko
+sporiji, a aplikacija bi narasla za 34\,MB, pa ta dopuna nije usvojena. Rezultat potvrđuje da je dekodiranje sitnih i
+zamućenih barkodova glavni prostor za poboljšanje.
+
+Na telefonu se mreža izvršava pomoću ONNX Runtime-a, umesto prvobitno planiranog TensorFlow Lite-a. Modeli BarBeR-a
+napisani su u PyTorch-u, iz kog se mreža direktno izvozi u format ONNX, a izvezeni model daje iste izlaze kao original.
+Kamera daje kadrove rezolucije 1280$\times$720, mreža obradi kadar za oko 38\,ms, a dekoderi za oko 58\,ms, što je oko
+deset kadrova u sekundi. Vrednost se prihvata tek kada se ista pročita u bar dva od poslednjih pet kadrova, bez druge
+vrednosti između, čime se odbacuju pojedinačna lažna čitanja. U probi na 17 stvarnih proizvoda svih 18 skeniranja
+završeno je ispravnom vrednošću, uz medijanu od 0,73 sekunde do pročitane vrednosti. Šesnaest skeniranja trajalo je
+kraće od tri sekunde, a najsporije 25,7 sekundi, pa ni cilj od 95\,\% čitanja kraćih od jedne sekunde nije dostignut.
+Google Code Scanner ostao je samo kao rezervni čitač kada model ne može da se učita. Skup i modeli BarBeR-a dostupni su
+pod licencom CC BY-NC-SA 4.0, koja dozvoljava nekomercijalnu upotrebu uz navođenje izvora.
 
 \subsubsection{Razrešavanje proizvoda}
 

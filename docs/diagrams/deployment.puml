@@ -4,7 +4,7 @@
 !ifdef SERBIAN
   !define DIAGRAM_TITLE ASAP — Raspoređivanje
   !define PHONE_LABEL Android telefon
-  !define APP_LABEL ASAP aplikacija (APK)\n+ CNN model (TFLite)
+  !define APP_LABEL ASAP aplikacija (APK)\n+ CNN model (ONNX)
   !define HISTORY_LABEL Lokalna istorija
   !define VM_LABEL Cloud virtuelna mašina
   !define PROXY_LABEL Reverse proxy (HTTPS)
@@ -24,7 +24,7 @@
 !else
   !define DIAGRAM_TITLE ASAP — Deployment
   !define PHONE_LABEL Android phone
-  !define APP_LABEL ASAP app (APK)\n+ CNN model (TFLite)
+  !define APP_LABEL ASAP app (APK)\n+ CNN model (ONNX)
   !define HISTORY_LABEL Local history
   !define VM_LABEL Cloud virtual machine
   !define PROXY_LABEL Reverse proxy (HTTPS)

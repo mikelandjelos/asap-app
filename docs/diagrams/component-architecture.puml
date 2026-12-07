@@ -8,8 +8,8 @@
   !define APP_LABEL ASAP Android aplikacija
   !define UI_LABEL Material 3 UI: skeniranje, ručni unos, pretraga,\nproizvod, preporuke, analitika, istorija
   !define CAMERA_LABEL Kamera (CameraX)
-  !define DETECTOR_LABEL CNN detektor barkoda (TFLite)
-  !define DECODER_LABEL Dekoder barkoda
+  !define DETECTOR_LABEL CNN lokalizator barkoda (ONNX Runtime)
+  !define DECODER_LABEL Dekoderi zxing-cpp + ZBar (glasanje)
   !define API_CLIENT_LABEL API klijent
   !define HISTORY_LABEL Lokalna istorija\n(pregledi + ocene)
   !define SERVER_LABEL Backend server (HTTPS)
@@ -55,8 +55,8 @@
   !define APP_LABEL ASAP Android app
   !define UI_LABEL Material 3 UI: scan, manual entry, search,\nproduct, recommendations, analytics, history
   !define CAMERA_LABEL Camera (CameraX)
-  !define DETECTOR_LABEL CNN barcode detector (TFLite)
-  !define DECODER_LABEL Barcode decoder
+  !define DETECTOR_LABEL CNN barcode localizer (ONNX Runtime)
+  !define DECODER_LABEL zxing-cpp + ZBar decoders (vote)
   !define API_CLIENT_LABEL API client
   !define HISTORY_LABEL Local history\n(views + ratings)
   !define SERVER_LABEL Backend server (HTTPS)

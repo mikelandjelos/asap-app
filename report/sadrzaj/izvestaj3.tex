@@ -8,8 +8,7 @@ tehnologijama veštačke inteligencije, skupu podataka i eksperimentima kojima s
 
 Mobilna aplikacija razvijena je za Android platformu, u Javi, sa klasičnim XML prikazima i komponentama iz biblioteke Material 3. Android je
 izabran zato što je dominantna mobilna platforma, a Java se koristi i na serveru da bi se mogli upotrebiti isti modeli podataka i pravila validacije, deljeni sa klijentom. Aplikacija komunicira sa serverom preko REST API-ja, a
-istoriju pregleda i ocena čuva u lokalnoj bazi na telefonu. Barkod se do zamene sopstvenim CNN čitačem čita
-gotovim Google Code Scanner modulom.
+istoriju pregleda i ocena čuva u lokalnoj bazi na telefonu. Barkod čita sopstveni CNN čitač.
 
 Backend je jedna Spring Boot aplikacija u Javi 21, organizovana kao modularni monolit. Za sistem ove veličine to je
 najjednostavnija arhitektura koja i dalje jasno razdvaja odgovornosti (razrešavanje proizvoda, AI \textit{pipeline},
@@ -180,14 +179,13 @@ značenjem, ne zahteva učenje i radi nad malim skupom kandidata za manje od jed
 diversifikacije pretpostavljaju podatke o ponašanju mnogo korisnika, koje sistem bez naloga i bez istorije na serveru
 namerno nema.
 
-\subsubsection[CNN čitač barkoda]{\cnnhl{CNN čitač barkoda}}
+\subsubsection{CNN čitač barkoda}
 
-Planirani čitač barkoda (odeljak~\ref{sec:cnn}) zasniva se na konvolucionoj neuronskoj mreži koja se izvršava na
-telefonu pomoću TensorFlow Lite-a \cite{tflite}. TensorFlow Lite je izabran zato što je namenjen mobilnim uređajima,
-podržava kvantizovane modele male veličine i ubrzanje na grafičkom i neuronskom procesoru telefona, a ima zvaničnu
-podršku za Android i Javu. Mreža rešava lokalizaciju barkoda u kadru, što je zadatak detekcije objekata, pa su prirodni
-kandidati lake arhitekture za detekciju na mobilnim uređajima. Izbor arhitekture, skupa slika za učenje i dekodera
-deo je ove faze projekta.
+Čitač barkoda (odeljak~\ref{sec:cnn}) izvršava mrežu na telefonu pomoću ONNX Runtime-a. Prvobitno je planiran
+TensorFlow Lite \cite{tflite}, ali su gotovi modeli skupa BarBeR napisani u PyTorch-u, iz kog se mreža direktno izvozi u
+format ONNX \cite{onnx}, bez prevođenja između radnih okvira, a izvezeni model daje iste izlaze kao original. Isti format već koristi i jezički model
+na serveru. Kadrove kamere daje biblioteka CameraX, a dekoderi zxing-cpp i ZBar dostupni su kao Android biblioteke, pa
+telefon izvršava isti \textit{pipeline} kao i eksperimenti u Python-u, sa istom verzijom dekodera zxing-cpp.
 
 \subsection{Skup podataka}
 \label{sec:podaci}
@@ -342,6 +340,8 @@ preporukama raste sa 1,9 na 2,4.
       u preporukama 2,1\,\% $\rightarrow$ 0\,\% \\
     Vektorska baza & $K = 100$, $ef = 100$ & 99,3\,\% istih preporuka kao egzaktna pretraga, odziv HNSW-a 0,964,
       upit 1,8\,ms (p95) \\
+    CNN čitač barkoda & mreža Zharkova (480\,px), glasanje dva dekodera & 87,3\,\% ispravno pročitanih EAN/UPC barkodova
+      (cilj 95\,\%), 0,47\,\% pogrešnih, 66\,ms po kadru; na telefonu 18 od 18 skeniranja, medijana 0,73\,s \\
     \bottomrule
   \end{tabularx}
   \caption{Izabrani parametri i izmereni rezultati.}
