@@ -8,29 +8,13 @@ tri nivoa, za tehničku publiku (\textit{technical}), poslovnu publiku (\textit{
 
 \subsubsection{Demonstrirani tokovi korišćenja aplikacije}
 
-Prvi tok je skeniranje domaćeg proizvoda. Korisnik na početnom ekranu bira skeniranje barkoda, kamera očitava kod
-(slika~\ref{fig:app-demo}), a aplikacija za manje od sekunde prikazuje proizvod sa slikom, brendom, vrstom i
-kategorijom kojoj pripada. Ispod proizvoda nalazi se deset preporuka, svaka sa kratkim razlogom, na primer da je reč
-o istoj vrsti proizvoda ili o nečemu drugačijem, izabranom radi raznovrsnosti. Ovaj tok pokazuje osnovnu vrednost
-sistema, jer kupac odmah vidi i šta drži u ruci i koje su mu alternative na raspolaganju.
-
-Drugi tok je proizvod sa deklaracijom na stranom jeziku. Kupac koji ne razume nemački ili turski naziv dobija istu
-vrstu odgovora kao za domaći proizvod, jer jezički model proizvode poredi po značenju, a ne po rečima. Preporuke zato
-prirodno mešaju proizvode sa nazivima na različitim jezicima i pismima, kao što se vidi i na slici~\ref{fig:app-razvoj}
-iz Izveštaja~4, gde se uz domaće kekse nalazi proizvod sa nazivom brenda na ćirilici. Ako proizvod nije u katalogu,
-podaci se u trenutku skeniranja preuzimaju iz \textit{online} servisa, kao za proizvod na slici~\ref{fig:app-demo}, a ako ga ne poznaje nijedan izvor, aplikacija nudi
-da se proizvod doda u Open Food Facts.
-
-Treći tok je pretraga po nazivu, za proizvod koji kupac nema u ruci. U isto polje u koje se ručno unosi barkod
-upisuje se naziv, na primer \enquote{dark chocolate}, a rezultati su rangirani hibridnom sličnošću i raznovrsni po
-brendovima. Demonstracija namerno uključuje i besmislen upit, za koji aplikacija odgovara da nema bliskih proizvoda,
-umesto da prikaže deset nasumičnih rezultata.
-
-Četvrti tok prikazuje personalizaciju. Posle nekoliko skeniranih i ocenjenih proizvoda, aplikacija obaveštava da su
-lične preporuke uključene, a preporuke za novi proizvod naginju ka kategorijama koje korisnik često gleda, uz
-razlog \enquote{zato što ste pregledali X}. Na ekranu \enquote{Analytics} korisnik vidi svoje najčešće kategorije, aktivnost po
-danima, izvore podataka i svoj položaj na mapi kategorija (slika~\ref{fig:app-razvoj}). Na kraju se prikazuje da se
-istorija čuva samo na telefonu i briše jednim dodirom.
+Prvi tok je skeniranje stranog proizvoda (slika~\ref{fig:tok-strani}). Korisnik na početnom ekranu bira skeniranje
+barkoda, a kamera očitava kod sa limenke bombona sa deklaracijom na nemačkom jeziku. Proizvod nije u katalogu, pa se
+njegovi podaci u trenutku skeniranja preuzimaju iz \textit{online} servisa, i aplikacija za manje od sekunde prikazuje
+proizvod sa slikom, brendom, vrstom i kategorijom kojoj pripada. Ispod proizvoda nalazi se deset preporuka, svaka sa
+kratkim razlogom, na primer da je reč o sličnom proizvodu ili o nečemu drugačijem, izabranom radi raznovrsnosti. Kupac
+koji ne razume strani naziv dobija isti odgovor kao za domaći proizvod, jer jezički model proizvode poredi po značenju, a
+ne po rečima, pa preporuke prirodno mešaju proizvode sa nazivima na različitim jezicima.
 
 \begin{figure}[!htbp]
   \centering
@@ -51,11 +35,111 @@ istorija čuva samo na telefonu i briše jednim dodirom.
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.23\linewidth}
     \centering
+    \includegraphics[width=\linewidth]{t1-preporuke.png}
+    \caption{Preporuke}
+  \end{subfigure}
+  \caption{Demonstracija toka skeniranja stranog proizvoda. Čitač barkoda je za sada gotov Google Code Scanner modul.}
+  \label{fig:tok-strani}
+\end{figure}
+
+Drugi tok je domaći proizvod čiji se barkod unosi ručno, kao kada je barkod oštećen ili ga kamera ne može da pročita
+(slika~\ref{fig:tok-domaci}). Aplikacija proverava kontrolnu cifru još pri unosu, pa pogrešno prepisan kod ne odlazi na
+server. Proizvod je u katalogu, a preporuke obuhvataju proizvode iste vrste, slične proizvode drugih brendova i
+proizvode iz drugih kategorija, izabrane radi raznovrsnosti. Ovaj tok pokazuje osnovnu vrednost sistema, jer kupac
+odmah vidi i šta drži u ruci i koje su mu alternative na raspolaganju.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t2-unos.png}
+    \caption{Ručni unos barkoda}
+  \end{subfigure}\hspace{0.03\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t2-proizvod.png}
+    \caption{Proizvod iz kataloga}
+  \end{subfigure}\hspace{0.03\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t2-preporuke.png}
+    \caption{Preporuke sa razlozima}
+  \end{subfigure}
+  \caption{Demonstracija toka ručnog unosa barkoda domaćeg proizvoda.}
+  \label{fig:tok-domaci}
+\end{figure}
+
+Treći tok je proizvod koji ne poznaje nijedan izvor, u primeru domaće vino (slika~\ref{fig:tok-nepoznat}). Umesto
+slepe ulice, aplikacija nudi vezu ka obrascu za dodavanje proizvoda u Open Food Facts, posle čega ga sledeće skeniranje
+pronalazi preko \textit{online} servisa.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t3-skener.png}
+    \caption{\cnnhl{Čitač barkoda}}
+  \end{subfigure}\hspace{0.03\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t3-nepoznat.png}
+    \caption{Nepoznat proizvod}
+  \end{subfigure}
+  \caption{Demonstracija toka skeniranja proizvoda koji ne poznaje nijedan izvor.}
+  \label{fig:tok-nepoznat}
+\end{figure}
+
+Četvrti tok je pretraga po nazivu, za proizvod koji kupac nema u ruci (slika~\ref{fig:tok-pretraga}). U isto polje u
+koje se ručno unosi barkod upisuje se naziv, na primer \enquote{dark chocolate}, a rezultati su rangirani hibridnom
+sličnošću i raznovrsni po brendovima. Demonstracija namerno uključuje i besmislen upit, za koji aplikacija odgovara da
+nema bliskih proizvoda, umesto da prikaže deset nasumičnih rezultata.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t4-unos.png}
+    \caption{Upit}
+  \end{subfigure}\hspace{0.03\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t4-rezultati.png}
+    \caption{Rezultati}
+  \end{subfigure}\hspace{0.03\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{t4-bez-rezultata.png}
+    \caption{Besmislen upit}
+  \end{subfigure}
+  \caption{Demonstracija toka pretrage po nazivu.}
+  \label{fig:tok-pretraga}
+\end{figure}
+
+Peti tok prikazuje personalizaciju (slika~\ref{fig:tok-personalizacija}). Posle nekoliko skeniranih i ocenjenih
+proizvoda, aplikacija obaveštava da su lične preporuke uključene, a preporuke za novi proizvod naginju ka kategorijama
+koje korisnik često gleda, uz razlog \enquote{zato što ste pregledali X}. Na ekranu \enquote{Analytics} korisnik vidi
+svoje najčešće kategorije, aktivnost po danima, izvore podataka i svoj položaj na mapi kategorija. Na kraju se
+prikazuje da se istorija čuva samo na telefonu i briše jednim dodirom.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-preporuke.png}
+    \caption{Lične preporuke}
+  \end{subfigure}\hspace{0.03\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
     \includegraphics[width=\linewidth]{app-analitika.png}
     \caption{Analitika}
+  \end{subfigure}\hspace{0.03\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-mapa.png}
+    \caption{Mapa kategorija}
   \end{subfigure}
-  \caption{Tok skeniranja u demonstraciji. Čitač barkoda je za sada gotov Google Code Scanner modul.}
-  \label{fig:app-demo}
+  \caption{Demonstracija toka personalizacije.}
+  \label{fig:tok-personalizacija}
 \end{figure}
 
 \subsubsection{Tehnički nivo}
