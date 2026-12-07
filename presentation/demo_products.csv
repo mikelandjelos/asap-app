@@ -1,0 +1,20 @@
+barcode,catalog_name,brand,category,package,stores,evidence,source_url,note
+8600043022346,Plazma keks mini,Bambi,Biscuits,200 g,Idea,verified-ean,https://online.idea.rs/v2/products/60074628,Idea online lists this EAN for 'Keks Plazma Mini Mini 200g Bambi'
+8600103056021,Grand kafa,Grand,Ground coffees,200 g,Idea; Maxi,verified-ean,https://online.idea.rs/v2/products/60001900,"EAN verified at Idea ('Kafa mlevena Gold 200g Grand'); Maxi online also lists 'Grand Kafa mlevena Grand Gold 200g' (name match, Maxi shows no EAN)"
+8601500110330,Moja Kravica čokoladno mleko,Imlek,Chocolate milks,250 ml,Idea,verified-ean,https://online.idea.rs/v2/products/60011211,Idea online: 'Mleko čoko 250ml Moja Kravica'
+8601500120605,Moja kravica mleko 2 8mm,Imlek,Cow milks,1.5 l,Idea,verified-ean,https://online.idea.rs/v2/products/60026153,"Idea online: 'Mleko UHT 2,8%mm 1,5l Moja Kravica'"
+8601500132288,Moja Kravica sveže mleko,Imlek,Semi-skimmed pasteurised milk,1.5 l,Idea; Maxi,off-store-tag,https://world.openfoodfacts.org/product/8601500132288,"Open Food Facts stores: Idea, Maxi (crowd-sourced, not a shop page)"
+5449000051981,Original Taste,Coca Cola,Sweetened beverages,1.5 l,Idea,verified-ean,https://online.idea.rs/v2/products/60067542,"Idea online: 'Coca-Cola 1,5l'; catalog name is generic 'Original Taste'"
+5449000133335,Coca-Cola Zero,Coca-Cola,Diet cola soft drink,1.5 l,Idea,verified-ean,https://online.idea.rs/v2/products/60074716,"Idea online: 'Coca-Cola Zero 1,5l'"
+8600043027587,Wellness kakao i lešnik,Bambi,Wholewheat-biscuits,150 g,Idea; Maxi,off-store-tag,https://world.openfoodfacts.org/product/8600043027587,"Bambi Wellness; Open Food Facts stores: Idea, Maxi"
+7622202257827,Alpine Milk Chocolate,Milka,Milk chocolate bar,250 g,Idea,verified-ean,https://online.idea.rs/v2/products/60124701,Idea online: 'Čokolada mlečna Alpine 250g Milka'
+8601900503558,Eurocrem,Swisslion,Chocolate spreads,300 g,Idea,verified-ean,https://online.idea.rs/v2/products/60008873,Idea online: 'Eurokrem činija 300g Takovo'
+86019101,Eurokräm,Swisslion,Chocolate spreads,100 g,Idea,verified-ean,https://online.idea.rs/v2/products/60000461,Idea online: 'Eurokrem folija 100g Takovo'; 8-digit EAN-8
+8602300204137,Negro,Pionir,Confectioneries,100 g,Idea,verified-ean,https://online.idea.rs/v2/products/60000827,Idea online: 'Bombone Negro 100g Pionir'
+8606107718651,Čačanski chips,chips way,Potato crisps,90 g,Idea,verified-ean,https://online.idea.rs/v2/products/60074506,Idea online: 'Čips čačanski rebrasti 90g Chips Way'
+8600037654928,Guarana Joker Kiwi-Apple,Knjaz Miloš,Guarana,0.5 l,Idea,verified-ean,https://online.idea.rs/v2/products/60119561,"Idea online: 'Guarana Joker Kiwi 0,5l' (Knjaz Miloš)"
+8600037042855,Aqua viva active,Knjaz Milos,Vitamin waters,0.75 l,Idea,verified-ean,https://online.idea.rs/v2/products/60006256,"Idea online: 'Aqua Viva Sport Hidroactive 0,75l' (Knjaz Miloš)"
+4008400290126,kinder pinguin,Kinder,Chocolate snack bar dairy filling with sponge cake,30 g,Idea; Maxi,off-store-tag,https://world.openfoodfacts.org/product/4008400290126,"Kinder Pingui; Open Food Facts stores: idea, maxi (chilled product)"
+8600498172276,Omegol,Dijamant,Margarines,250 g,Idea; Maxi,off-store-tag,https://world.openfoodfacts.org/product/8600498172276,"Dijamant Omegol margarine; Open Food Facts stores: Idea, Maxi"
+8600114006206,O'cake,Jaffa,Fruit biscuits,125 g,Idea,off-store-tag,https://world.openfoodfacts.org/product/8600114006206,Jaffa O'cake; Open Food Facts stores: Idea
+4058172485572,Trink-Kakao,DmBio,Instant chocolate powders,400 g,dm,off-store-tag,https://world.openfoodfacts.org/product/4058172485572,dmBio cocoa drink powder; Open Food Facts stores: dm (dm private label sold EU-wide incl. dm Srbija; Serbian shelf presence not confirmed)
