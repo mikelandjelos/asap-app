@@ -14,6 +14,7 @@
     <string name="scan_unsupported">This barcode format is not supported (only EAN-13, EAN-8, UPC-A and UPC-E).</string>
     <string name="scan_cancelled">Scanning was cancelled.</string>
     <string name="cnn_scanner_title">Scan barcode</string>
+    <string name="cnn_scanner_reference">ML Kit (reference)</string>
     <string name="cnn_scanner_hint">Point the camera at an EAN or UPC barcode and hold it steady.</string>
     <string name="scan_module_unavailable">The scanner is not available right now. Check Google Play services, free storage and your connection, then try again.</string>
     <string name="scan_failed">Scanning failed. Please try again.</string>

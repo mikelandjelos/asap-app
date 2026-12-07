@@ -3,6 +3,7 @@ package rs.ac.ni.elfak.asap.cnn;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -19,6 +20,7 @@ import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.Preview;
@@ -43,10 +45,14 @@ public final class CnnScannerActivity extends AppCompatActivity {
     public static final String EXTRA_VALUE = "value";
     public static final int RESULT_MODEL_FAILED = 2;
     public static final String TAG = "ASAP_CNN";
+    private static final String PREFS = "scanner";
+    private static final String PREF_MLKIT = "mlkit_reference";
 
     private final ExecutorService analysis = Executors.newSingleThreadExecutor();
-    private final ReadVote.Confirmer confirmer = new ReadVote.Confirmer();
-    private FrameReader reader;
+    private ReadVote.Confirmer confirmer = new ReadVote.Confirmer();
+    private CnnBarcodeReader cnnReader;
+    private MlKitReferenceReader mlKitReader;  // created only when the reference switch is turned on
+    private FrameReader reader;  // used and swapped only on the analysis thread
     private PreviewView preview;
     private BoxView overlay;
     private long firstFrameNs;
@@ -80,13 +86,26 @@ public final class CnnScannerActivity extends AppCompatActivity {
         root.addView(preview, new FrameLayout.LayoutParams(-1, -1));
         root.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
         root.addView(hint, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        SwitchCompat reference = new SwitchCompat(this);
+        reference.setText(R.string.cnn_scanner_reference);
+        reference.setTextColor(Color.WHITE);
+        reference.setShadowLayer(4, 0, 0, Color.BLACK);
+        reference.setPadding(padding, padding / 2, padding, padding / 2);
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        boolean useMlKit = prefs.getBoolean(PREF_MLKIT, "mlkit".equals(BuildConfig.READER));
+        reference.setChecked(useMlKit);
+        reference.setOnCheckedChangeListener((button, on) -> {
+            prefs.edit().putBoolean(PREF_MLKIT, on).apply();
+            analysis.execute(() -> select(on));
+        });
+        root.addView(reference, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
         setContentView(root);
         setTitle(R.string.cnn_scanner_title);
 
         analysis.execute(() -> {
             try {
-                reader = "mlkit".equals(BuildConfig.READER)
-                        ? new MlKitReferenceReader() : new CnnBarcodeReader(getApplicationContext());
+                cnnReader = new CnnBarcodeReader(getApplicationContext());
+                select(useMlKit);
                 runOnUiThread(this::requestCamera);
             } catch (Throwable t) {
                 Log.w(TAG, "model failed to load", t);
@@ -96,6 +115,20 @@ public final class CnnScannerActivity extends AppCompatActivity {
                 });
             }
         });
+    }
+
+    /**
+     * Switches the frame reader (analysis thread only). The confirmation window and the timer restart, so a value is
+     * always confirmed and timed by one reader and logged with that reader's source.
+     */
+    private void select(boolean mlKit) {
+        if (mlKit && mlKitReader == null) {
+            mlKitReader = new MlKitReferenceReader();
+        }
+        reader = mlKit ? mlKitReader : cnnReader;
+        confirmer = new ReadVote.Confirmer();
+        frames = 0;
+        Log.i(TAG, "reader=" + reader.source());
     }
 
     private void requestCamera() {
@@ -168,8 +201,11 @@ public final class CnnScannerActivity extends AppCompatActivity {
         done = true;
         analysis.execute(() -> {
             try {
-                if (reader != null) {
-                    reader.close();
+                if (cnnReader != null) {
+                    cnnReader.close();
+                }
+                if (mlKitReader != null) {
+                    mlKitReader.close();
                 }
             } catch (Exception ignored) {
                 // closing on exit
