@@ -330,6 +330,7 @@ preporukama raste sa 1,9 na 2,4.
       $[0{,}004;\ 0{,}021]$ i $[0{,}018;\ 0{,}037]$ \\
     Kategorije & $k = 150$ & NMI sa taksonomijom 0,72, stabilnost (ARI) 0,70, bez proizvoda van kategorija \\
     Smanjenje dimenzije & nije usvojeno & sa 128 dimenzija samo 71\,\% istih deset najbližih proizvoda \\
+    \rowcolor{yellow}
     Personalizacija & $\beta = 0{,}2$, $H = 3$ & nDCG@10 $+0{,}002$, $[-0{,}0002;\ 0{,}005]$, nije značajno \\
     Diversifikacija & $\lambda = 0{,}6$ & relevantnost $-1{,}9\,\%$, kategorija u preporukama 1,9 $\rightarrow$ 2,4 \\
     Pretraga po nazivu & $\alpha_s = 0{,}7$, $\lambda_s = 0{,}7$ & MRR 0,667, bolje od TF-IDF-a
@@ -347,18 +348,18 @@ preporukama raste sa 1,9 na 2,4.
   \label{tab:rezultati}
 \end{table}
 
-Tabela~\ref{tab:rezultati} sabira sve rezultate. Većina komponenti ispunila je unapred postavljene kriterijume, a
-dva rezultata zahtevaju objašnjenje. Kod pretrage po nazivu hibrid je značajno bolji od TF-IDF-a za upite koji traže
+Tabela~\ref{tab:rezultati} sabira sve rezultate. \upitnohl{Većina komponenti ispunila je unapred postavljene kriterijume, a
+dva rezultata zahtevaju objašnjenje.} Kod pretrage po nazivu hibrid je značajno bolji od TF-IDF-a za upite koji traže
 konkretan proizvod, ali je za upite po vrsti proizvoda neznatno slabiji od njega (nDCG@10 0,783 naspram 0,789), što je
 prihvaćeno, jer je razlika mala, a kod traženja konkretnog proizvoda hibrid je znatno bolji.
 
-Personalizacija nije ispunila svoj kriterijum. Profil menja redosled preporuka u 96\,\% zahteva, ali je poboljšanje
+\upitnoblok{Personalizacija nije ispunila svoj kriterijum. Profil menja redosled preporuka u 96\,\% zahteva, ali je poboljšanje
 relevantnosti na sintetičkim korisnicima malo i interval poverenja dodiruje nulu. Pre ispravke kategorija sastavljenih
 od proizvoda iste baze, rezultat je bio malo bolji i značajan ($+0{,}003$), a na manjem katalogu od 10\,000 proizvoda
 iznosio je $+0{,}007$. Razlog je delom u samoj meri, jer najveću ocenu dobijaju proizvodi iste vrste kao upit, koje
 sistem nalazi i bez profila, pa profil može da pomogne samo u manjem delu liste. Personalizacija je zadržana, jer ne
 smanjuje relevantnost, a ocene koje se na nju oslanjaju daju značajno poboljšanje. Pravu proveru njene vrednosti može
-dati samo test sa stvarnim korisnicima.
+dati samo test sa stvarnim korisnicima.}
 
 Vremena odziva su u okviru ciljeva. Ceo personalizovani zahtev na serveru traje 24\,ms (p95) sa vektorskom bazom, a
 37\,ms sa egzaktnom pretragom, mereno na katalogu od 40\,000 proizvoda.

@@ -1,0 +1,45 @@
+% Prvi AI MVP: offline izbor parametara i paket, zatim tok jednog zahteva na serveru.
+% Narandžaste oznake su odluke koje su eksperimenti promenili.
+\begin{tikzpicture}[
+    node distance=0.5cm,
+    podatak/.style={draw=fTeal!60, line width=0.6pt, fill=fGlow!22, rounded corners=3pt, text=fInk,
+      align=center, font=\scriptsize, minimum height=1.0cm, text width=2.45cm},
+    korak/.style={fill=fTeal, rounded corners=3pt, text=white, align=center, font=\scriptsize\bfseries,
+      minimum height=1.0cm, text width=2.45cm},
+    odluka/.style={draw=fAcc, line width=0.6pt, fill=fAcc!18, rounded corners=2pt, text=fInk, align=center,
+      font={\tiny\hyphenpenalty=10000}, text width=2.45cm, inner sep=2.5pt},
+    tok/.style={-latex, line width=0.8pt, fInk!70},
+    traka/.style={fill=fGlow!10, draw=fGlow, rounded corners=5pt, inner sep=7pt},
+    natpis/.style={font=\scriptsize\itshape, text=fTeal, anchor=north west}
+  ]
+  % Offline deo
+  \node[podatak] (kat) {Katalog od 10\,000 proizvoda\\(\textit{export}-i otvorenih baza)};
+  \node[korak, right=of kat] (eks) {Eksperimenti\\i izbor parametara};
+  \node[korak, right=of eks] (kls) {Kategorije\\i PCA mapa};
+  \node[podatak, right=of kls] (pak) {Verzionisan paket\\artefakata};
+  \node[odluka, below=0.18cm of kls] (o3) {po vrsti proizvoda, a ne po jeziku; PCA samo za mapu};
+  \draw[tok] (kat) -- (eks); \draw[tok] (eks) -- (kls); \draw[tok] (kls) -- (pak);
+
+  % Server
+  \node[podatak, below=2.35cm of kat] (upit) {Barkod ili proizvod\\iz aplikacije};
+  \node[korak, right=of upit] (hib) {Hibridna sličnost\\{\normalfont\tiny jezički model i TF-IDF}};
+  \node[korak, right=of hib] (prof) {Profil sa više\\interesovanja};
+  \node[korak, right=of prof] (mmr) {Sažimanje varijanti\\i MMR};
+  \node[podatak, right=of mmr] (rez) {10 preporuka\\u aplikaciji};
+  \node[odluka, below=0.18cm of hib] (o1) {umesto samog jezičkog modela};
+  \node[odluka, below=0.18cm of prof] (o2) {umesto jednog prosečnog vektora};
+  \node[odluka, below=0.18cm of mmr] (o4) {dodato posle provere na telefonu};
+  \draw[tok] (upit) -- (hib); \draw[tok] (hib) -- (prof); \draw[tok] (prof) -- (mmr); \draw[tok] (mmr) -- (rez);
+
+  % Paket se učitava na serveru
+  \coordinate (r) at ($(o3.south)+(0,-0.55)$);
+  \draw[tok, dashed] (pak.south) |- (r -| hib) -- (hib.north);
+  \node[font=\tiny, text=fInk, anchor=south east] at ($(r -| pak)+(-0.08,0.02)$) {server učitava paket};
+
+  \begin{scope}[on background layer]
+    \node[traka, fit=(kat)(pak)(o3)] (t1) {};
+    \node[traka, fit=(upit)(rez)(o1)(o2)(o4)] (t2) {};
+  \end{scope}
+  \node[natpis] at ($(t1.north west)+(0.05,0.32)$) {offline (Python)};
+  \node[natpis] at ($(t2.north west)+(0.05,0.32)$) {server (Java)};
+\end{tikzpicture}

@@ -39,7 +39,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [x] S1: kostur, naslovna strana, Izveštaji 1–3 (nacrt; izabrana puna verzija, jedan dokument `mihajlo-madic-2119-is-izvestaj-asap`).
 - [ ] S2: Izveštaj 2 prerađen po beleškama korisnika (problem, rešenje, ciljne grupe i prednosti u pasusima, detaljan opis KAKO i ZAŠTO, CNN kao deo rešenja).
 - [ ] S3: Izveštaj 3 — tehnologije u prozi sa dijagramima (izvor naveden), skupovi podataka detaljno, verovatno i izmereni rezultati. Nacrt napisan 2026-12-06 (≈ 7 strana, budžet celog izveštaja ≤ 35 strana), čeka pregled korisnika.
-- [ ] S4: Izveštaj 4 — razvoj kroz vreme, promene odluka sa obrazloženjem (bez CNN-a). Nacrt napisan 2026-12-06 (≈ 3 strane sa slikom faza i tri snimka ekrana; izveštaj 32 strane), čeka pregled korisnika.
+- [ ] S4: Izveštaj 4 — razvoj kroz vreme, promene odluka sa obrazloženjem (bez CNN-a). Nacrt napisan 2026-12-06, dorađen 2026-12-07 (slike faza, prvog AI MVP-a i ciklusa razvoja u TikZ-u, primer praga pretrage, tri snimka ekrana; izveštaj 33 strane), čeka pregled korisnika.
 - [ ] S5: Izveštaj 5 — prezentacija: tokovi za live demo sa snimcima ekrana, objašnjenja na tehničkom, poslovnom i prodajnom nivou.
 - [ ] S6: literatura i završni prolaz.
 
