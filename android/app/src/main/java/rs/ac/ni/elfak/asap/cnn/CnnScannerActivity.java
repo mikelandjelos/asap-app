@@ -10,17 +10,19 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.Size;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.SwitchCompat;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.Preview;
@@ -29,6 +31,9 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -77,28 +82,59 @@ public final class CnnScannerActivity extends AppCompatActivity {
         preview = new PreviewView(this);
         preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);
         overlay = new BoxView(this);
+        float dp = getResources().getDisplayMetrics().density;
+        int padding = (int) (24 * dp);
         TextView hint = new TextView(this);
         hint.setText(R.string.cnn_scanner_hint);
         hint.setTextColor(Color.WHITE);
+        hint.setShadowLayer(6, 0, 0, Color.BLACK);
         hint.setGravity(Gravity.CENTER);
-        int padding = (int) (24 * getResources().getDisplayMetrics().density);
-        hint.setPadding(padding, padding, padding, padding * 3);
+        hint.setPadding(padding, 0, padding, padding);
         root.addView(preview, new FrameLayout.LayoutParams(-1, -1));
         root.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
-        root.addView(hint, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
-        SwitchCompat reference = new SwitchCompat(this);
-        reference.setText(R.string.cnn_scanner_reference);
-        reference.setTextColor(Color.WHITE);
-        reference.setShadowLayer(4, 0, 0, Color.BLACK);
-        reference.setPadding(padding, padding / 2, padding, padding / 2);
+
+        // reader selector (T-015/C3): our reader or the ML Kit reference, remembered between scans
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         boolean useMlKit = prefs.getBoolean(PREF_MLKIT, "mlkit".equals(BuildConfig.READER));
-        reference.setChecked(useMlKit);
-        reference.setOnCheckedChangeListener((button, on) -> {
-            prefs.edit().putBoolean(PREF_MLKIT, on).apply();
-            analysis.execute(() -> select(on));
+        LinearLayout selector = new LinearLayout(this);
+        selector.setPadding((int) (4 * dp), (int) (4 * dp), (int) (4 * dp), (int) (4 * dp));
+        selector.setBackground(pill(0xB3000000, dp));
+        TextView ours = segment(getString(R.string.cnn_scanner_ours), dp);
+        TextView mlKit = segment(getString(R.string.cnn_scanner_reference), dp);
+        selector.addView(ours);
+        selector.addView(mlKit);
+        Runnable paint = () -> {
+            boolean on = prefs.getBoolean(PREF_MLKIT, useMlKit);
+            style(ours, !on, dp);
+            style(mlKit, on, dp);
+        };
+        prefs.edit().putBoolean(PREF_MLKIT, useMlKit).apply();
+        paint.run();
+        View.OnClickListener choose = v -> {
+            boolean on = v == mlKit;
+            if (on != prefs.getBoolean(PREF_MLKIT, useMlKit)) {
+                prefs.edit().putBoolean(PREF_MLKIT, on).apply();
+                paint.run();
+                analysis.execute(() -> select(on));
+            }
+        };
+        ours.setOnClickListener(choose);
+        mlKit.setOnClickListener(choose);
+
+        LinearLayout bottom = new LinearLayout(this);
+        bottom.setOrientation(LinearLayout.VERTICAL);
+        bottom.setGravity(Gravity.CENTER_HORIZONTAL);
+        bottom.addView(hint, new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.bottomMargin = padding;
+        bottom.addView(selector, lp);
+        root.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
+        // keep the controls clear of the status and navigation bars (edge-to-edge)
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            bottom.setPadding(bars.left, 0, bars.right, bars.bottom);
+            return insets;
         });
-        root.addView(reference, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END));
         setContentView(root);
         setTitle(R.string.cnn_scanner_title);
 
@@ -115,6 +151,30 @@ public final class CnnScannerActivity extends AppCompatActivity {
                 });
             }
         });
+    }
+
+    private static GradientDrawable pill(int color, float dp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(24 * dp);
+        return d;
+    }
+
+    private TextView segment(String text, float dp) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(15);
+        t.setGravity(Gravity.CENTER);
+        t.setMinHeight((int) (44 * dp));  // comfortable touch target
+        t.setPadding((int) (20 * dp), 0, (int) (20 * dp), 0);
+        t.setClickable(true);
+        return t;
+    }
+
+    private void style(TextView t, boolean selected, float dp) {
+        t.setBackground(selected ? pill(ContextCompat.getColor(this, R.color.asap_primary_container), dp) : null);
+        t.setTextColor(selected ? ContextCompat.getColor(this, R.color.asap_on_primary_container) : Color.WHITE);
+        t.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
     }
 
     /**
