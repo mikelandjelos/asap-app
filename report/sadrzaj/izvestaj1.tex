@@ -1,7 +1,5 @@
 \clearpage
-\section{Izveštaj 1}
-\subsection*{Predlog projekta}
-\addcontentsline{toc}{subsection}{Predlog projekta}
+\section{Izveštaj 1 - Predlog projekta}
 
 Osnovne informacije o projektu i timu.
 
@@ -10,24 +8,23 @@ Osnovne informacije o projektu i timu.
 \textbf{Naziv rešenja:} \textit{Automatska Semantička Analiza Proizvoda}
 
 \textbf{Kratak opis (u jednoj rečenici):} \textit{Mobilna aplikacija za automatsku identifikaciju i akviziciju podataka o
-proizvodima, koja koristi duboko učenje za prepoznavanje proizvoda u realnom vremenu i semantičke vektorske reprezentacije
-(eng.\ embeddings) za generisanje personalizovanih preporuka i analitike zasnovane na semantičkoj sličnosti među proizvodima.}
+proizvodima, koja koristi duboko učenje za prepoznavanje proizvoda, pomoću njima pridruženih barkodova u realnom vremenu, i semantičke vektorske reprezentacije (eng.\ embeddings) za generisanje personalizovanih preporuka i analitike zasnovane na semantičkoj sličnosti među proizvodima.}
 
-\textbf{AI tehnologije na kojima se zasniva (plan):}
+\textbf{AI tehnologije na kojima se projekat zasniva:}
 \begin{enumerate}
-  \item \textbf{CNN (Computer Vision)} -- \textit{lokalizacija i dekodiranje barkodova proizvoda -- lightweight model će biti
+  \item \textbf{CNN (Computer Vision)} -- \textit{lokalizacija barkodova proizvoda -- lightweight model će biti
     lokalizovan na mobilnom uređaju (klijentu) i na osnovu njega će se vršiti akvizicija podataka (vrednosti skeniranih
     barkodova).}
   \item \textbf{Semantičke vektorske reprezentacije (NLP)} -- \textit{generisanje vektorskih reprezentacija proizvoda u okviru
     specijalizovanog servisa (npr.\ na osnovu naziva/opisa/kategorije i sl.\ atributa prikupljenih pomoću eksternih API-ja)
     radi računanja semantičke sličnosti između proizvoda.}
-  \item \textbf{Semantička pretraga} -- \textit{pronalaženje top-N najsličnijih proizvoda primenom metrika sličnosti (npr.\
-    kosinusna sličnost) nad generisanim vektorima, uz (opcionu) diversifikaciju rezultata (npr.\ MMR) radi izbegavanja
+  \item \textbf{Semantička pretraga} -- \textit{pronalaženje top-N najsličnijih proizvoda primenom mera sličnosti (npr.\
+    kosinusna sličnost) nad generisanim vektorima, uz diversifikaciju rezultata (npr.\ MMR) radi izbegavanja
     redundantnih preporuka.}
   \item \textbf{Personalizovane preporuke} -- \textit{formiranje vektorske reprezentacije korisnika (centroid) na osnovu
     istorije skeniranih/pregledanih proizvoda i generisanje preporuka.}
   \item \textbf{Personalna analitika (klasterizacija, redukcija dimenzionalnosti)} -- \textit{grupisanje proizvoda
-    ili korisničkih interakcija u klastere na osnovu vektorskih reprezentacija, radi jednostavne analitike; vizualizacija uz
+    i korisničkih akcija u klastere na osnovu njihovih vektorskih reprezentacija, radi jednostavne analitike. Vizualizacija uz
     redukciju dimenzionalnosti (PCA) za prikaz u aplikaciji.}
 \end{enumerate}
 
