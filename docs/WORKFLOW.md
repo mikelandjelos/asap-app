@@ -243,6 +243,14 @@ java -jar target/asap-backend-0.0.1-SNAPSHOT.jar --asap.bundle.dir=../data/proce
 
 The backend refuses to start with `pgvector` if the database holds another bundle version. `PgVectorIndexTest` runs only when the container is reachable.
 
+Barcode reader, notebook 09. It needs BarBeR from https://ditto.ing.unimore.it/barber/ (an account is required; CC BY-NC-SA 4.0): unzip the dataset to `data/raw/barber/` and the models to `models/barber/`. Both stay out of git. The system library `libzbar0` must be installed. The run takes ≈ 40 min on 8 cores (one thread per worker; records are cached in `data/processed/barcode_eval/` and the run resumes):
+
+```sh
+.venv/bin/python ml/build_nb09.py
+OMP_NUM_THREADS=1 .venv/bin/jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=7200 \
+  notebooks/09_cnn_scanner.ipynb
+```
+
 Provider probes (`ml/probes/run_probes.py`) make live calls. Rerun them only with explicit approval.
 
 ## Documentation synchronization guide

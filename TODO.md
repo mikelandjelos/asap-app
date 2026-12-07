@@ -43,6 +43,13 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [ ] S5: Izveštaj 5 — prezentacija: tokovi za live demo sa snimcima ekrana, objašnjenja na tehničkom, poslovnom i prodajnom nivou. Nacrt napisan 2026-12-07 (četiri toka, četiri snimka ekrana uključujući Google Code Scanner označen za zamenu CNN-om, upotrebljivost i vrednost aplikacije, provera funkcionalnosti i ograničenja; ≈ 2,5 strane), čeka pregled korisnika.
 - [ ] S6: literatura i završni prolaz.
 
+## T-015: CNN čitač barkoda iz gotovih BarBeR modela (D-048, tačka 6; plan u `docs/PLANS.md`)
+
+- [x] C1: evaluacija u notebook-u 09 (podela identična BarBeR-ovoj, svaka slika samo za model koji je nije video). Izabran Zharkov 480 (184 KB) → ceo kadar, glasanje zxing-cpp + ZBar. Test: 87,3 % pročitano, 0,47 % pogrešno, 66 ms; cilj 95 % na BarBeR-u nije dostignut (i referentni YOLOv8m/RT-DETR ≈ 84 %).
+- [ ] C2: ONNX izvoz i Android čitač (CameraX, ONNX Runtime, zxing-cpp; GCS samo ako model ne može da se učita).
+- [ ] C3: merenje na telefonu, samo CNN.
+- [ ] C4: izveštaj (`sec:cnn`) i dokumentacija.
+
 ## T-013: vektorska baza i veći katalog — zatvoren 2026-12-05 (lean varijanta; proširenje ispod ostaje otvoreno)
 
 - [x] S1: katalog 40k (+ Open Products Facts kao četvrti izvor), ponovo notebook-i 00–06 (k = 150, recency), paket `20261205-ed566a4c`.

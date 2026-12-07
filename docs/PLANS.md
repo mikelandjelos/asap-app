@@ -254,3 +254,35 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 | S1 | LaTeX skeleton (shared content files, two top-level documents), title page, Izveštaj 1–3 | Both PDFs build; user review |
 | S2 | Izveštaj 4 (decisions, architecture, evaluation of notebooks 01–07, CNN placeholder) and 5 | Both PDFs build; numbers match the notebook summaries; user review |
 | S3 | Literature, final pass, user picks the version | Chosen PDF committed as the deliverable |
+
+## T-015 — CNN barcode reader from pretrained BarBeR experts (D-048 item 6)
+
+- **Status:** plan approved by the user (2026-12-07, plan mode). C1 done; C2 waits for approval.
+- **C1 result (notebook 09):**
+  - Chosen on val: Zharkov at edge 480, min area 30 → full-frame fallback, decoder mode `vote`. Val read 87.4 %.
+  - Simplest within 1 point of the best fitting pipeline (Zharkov 640 → YOLO nano 320 → full, 88.2 %, 98 ms). YOLO is not needed on the phone.
+  - Test (5 333 images, once): read 87.3 % (fold sd 0.7), wrong 0.47 %, none 12.2 %, mean 66 ms, p95 126 ms on one laptop core.
+  - Baselines: full frame zxing 77.2 %; vote 84.7 %.
+  - References on the same third of the test images: YOLOv8m 83.9 %, RT-DETR 84.1 %, chosen 88.2 %.
+  - Rules: wrong ≤ 0.5 % and above the baseline pass. Read ≥ 95 % fails: the gap is decoding, not localization (RT-DETR finds 99.8 % of barcodes).
+  - Deviation: the first run (4 modes) showed ≈ 5 % wrong reads from check-digit-valid ghost values, so `vote` was added, val selection re-run and test run again. This is documented in the notebook (4a).
+  - Zharkov's IoU recall is low (38 %) because its mask covers only the bars, not the annotated polygon; decoding is unaffected.
+- **Context:** ≈ 5 h remain for the CNN and the final report, so the CNN gets ≈ 3 h with a hard stop. The user downloaded BarBeR (Vezzali et al., ICPR 2024 / EAAI 2025; data and models CC BY-NC-SA 4.0, code AGPL-3.0, none of which is copied) into `data/raw/barber/` and `models/barber/` (both gitignored).
+- **User answers (2026-12-07):**
+  - real test data: BarBeR, plus ≈ 20 photos of the user's own products;
+  - ONNX or the easiest runtime is fine, documented as a change;
+  - the CNN reader is the default, and Google Code Scanner (GCS) is a fallback only if the model fails to load; no GCS read may count as a CNN read;
+  - decoder voting if a single decoder is weak;
+  - "the best approach, even MoE".
+- **Approach:** no training from scratch.
+  - Experts: BarBeR's fold models (Zharkov segmentation 42 k params; YOLOv8 nano; YOLOv8 medium and RT-DETR as references), each image evaluated only by the fold model that never trained on it.
+  - Decoders: zxing-cpp and ZBar on crops, with full-frame decoding as the baseline.
+  - Pipelines are cascades with a hard gate (the first stage that reads a check-digit-valid EAN/UPC ends the read) in four decoder modes (zxing, zbar, either, both agree).
+  - The pipeline is chosen on val by rules fixed in notebook 09, and test is run once.
+
+| Subtask | Scope | Acceptance evidence |
+| --- | --- | --- |
+| C1 | `ml/asap_ml/barcode/` (split, experts, decoders, evaluation, combination), notebook 09 | Split identical to BarBeR's script (fold 2, 8 748 images, 0 mismatches); fold-leak assert; nbconvert exit 0; rules and chosen pipeline printed |
+| C2 | ONNX export, Android reader (CameraX, ONNX Runtime, zxing-cpp 3.2.1 = Python version), GCS fallback, source tags | Java parity test; unit, lint, assemble; MainFlowTest |
+| C3 | Phone measurement, CNN-only | Phone log `source=CNN` only; p95 and success |
+| C4 | Report `sec:cnn`, table row, screenshots, bibliography; decision and docs | LaTeX build; docs synced |

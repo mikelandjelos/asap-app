@@ -13,4 +13,9 @@ scipy==1.18.1
 sentence-transformers==6.1.0
 tokenizers==0.23.2
 torch==2.14.1+cpu  # install with --index-url https://download.pytorch.org/whl/cpu
+torchvision==0.29.2+cpu  # same index; the PyPI wheel is CUDA-built and breaks torchvision::nms on CPU torch
 transformers==5.18.0
+opencv-python-headless==5.1.0.95  # notebook 09 (barcode reader)
+pyzbar==0.1.9  # needs the system libzbar0
+ultralytics==8.4.230  # BarBeR YOLO/RT-DETR models; AGPL-3.0, used only offline
+zxing-cpp==3.2.1  # same version as the Android artifact
