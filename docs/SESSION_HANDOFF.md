@@ -8,7 +8,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Current state (2026-12-07, before compaction)
 
-- **T-014 (report):** Izveštaji 1–5 drafted and committed; the user is proofreading. `report/sadrzaj/izvestaj1.tex` has the user's uncommitted edits (commit them when the user asks). Yellow markers (`\cnnhl`, `\upitnohl`, `\upitnoblok`, `\rowcolor`) are removed in the final pass. The report is 36 pages incl. ≈ 2 pages of bibliography; the limit is ≤ 35 pages excluding the bibliography.
+- **T-014 (report):** Izveštaji 1–5 drafted and committed; the user is proofreading. `report/sadrzaj/` (izvestaj1, izvestaj2, izvestaj5, preambula) has the user's uncommitted proofreading edits (commit them when the user asks; do not overwrite). Yellow markers (`\cnnhl`, `\upitnohl`, `\upitnoblok`, `\rowcolor`) are removed in the final pass. The report is 36 pages incl. ≈ 2 pages of bibliography; the limit is ≤ 35 pages excluding the bibliography.
 - **T-015 (CNN reader, D-054, plan in PLANS):**
   - C1 (notebook 09) and C2 (Android reader) are done.
   - The app scans with our reader: Zharkov ONNX → zxing-cpp + ZBar vote → full-frame fallback → confirmed in 2 of 5 frames. Google Code Scanner only if the model fails to load.
