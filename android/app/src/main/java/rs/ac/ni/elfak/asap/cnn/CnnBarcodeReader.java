@@ -25,7 +25,7 @@ import zxingcpp.BarcodeReader;
  * zxing-cpp and ZBar read each padded region and vote ({@link ReadVote}); if no region gives a value, the whole frame
  * is decoded the same way. Runs entirely on the phone. Not thread-safe: one analysis thread.
  */
-public final class CnnBarcodeReader implements FrameReader {
+public final class CnnBarcodeReader implements AutoCloseable {
 
     static final int MODEL_EDGE = 480;
     /** BarBeR's crop padding, defined on a frame with a 1280 px longest edge. */
@@ -73,7 +73,6 @@ public final class CnnBarcodeReader implements FrameReader {
         }
     }
 
-    @Override
     public Frame read(ImageProxy image) throws Exception {
         int w = image.getWidth(), h = image.getHeight();
         copyLuma(image, w, h);
@@ -183,11 +182,6 @@ public final class CnnBarcodeReader implements FrameReader {
             out.write(chunk, 0, n);
         }
         return out.toByteArray();
-    }
-
-    @Override
-    public String source() {
-        return "CNN";
     }
 
     @Override

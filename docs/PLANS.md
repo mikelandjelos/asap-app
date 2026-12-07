@@ -258,6 +258,7 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 ## T-015 — CNN barcode reader from pretrained BarBeR experts (D-048 item 6)
 
 - **Status:** plan approved by the user (2026-12-07, plan mode). C1 and C2 done (D-054); C3 next (the user scans), then C4.
+- **Notebook 09b (0d8b1e2), measured, not shipped (user: "only our CNN + decoder"):** same pipeline, more decoders on val (all folds), test once for the rule's choice. Current vote(zxing, ZBar) val 87.36 / wrong 0.60 (reproduced exactly). zxing-cpp denoise and GlobalHistogram change no EAN/UPC result. Upscaled crops 1.5×/2× (E): 89.57 / 0.69, p95 129 ms. OpenCV as 3rd voter + scales (I, chosen on read rate): val 91.49, **test 91.17 % vs 87.29 %, but wrong 1.16 % vs 0.47 %**, p95 168 ms, +34 MB APK (OpenCV Android). Recovered misses come mostly from upscaled crops. The 09b rules lacked a wrong-read limit (our omission). An ML Kit reference mode for C3 was built and then removed at the user's request (C3 measures our reader only).
 - **C2 result:**
   - Zharkov fold 1 exported to ONNX (175 KB; matches PyTorch to 1e-6).
   - `android/.../cnn/`: `BarcodeLocalizer` (parity with notebook 09 on 4 real heatmaps), `ReadVote` (vote and confirmer), `CnnBarcodeReader` (ONNX Runtime, zxing-cpp 3.2.1, ZBar), `CnnScannerActivity` (CameraX, overlay box); `MainActivity` falls back to GCS only if the model fails to load, and logs are tagged `ASAP_CNN source=CNN|GCS`.
@@ -297,5 +298,5 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 | --- | --- | --- |
 | C1 | `ml/asap_ml/barcode/` (split, experts, decoders, evaluation, combination), notebook 09 | Split identical to BarBeR's script (fold 2, 8 748 images, 0 mismatches); fold-leak assert; nbconvert exit 0; rules and chosen pipeline printed |
 | C2 | ONNX export, Android reader (CameraX, ONNX Runtime, zxing-cpp 3.2.1 = Python version), GCS fallback, source tags | Java parity test; unit, lint, assemble; MainFlowTest |
-| C3 | Phone measurement: our reader (`-Pasap.cnnOnly=true`) vs ML Kit reference (`-Pasap.reader=mlkit`, same screen/confirmer) on the same products; prep done (reference mode, user-approved) | Phone log `source=CNN` / `source=MLKIT` kept apart; success and time to value (median, p95) |
+| C3 | Phone measurement, our reader only (no Google comparison, user decision) | Phone log `source=CNN` only; success and time to value (median, p95) |
 | C4 | Report `sec:cnn`, table row, screenshots, bibliography; decision and docs | LaTeX build; docs synced |

@@ -20,9 +20,6 @@ android {
         ndk { abiFilters 'arm64-v8a' }
         // -Pasap.cnnOnly=true: never fall back to Google Code Scanner (phone measurement of the CNN reader, T-015/C3)
         buildConfigField 'boolean', 'CNN_ONLY', (project.findProperty('asap.cnnOnly') ?: 'false').toString()
-        // -Pasap.reader=mlkit: the scanner screen reads frames with Google's ML Kit instead of our reader (reference
-        // for the phone measurement only, logged source=MLKIT, T-015/C3); default 'cnn'
-        buildConfigField 'String', 'READER', '"' + (project.findProperty('asap.reader') ?: 'cnn') + '"'
     }
 
     buildTypes {
@@ -59,7 +56,6 @@ dependencies {
     implementation 'androidx.camera:camera-view:1.6.2'
     implementation 'io.github.zxing-cpp:android:3.2.1'  // same version as notebook 09's Python zxing-cpp
     implementation('me.dm7.barcodescanner:zbar:1.9.8') { transitive = false }  // only the ZBar JNI (LGPL-2.1)
-    implementation 'com.google.mlkit:barcode-scanning:17.3.0'  // reference reader for the C3 measurement only
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'com.google.android.material:material:1.14.0'

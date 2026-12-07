@@ -3,22 +3,18 @@ package rs.ac.ni.elfak.asap.cnn;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
-import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.Size;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -31,13 +27,9 @@ import androidx.camera.core.resolutionselector.ResolutionStrategy;
 import androidx.camera.lifecycle.ProcessCameraProvider;
 import androidx.camera.view.PreviewView;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import rs.ac.ni.elfak.asap.BuildConfig;
 import rs.ac.ni.elfak.asap.R;
 
 /**
@@ -50,14 +42,10 @@ public final class CnnScannerActivity extends AppCompatActivity {
     public static final String EXTRA_VALUE = "value";
     public static final int RESULT_MODEL_FAILED = 2;
     public static final String TAG = "ASAP_CNN";
-    private static final String PREFS = "scanner";
-    private static final String PREF_MLKIT = "mlkit_reference";
 
     private final ExecutorService analysis = Executors.newSingleThreadExecutor();
-    private ReadVote.Confirmer confirmer = new ReadVote.Confirmer();
-    private CnnBarcodeReader cnnReader;
-    private MlKitReferenceReader mlKitReader;  // created only when the reference switch is turned on
-    private FrameReader reader;  // used and swapped only on the analysis thread
+    private final ReadVote.Confirmer confirmer = new ReadVote.Confirmer();
+    private CnnBarcodeReader reader;
     private PreviewView preview;
     private BoxView overlay;
     private long firstFrameNs;
@@ -82,66 +70,21 @@ public final class CnnScannerActivity extends AppCompatActivity {
         preview = new PreviewView(this);
         preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);
         overlay = new BoxView(this);
-        float dp = getResources().getDisplayMetrics().density;
-        int padding = (int) (24 * dp);
         TextView hint = new TextView(this);
         hint.setText(R.string.cnn_scanner_hint);
         hint.setTextColor(Color.WHITE);
-        hint.setShadowLayer(6, 0, 0, Color.BLACK);
         hint.setGravity(Gravity.CENTER);
-        hint.setPadding(padding, 0, padding, padding);
+        int padding = (int) (24 * getResources().getDisplayMetrics().density);
+        hint.setPadding(padding, padding, padding, padding * 3);
         root.addView(preview, new FrameLayout.LayoutParams(-1, -1));
         root.addView(overlay, new FrameLayout.LayoutParams(-1, -1));
-
-        // reader selector (T-015/C3): our reader or the ML Kit reference, remembered between scans
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        boolean useMlKit = prefs.getBoolean(PREF_MLKIT, "mlkit".equals(BuildConfig.READER));
-        LinearLayout selector = new LinearLayout(this);
-        selector.setPadding((int) (4 * dp), (int) (4 * dp), (int) (4 * dp), (int) (4 * dp));
-        selector.setBackground(pill(0xB3000000, dp));
-        TextView ours = segment(getString(R.string.cnn_scanner_ours), dp);
-        TextView mlKit = segment(getString(R.string.cnn_scanner_reference), dp);
-        selector.addView(ours);
-        selector.addView(mlKit);
-        Runnable paint = () -> {
-            boolean on = prefs.getBoolean(PREF_MLKIT, useMlKit);
-            style(ours, !on, dp);
-            style(mlKit, on, dp);
-        };
-        prefs.edit().putBoolean(PREF_MLKIT, useMlKit).apply();
-        paint.run();
-        View.OnClickListener choose = v -> {
-            boolean on = v == mlKit;
-            if (on != prefs.getBoolean(PREF_MLKIT, useMlKit)) {
-                prefs.edit().putBoolean(PREF_MLKIT, on).apply();
-                paint.run();
-                analysis.execute(() -> select(on));
-            }
-        };
-        ours.setOnClickListener(choose);
-        mlKit.setOnClickListener(choose);
-
-        LinearLayout bottom = new LinearLayout(this);
-        bottom.setOrientation(LinearLayout.VERTICAL);
-        bottom.setGravity(Gravity.CENTER_HORIZONTAL);
-        bottom.addView(hint, new LinearLayout.LayoutParams(-1, -2));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.bottomMargin = padding;
-        bottom.addView(selector, lp);
-        root.addView(bottom, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
-        // keep the controls clear of the status and navigation bars (edge-to-edge)
-        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            bottom.setPadding(bars.left, 0, bars.right, bars.bottom);
-            return insets;
-        });
+        root.addView(hint, new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         setContentView(root);
         setTitle(R.string.cnn_scanner_title);
 
         analysis.execute(() -> {
             try {
-                cnnReader = new CnnBarcodeReader(getApplicationContext());
-                select(useMlKit);
+                reader = new CnnBarcodeReader(getApplicationContext());
                 runOnUiThread(this::requestCamera);
             } catch (Throwable t) {
                 Log.w(TAG, "model failed to load", t);
@@ -151,44 +94,6 @@ public final class CnnScannerActivity extends AppCompatActivity {
                 });
             }
         });
-    }
-
-    private static GradientDrawable pill(int color, float dp) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(24 * dp);
-        return d;
-    }
-
-    private TextView segment(String text, float dp) {
-        TextView t = new TextView(this);
-        t.setText(text);
-        t.setTextSize(15);
-        t.setGravity(Gravity.CENTER);
-        t.setMinHeight((int) (44 * dp));  // comfortable touch target
-        t.setPadding((int) (20 * dp), 0, (int) (20 * dp), 0);
-        t.setClickable(true);
-        return t;
-    }
-
-    private void style(TextView t, boolean selected, float dp) {
-        t.setBackground(selected ? pill(ContextCompat.getColor(this, R.color.asap_primary_container), dp) : null);
-        t.setTextColor(selected ? ContextCompat.getColor(this, R.color.asap_on_primary_container) : Color.WHITE);
-        t.setTypeface(null, selected ? Typeface.BOLD : Typeface.NORMAL);
-    }
-
-    /**
-     * Switches the frame reader (analysis thread only). The confirmation window and the timer restart, so a value is
-     * always confirmed and timed by one reader and logged with that reader's source.
-     */
-    private void select(boolean mlKit) {
-        if (mlKit && mlKitReader == null) {
-            mlKitReader = new MlKitReferenceReader();
-        }
-        reader = mlKit ? mlKitReader : cnnReader;
-        confirmer = new ReadVote.Confirmer();
-        frames = 0;
-        Log.i(TAG, "reader=" + reader.source());
     }
 
     private void requestCamera() {
@@ -247,8 +152,8 @@ public final class CnnScannerActivity extends AppCompatActivity {
         if (confirmed != null && !done) {
             done = true;
             long ms = (System.nanoTime() - firstFrameNs) / 1_000_000;
-            Log.i(TAG, String.format(Locale.ROOT, "source=%s value=%s stage=%s frames=%d timeToValueMs=%d",
-                    reader.source(), confirmed, f.stage, frames, ms));
+            Log.i(TAG, String.format(Locale.ROOT, "source=CNN value=%s stage=%s frames=%d timeToValueMs=%d",
+                    confirmed, f.stage, frames, ms));
             runOnUiThread(() -> {
                 setResult(RESULT_OK, new Intent().putExtra(EXTRA_VALUE, confirmed));
                 finish();
@@ -261,11 +166,8 @@ public final class CnnScannerActivity extends AppCompatActivity {
         done = true;
         analysis.execute(() -> {
             try {
-                if (cnnReader != null) {
-                    cnnReader.close();
-                }
-                if (mlKitReader != null) {
-                    mlKitReader.close();
+                if (reader != null) {
+                    reader.close();
                 }
             } catch (Exception ignored) {
                 // closing on exit

@@ -19,22 +19,16 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
-0. **In flight (background agent, started 20:55):** decoder experiment, notebook 09b (`ml/build_nb09b.py`, `notebooks/09b_decoders.ipynb`, results `notebooks/results/09b_decoders/`).
-   - It adds OpenCV's barcode reader, zxing-cpp `tryDenoise` / GlobalHistogram, and crop scales 1.5/2.0 to the chosen pipeline.
-   - Same rule as notebook 09: val choice within 100 ms, simpler if within 1 point, test once.
-   - Adopt on the phone only if it clearly wins and the change is small (zxing settings/scales). OpenCV on the phone only for a large gain.
-   - **C3 prep done (approved by the user):** ML Kit *reference* selector at the bottom of the scanner screen (user request; remembered in prefs, default from `-Pasap.reader=mlkit`) → `MlKitReferenceReader` behind the `FrameReader` interface; same frames, check-digit filter, 2-of-5 confirmer and timing, logged `source=MLKIT`. ML Kit is not our decoder. It adds `libbarhopper_v3.so` (≈5 MB) to every debug/release APK; acceptable for the measurement, could be removed after C3.
-   - Notebook 09b done (0d8b1e2): the rule picked opencv+zxing+zbar vote with crop scales 1.5/2.0, test 91.17 % but wrong 1.16 % (> 0.5 % target; the 09b rules lacked a wrong-read limit), +34 MB APK. Extra scales alone (E): val 89.57 %, wrong 0.69 %, no test run. zxing denoise/GlobalHistogram change nothing. **Awaiting the user's choice: keep current reader (recommended), E, or I.** Not yet in docs (PLANS/NOTEBOOK_VALIDATION/D-054) or report.
-   - Bibliography entries for C4 are in `report/literatura.bib` (barber-eaai, barber-icpr, zharkov, yolov8, rtdetr, zxingcpp, zbar), not yet cited.
+0. Notebook 09b done (0d8b1e2), measured and **not shipped** (user: only our CNN + current decoders); see PLANS T-015. The ML Kit reference mode was built and removed again at the user's request. Bibliography entries for C4 are in `report/literatura.bib` (barber-eaai, barber-icpr, zharkov, yolov8, rtdetr, zxingcpp, zbar), not yet cited.
 
 1. **C3 (the user scans):**
    - build `./gradlew installDebug -Pasap.cnnOnly=true` (and `adb reverse tcp:8080 tcp:8080`);
-   - scan about 15–20 products with our reader, then the same products with Google Code Scanner. The GCS comparison needs a normal build where the CNN path is bypassed; the simplest option is a temporary debug flag or ML Kit directly. Decide with the user.
-   - from `adb logcat | grep ASAP_CNN`, report the success rate and time to value (median, p95) for each.
+   - scan about 15–20 products with our reader only (no Google comparison, user decision);
+   - from `adb logcat | grep ASAP_CNN`, report the success rate and time to value (median, p95).
 2. **C4:**
    - rewrite `sec:cnn` (Izveštaj 2) as prose: the localize→decode split, Zharkov's architecture, cascade and vote, protocol, results table (notebook 09 summary.json), phone results, BarBeR attribution and licence, ONNX instead of TFLite;
    - add a CNN row to `tab:rezultati` (Izv 3) and fix the read-rate figure (vote baseline, references on the same subset);
-   - new scanner screenshots with the user's approval; Izv 5 wording ("gotov modul"); bibliography (BarBeR ICPR 2024 and EAAI 2025, Zharkov 2019, YOLOv8, RT-DETR); remove `\cnnhl`.
+   - new scanner screenshots with the user's approval; Izv 5 wording ("gotov modul"); cite the bibliography entries already added; mention notebook 09b (more decoders: +4 points but 1.16 % wrong reads, not shipped); remove `\cnnhl`.
 3. **T-014/S6:** final pass, compression to ≤ 35 pages, literature check.
 
 ## Environment notes
