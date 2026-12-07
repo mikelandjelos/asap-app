@@ -156,8 +156,7 @@ telefonu.
 \subsubsection{Arhitektura i podela odgovornosti}
 
 Rešenje čine tri dela sa jasno odvojenim odgovornostima (slika~\ref{fig:arhitektura}) -- Android aplikacija, backend
-servis i offline ML \textit{pipeline}. Dijagram prikazuje ceo sistem, uključujući CNN čitač
-barkoda.
+servis i offline ML \textit{pipeline}. Dijagram prikazuje ceo sistem, \cnnnovo{uključujući CNN čitač barkoda}.
 
 \begin{figure}[!htbp]
   \centering
@@ -207,8 +206,7 @@ nudi dodavanje u Open Food Facts.
 
 Kupac do proizvoda dolazi na jedan od tri načina, jer nijedan sam ne pokriva sve situacije u prodavnici (P7).
 \textbf{Skeniranje kamerom} je osnovni način, gde čitač prepoznaje formate EAN-13, EAN-8, UPC-A i UPC-E, koji pokrivaju
-praktično sve maloprodajne proizvode, i vraća vrednost koju barkod enkodira zajedno sa formatom. Čitanje obavlja
-sopstveni CNN čitač, opisan u nastavku.
+praktično sve maloprodajne proizvode, i vraća vrednost koju barkod enkodira zajedno sa formatom. \cnnnovo{Čitanje obavlja sopstveni CNN čitač, opisan u nastavku.}
 
 \textbf{Ručni unos} postoji za oštećene ili teško čitljive barkodove i za situacije kada kamera nije dostupna. Format se
 određuje iz broja cifara, a kontrolna cifra se proverava na telefonu pre slanja upita. Time se greška u kucanju otkriva
@@ -218,6 +216,7 @@ odmah, umesto da se pogrešan broj pošalje serveru i kupcu prikaže kao \enquot
 pomaže kada proizvod nema čitljiv barkod ili kada kupac traži nešto što nema u ruci. Kako pretraga radi i zašto ponekad
 namerno ne vraća rezultate, opisano je u odeljku~\ref{sec:pretraga}.
 
+\begin{cnnblok}
 \subsubsection{CNN čitač barkoda}
 \label{sec:cnn}
 
@@ -260,28 +259,30 @@ test-skupu. Izabrani čitač ispravno čita 87,3\,\% barkodova, deset poena viš
 0,47\,\% pogrešnih čitanja. Bolji je i od referentnih detektora, iako oni barkod pronalaze pouzdanije, jer mreža Zharkova
 daje uske isečke samog barkoda, a pored nje se dekodira i ceo kadar. Cilj od 95\,\% nije dostignut. Najteži su pojedini
 izvorni skupovi unutar BarBeR-a, na kojima se čita 64--66\,\% barkodova.
+\end{cnnblok}
 
 \begin{table}[htbp]
   \centering
   \small
   \begin{tabular}{lrrr}
     \toprule
-    Čitač & Pročitano ispravno & Pogrešno & Vreme po kadru \\
+    \rowcolor{green!15} Čitač & Pročitano ispravno & Pogrešno & Vreme po kadru \\
     \midrule
-    Ceo kadar, zxing-cpp & 77,2\,\% & 2,0\,\% & 10\,ms \\
-    Ceo kadar, glasanje dva dekodera & 84,7\,\% & 0,4\,\% & 60\,ms \\
-    Mreža Zharkova i glasanje (izabrano) & 87,3\,\% & 0,5\,\% & 66\,ms \\
+    \rowcolor{green!15} Ceo kadar, zxing-cpp & 77,2\,\% & 2,0\,\% & 10\,ms \\
+    \rowcolor{green!15} Ceo kadar, glasanje dva dekodera & 84,7\,\% & 0,4\,\% & 60\,ms \\
+    \rowcolor{green!15} Mreža Zharkova i glasanje (izabrano) & 87,3\,\% & 0,5\,\% & 66\,ms \\
     \midrule
-    \multicolumn{4}{l}{\textit{Podskup od 1\,749 slika}} \\
-    YOLOv8 (srednja varijanta) i glasanje & 83,9\,\% & 0,6\,\% & 1\,482\,ms \\
-    RT-DETR i glasanje & 84,1\,\% & 0,5\,\% & 3\,397\,ms \\
-    Mreža Zharkova i glasanje (izabrano) & 88,2\,\% & 0,3\,\% & 65\,ms \\
+    \rowcolor{green!15} \multicolumn{4}{l}{\textit{Podskup od 1\,749 slika}} \\
+    \rowcolor{green!15} YOLOv8 (srednja varijanta) i glasanje & 83,9\,\% & 0,6\,\% & 1\,482\,ms \\
+    \rowcolor{green!15} RT-DETR i glasanje & 84,1\,\% & 0,5\,\% & 3\,397\,ms \\
+    \rowcolor{green!15} Mreža Zharkova i glasanje (izabrano) & 88,2\,\% & 0,3\,\% & 65\,ms \\
     \bottomrule
   \end{tabular}
   \caption{Čitanje EAN/UPC barkodova na test-skupu BarBeR, vreme na jednom jezgru procesora računara.}
   \label{tab:cnn}
 \end{table}
 
+\begin{cnnblok}
 U zasebnom eksperimentu dodati su OpenCV-ov dekoder kao treći glas i dekodiranje uvećanih isečaka. Udeo ispravnih
 čitanja porastao je na 91,2\,\%, ali su pogrešna čitanja porasla na 1,16\,\%, najsporiji kadrovi postali su dvostruko
 sporiji, a aplikacija bi narasla za 34\,MB, pa ta dopuna nije usvojena. Rezultat potvrđuje da je dekodiranje sitnih i
@@ -296,6 +297,7 @@ završeno je ispravnom vrednošću, uz medijanu od 0,73 sekunde do pročitane vr
 kraće od tri sekunde, a najsporije 25,7 sekundi, pa ni cilj od 95\,\% čitanja kraćih od jedne sekunde nije dostignut.
 Google Code Scanner ostao je samo kao rezervni čitač kada model ne može da se učita. Skup i modeli BarBeR-a dostupni su
 pod licencom CC BY-NC-SA 4.0, koja dozvoljava nekomercijalnu upotrebu uz navođenje izvora.
+\end{cnnblok}
 
 \subsubsection{Razrešavanje proizvoda}
 
