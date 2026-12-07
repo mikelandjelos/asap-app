@@ -22,7 +22,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 0. Notebook 09b done (0d8b1e2), measured and **not shipped** (user: only our CNN + current decoders); see PLANS T-015. The ML Kit reference mode was built and removed again at the user's request. Bibliography entries for C4 are in `report/literatura.bib` (barber-eaai, barber-icpr, zharkov, yolov8, rtdetr, zxingcpp, zbar), not yet cited.
 
 1. **C3 done:** 18/18 scans confirmed by our reader, median 0.73 s (details in PLANS T-015). The user notes that scanned products resolve through live lookups instead of the catalog — the catalog-coverage problem, to discuss next (not started).
-2. **C4 done:** `sec:cnn` + `tab:cnn` (Izv 2), Izv 3 (ONNX Runtime, `tab:rezultati` row), Izv 5 (new screenshot of our reader on Pulmoll in `app-skener.png`, approved by the user; `t3-skener.png` removed from the unknown-product figure; 73 tests; reader limitation), diagrams, `\cnnhl` removed. Report: 38 PDF pages, literature from p. 36. T-015 awaits the user's acceptance.
+2. **C4 done:** `sec:cnn` + `tab:cnn` (Izv 2), Izv 3 (ONNX Runtime, `tab:rezultati` row), Izv 5 (new screenshot of our reader on Pulmoll in `app-skener.png`, approved by the user; `t3-skener.png` replaced by a new frame of our reader on the wine (teal box, approved by the user); 73 tests; reader limitation), diagrams, `\cnnhl` removed. Report: 38 PDF pages, literature from p. 36. T-015 awaits the user's acceptance.
    - Demo products: `presentation/demo_products.csv` (e18db5c), 19 Serbian-market products whose barcode is in the catalog (13 verified on Idea's online shop); Pulmoll is the out-of-catalog example.
 3. **T-014/S6:** final pass, compression to ≤ 35 pages, literature check.
 
