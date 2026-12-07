@@ -5,17 +5,21 @@ plugins {
 android {
     namespace = 'rs.ac.ni.elfak.asap'
     //noinspection GradleDependency
-    compileSdk = 36
+    compileSdk = 37  // zxing-cpp 3.2.1 (same as notebook 09) requires it; targetSdk stays 36 (T-015)
 
     defaultConfig {
         applicationId = 'rs.ac.ni.elfak.asap'
-        minSdk = 23
+        minSdk = 24  // ONNX Runtime Android requires 24 (T-015)
         //noinspection OldTargetApi
         targetSdk = 36
         versionCode = 1
         versionName = '0.1.0'
 
         testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+        // native decoders and ONNX Runtime ship per ABI; the phone and current devices are arm64
+        ndk { abiFilters 'arm64-v8a' }
+        // -Pasap.cnnOnly=true: never fall back to Google Code Scanner (phone measurement of the CNN reader, T-015/C3)
+        buildConfigField 'boolean', 'CNN_ONLY', (project.findProperty('asap.cnnOnly') ?: 'false').toString()
     }
 
     buildTypes {
@@ -44,7 +48,14 @@ android {
 }
 
 dependencies {
-    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'
+    implementation 'com.google.android.gms:play-services-code-scanner:16.1.0'  // fallback only (T-015)
+    // CNN barcode reader (T-015): Zharkov segmentation in ONNX, CameraX frames, zxing-cpp + ZBar voting
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.32.0'
+    implementation 'androidx.camera:camera-camera2:1.6.2'
+    implementation 'androidx.camera:camera-lifecycle:1.6.2'
+    implementation 'androidx.camera:camera-view:1.6.2'
+    implementation 'io.github.zxing-cpp:android:3.2.1'  // same version as notebook 09's Python zxing-cpp
+    implementation('me.dm7.barcodescanner:zbar:1.9.8') { transitive = false }  // only the ZBar JNI (LGPL-2.1)
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
     implementation 'com.google.android.material:material:1.14.0'

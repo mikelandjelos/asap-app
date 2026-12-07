@@ -6,25 +6,28 @@ Last updated: 2026-12-07
 
 Read `AGENTS.md` and its startup files. The dated overview of what exists and what remains is `SNAPSHOT_2026-11-29.md`; earlier handoff text is archived (`ARCHIVE.md`).
 
-## Current state
+## Current state (2026-12-07, before compaction)
 
-- T-012 is closed. T-013 (lean vector DB + larger catalog, D-048 item 2) is in progress; T-014 (new report) was started in parallel by the user's choice.
-- T-013/S1 (`12a73a0`) and S2 accepted: 40k catalog with Open Products Facts (D-050), k = 150 with approved names, recency weighting (D-052); bundle `20261205-65f6b0dd`.
-- T-013/S3 accepted: pgvector first stage (D-051), notebook 07, database loaded with bundle `20261205-65f6b0dd`. Android builds need `ANDROID_HOME=/home/mih/Android/Sdk` (no local.properties).
-- T-014/S1 draft: `report/` (two versions from shared `sadrzaj/`), Izveštaji 1–3 written; 4–5 are stubs. Terminology rule: italic *pipeline*, never "cevovod".
-
-## Working rules confirmed by the user
-
-- One approved subtask at a time; stop after each for the user's review, then commit.
-- Report and presentation stay deferred; the old draft is archived, and a new report will be written from scratch on the user's instructions.
-- Diagrams show the planned final state, with no `[...]` status tags.
+- **T-014 (report):** Izveštaji 1–5 drafted and committed; the user is proofreading. `report/sadrzaj/izvestaj1.tex` has the user's uncommitted edits (commit them when the user asks). Yellow markers (`\cnnhl`, `\upitnohl`, `\upitnoblok`, `\rowcolor`) are removed in the final pass. The report is 36 pages incl. ≈ 2 pages of bibliography; the limit is ≤ 35 pages excluding the bibliography.
+- **T-015 (CNN reader, D-054, plan in PLANS):**
+  - C1 (notebook 09) and C2 (Android reader) are done.
+  - The app scans with our reader: Zharkov ONNX → zxing-cpp + ZBar vote → full-frame fallback → confirmed in 2 of 5 frames. Google Code Scanner only if the model fails to load.
+  - User's first scans: 11 of 13 confirmed, one product never read. The user says the catalog is "the one big problem", not discussed yet.
+- **Backend:** HTML in live descriptions fixed (c2a3ac5); the jar running on :8080 includes it.
+- **Git:** the local commits since ee17bde are not pushed. A push containing the wine scanner frame (`report/slike/t3-skener.png`, handwritten notebook in view) was blocked earlier; the user pushes it themselves (`! git push`) or replaces that frame. The C4 scanner screenshots will replace it anyway.
+- **Scratchpad (not durable):** `logo-regen/` with Nano Banana prompts for the logo and title image (the user may bring back `asap-logo.png`, `asap-logo-symbol.png`, `naslovna-slika.png`).
 
 ## Next action
 
-T-015 (CNN reader, plan in PLANS): C1 committed. Notebook 09 chose Zharkov 480 (184 KB) → full-frame fallback with zxing-cpp + ZBar voting: test read 87.3 %, wrong 0.47 %, 66 ms. BarBeR data and models are in `data/raw/barber/` and `models/barber/` (gitignored). Next: C2 (ONNX export, Android CameraX reader, zxing-cpp 3.2.1 + ZBar or ZXing Java as the second voter, GCS only on model-load failure) after the user approves.
-
-Earlier: 
-T-014/S3: Izveštaj 3 revised with the user's terms (*export*, *online* servisi, TF-IDF na nivou slogova), equations (attention, mean pooling, TF-IDF weight, spherical k-means, silhouette) and figures (transformer block, k selection); ≈ 8 pages, report 30 pages incl. old stubs of 4–5. CNN headings carry a yellow `\cnnhl` marker (remove in the final pass). Waiting for the user's review. Title page done (user-chosen teal "barcode → meaning" picture and a new ASAP logo, `ml/report_title.py`). Later (user): use the logo as the Android launcher icon. T-014/S4: Izveštaj 4 drafted and revised (TikZ figures: phases, first AI MVP, development cycle; search-threshold example; three app screenshots; 4.2 kept). Personalization-result passages in 3.4.2 and 4.1.5 are highlighted yellow for the user to decide on (remove markers in the final pass). T-014/S5: Izveštaj 5 drafted (demo flows, four screenshots incl. the Google Code Scanner marked for the CNN, usability and value of the app, verification and limitations). Report 35 pages incl. bibliography; the 35-page limit excludes the bibliography (user). Waiting for the user's review; next: S6 (literature check, final pass, remove yellow markers, figure placement). Waiting for the user's review; next after approval: S5 (Izveštaj 5, ≈ 4 pages, so the total stays ≤ 35).
+1. **C3 (the user scans):**
+   - build `./gradlew installDebug -Pasap.cnnOnly=true` (and `adb reverse tcp:8080 tcp:8080`);
+   - scan about 15–20 products with our reader, then the same products with Google Code Scanner. The GCS comparison needs a normal build where the CNN path is bypassed; the simplest option is a temporary debug flag or ML Kit directly. Decide with the user.
+   - from `adb logcat | grep ASAP_CNN`, report the success rate and time to value (median, p95) for each.
+2. **C4:**
+   - rewrite `sec:cnn` (Izveštaj 2) as prose: the localize→decode split, Zharkov's architecture, cascade and vote, protocol, results table (notebook 09 summary.json), phone results, BarBeR attribution and licence, ONNX instead of TFLite;
+   - add a CNN row to `tab:rezultati` (Izv 3) and fix the read-rate figure (vote baseline, references on the same subset);
+   - new scanner screenshots with the user's approval; Izv 5 wording ("gotov modul"); bibliography (BarBeR ICPR 2024 and EAAI 2025, Zharkov 2019, YOLOv8, RT-DETR); remove `\cnnhl`.
+3. **T-014/S6:** final pass, compression to ≤ 35 pages, literature check.
 
 ## Environment notes
 

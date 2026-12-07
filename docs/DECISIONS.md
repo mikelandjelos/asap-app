@@ -474,3 +474,22 @@ Latest scope authority: D-024/D-025 supersede earlier exclusions of clustering, 
 - **Re-run of notebooks 01–07 (unchanged rules):** k = 150 again, but k-means produced a different partition; 83 names carried over by member overlap (≥ 80 %, `ml/carry_theme_labels.py`), 67 re-drafted from notebook-02 evidence and accepted by the user after a sample check. Re-chosen parameters: recency half-life 5 → 3, like weight 3 → 5, dislike penalty 0.1 → 0 (disliked products stay hidden). Bundle `20261205-b3438028`.
 - **Results:** retrieval improved (hybrid 0.366 vs 0.354 / 0.339); explanations, feedback, MMR, search gate and the vector database still pass. **Personalization no longer passes its rule:** +0.0023, CI [−0.0002, 0.0048] (before: +0.0027, CI [0.0002, 0.0052]). It is kept and reported as a small, not significant gain; the evaluation labels themselves changed with the fix.
 - **Also:** notebook 08 (dataset profile, descriptive) added as material for the report.
+
+## D-054 — Own barcode reader from pretrained BarBeR experts; ONNX Runtime; Google Code Scanner only as fallback (T-015)
+
+- **Date:** 2026-12-07 (plan approved by the user in plan mode; user: "using ONNX (or whatever is easiest) is fine… document it as a change"; "CNN default, GCS fallback… careful not to leak performance of GCS into our custom CNN"; decoder voting suggested by the user)
+- **Decision:** no localizer is trained from scratch. Notebook 09 evaluates BarBeR's pretrained fold models (Vezzali et al., ICPR 2024 / EAAI 2025) on the EAN/UPC images each model never trained on.
+  - Chosen on val by pre-declared rules: Zharkov & Zagaynov (2019) dilated-convolution segmentation net (42 k parameters, 175 KB in ONNX) at input edge 480, minimum region area 30 → padded crops read by zxing-cpp and ZBar with a vote (agreement wins, a single unambiguous value is accepted, conflicts are rejected) → if no crop gives a value, the whole frame is decoded the same way.
+  - Test, run once: 87.3 % read, 0.47 % wrong, 66 ms on one laptop core. Full frame without the CNN reads 84.7 % with the same vote (77.2 % with zxing alone). YOLOv8m and RT-DETR reach about 84 %.
+  - The 95 % single-photo target is not met; the limit is decoding, not localization (RT-DETR localizes 99.8 %).
+  - Deviation: the vote mode was added after the first run exposed check-digit-valid ghost reads. Documented in notebook 09, section 4a.
+- **On the phone:**
+  - CameraX frames (1280×720); the shipped model is fold 1 (best val read rate); ONNX Runtime instead of TFLite.
+  - Axis-aligned crops only: the deskewed crop added 0.6 points on val, and the live stream gives more frames.
+  - zxing-cpp 3.2.1, the same version as the Python evaluation, and ZBar (`me.dm7.barcodescanner:zbar` 1.9.8, JNI only).
+  - Pure-Java localizer, checked against the notebook's post-processing on four real heatmaps (`BarcodeLocalizerParityTest`).
+  - A value is accepted when read in 2 of the last 5 frames with no other value in that window. Phone logs showed correct reads separated by empty frames, while ghost reads did not repeat.
+- **Fallback and measurement hygiene:** Google Code Scanner opens only when the CNN model cannot be loaded. Every read is logged with tag `ASAP_CNN` as `source=CNN` or `source=GCS`, and `-Pasap.cnnOnly=true` builds never fall back, so no Google read can be counted as ours.
+- **Build changes forced by the libraries:** compileSdk 36 → 37 (zxing-cpp 3.2.1; targetSdk stays 36), minSdk 23 → 24 (ONNX Runtime), arm64-v8a only (native libraries; the APK is about 50 MB).
+- **Licences:** BarBeR data and models are CC BY-NC-SA 4.0 (non-commercial, attribution, share-alike) and are kept out of git; BarBeR's code (AGPL-3.0) and Ultralytics (AGPL-3.0, offline evaluation only) are not copied or shipped; ZBar is LGPL-2.1; zxing-cpp is Apache-2.0.
+- **Also found while scanning:** UPCitemdb descriptions can be raw HTML, which was shown in the app and embedded for recommendations. Live descriptions are now converted to plain text in the backend (commit c2a3ac5).

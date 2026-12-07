@@ -8,7 +8,7 @@ The AI MVP (T-011) is complete. T-012 (post-MVP follow-ups: manual entry, search
 
 ## What exists
 
-- **Android app** (Java/XML, Material 3): scan (camera, typed barcode or name search), product, recommendations with a reason and 👍/👎 each, analytics, history; unknown products invite adding them to Open Food Facts; 60 unit tests, 11 on-device UI tests, lint 0. → `DECISIONS.md` D-038/D-039/D-042
+- **Android app** (Java/XML, Material 3): scan (own CNN reader on the phone, D-054, with Google Code Scanner only as fallback; typed barcode or name search), product, recommendations with a reason and 👍/👎 each, analytics, history; unknown products invite adding them to Open Food Facts; 73 unit tests, 11 on-device UI tests, lint 0 errors. → `DECISIONS.md` D-038/D-039/D-042
 - **Backend** (Spring Boot): `/api/v2` AI pipeline, search by name and live product sources; `/api/v1` deterministic fixture kept; 71 tests (2 need the pgvector container). → `V2_CONTRACT.md`, `I1_CONTRACT.md`
 - **Vector database:** PostgreSQL + pgvector (HNSW) in Docker as an optional first retrieval stage (`asap.vector.store=pgvector`, K = 100). → D-051
 - **Catalog:** 40,000 products from the Open Food/Beauty/Pet Food/Products Facts exports; 150 themes (T-013/S1). → D-029, D-050, `data/catalog_manifest.json`
@@ -20,7 +20,7 @@ The AI MVP (T-011) is complete. T-012 (post-MVP follow-ups: manual entry, search
 
 ## Not yet
 
-CNN/TFLite scanner, vector database and bigger catalog, T-012 features, deployment, user testing, report and presentation. → `TODO.md`
+CNN reader measurement on the phone and its report section (T-015/C3–C4), vector database and bigger catalog, T-012 features, deployment, user testing, report and presentation. → `TODO.md`
 
 ## Environment
 

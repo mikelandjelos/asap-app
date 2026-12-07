@@ -251,6 +251,8 @@ OMP_NUM_THREADS=1 .venv/bin/jupyter nbconvert --to notebook --execute --inplace 
   notebooks/09_cnn_scanner.ipynb
 ```
 
+Android CNN reader assets (T-015, D-054): `android/app/src/main/assets/zharkov480.onnx` is BarBeR's `zharkov_480_1.pt` exported by the snippet in `docs/PLANS.md` (T-015/C2); the localizer fixture is regenerated with `.venv/bin/python ml/export_cnn_fixture.py`. Phone measurement build without the Google fallback: `./gradlew installDebug -Pasap.cnnOnly=true`; reads are logged as `adb logcat | grep ASAP_CNN` (`source=CNN|GCS`, `timeToValueMs`). On-device UI tests need `adb reverse --remove tcp:8080` first, because the forwarding holds port 8080 that the tests' mock server binds.
+
 Provider probes (`ml/probes/run_probes.py`) make live calls. Rerun them only with explicit approval.
 
 ## Documentation synchronization guide

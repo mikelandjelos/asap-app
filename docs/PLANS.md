@@ -257,7 +257,20 @@ Completed T-001…T-010 plans are archived locally in `.archive/docs/PLANS_HISTO
 
 ## T-015 — CNN barcode reader from pretrained BarBeR experts (D-048 item 6)
 
-- **Status:** plan approved by the user (2026-12-07, plan mode). C1 done; C2 waits for approval.
+- **Status:** plan approved by the user (2026-12-07, plan mode). C1 and C2 done (D-054); C3 next (the user scans), then C4.
+- **C2 result:**
+  - Zharkov fold 1 exported to ONNX (175 KB; matches PyTorch to 1e-6).
+  - `android/.../cnn/`: `BarcodeLocalizer` (parity with notebook 09 on 4 real heatmaps), `ReadVote` (vote and confirmer), `CnnBarcodeReader` (ONNX Runtime, zxing-cpp 3.2.1, ZBar), `CnnScannerActivity` (CameraX, overlay box); `MainActivity` falls back to GCS only if the model fails to load, and logs are tagged `ASAP_CNN source=CNN|GCS`.
+  - compileSdk 37, minSdk 24, arm64 only.
+  - First phone scans (user, 2026-12-07):
+    - 11 of 13 sessions confirmed, typically 0.3–2.4 s, at about 8 frames/s (model 51 ms, decoders 69 ms median);
+    - one product never read in any frame;
+    - one product read twice but never in consecutive frames, so the confirmer became "2 of the last 5 frames, no conflicting value";
+    - stray single-frame reads (an ISBN and ghosts) were never confirmed.
+  - The user noted "the one big problem is the catalog", to be discussed later.
+  - Verification: unit 73/73, lint 0 errors, MainFlowTest 11/11 (run with `adb reverse` removed, because it holds port 8080).
+  - Side fix: HTML in live descriptions (backend, c2a3ac5).
+  - Export: `Zharkov(path_480_1, 480).net` wrapped to output `[sigmoid(ch0), softmax(ch1:3)[0]]`, `torch.onnx.export(..., opset_version=17, dynamic_axes on H/W, dynamo=False)`. Input is 1×3×H×W BGR in [0, 1], and the output is 1×2×H/4×W/4.
 - **C1 result (notebook 09):**
   - Chosen on val: Zharkov at edge 480, min area 30 → full-frame fallback, decoder mode `vote`. Val read 87.4 %.
   - Simplest within 1 point of the best fitting pipeline (Zharkov 640 → YOLO nano 320 → full, 88.2 %, 98 ms). YOLO is not needed on the phone.

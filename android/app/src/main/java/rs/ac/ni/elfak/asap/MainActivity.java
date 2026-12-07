@@ -1,8 +1,13 @@
 package rs.ac.ni.elfak.asap;
 
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -17,6 +22,7 @@ import com.google.mlkit.vision.barcode.common.Barcode;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions;
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning;
+import rs.ac.ni.elfak.asap.cnn.CnnScannerActivity;
 import rs.ac.ni.elfak.asap.ui.AnalyticsFragment;
 import rs.ac.ni.elfak.asap.ui.HistoryFragment;
 import rs.ac.ni.elfak.asap.ui.ProductFragment;
@@ -32,6 +38,9 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private GmsBarcodeScanner scanner;
+    /** Own CNN reader first (T-015); Google Code Scanner only if the model cannot be loaded. */
+    private final ActivityResultLauncher<Intent> cnnScanner = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), this::onCnnResult);
     private ScanSession session;
     private BottomNavigationView nav;
     private ScanStatusListener scanStatusListener;
@@ -101,9 +110,44 @@ public final class MainActivity extends AppCompatActivity {
 
     public void startScan() {
         status(R.string.scan_in_progress);
+        cnnScanner.launch(new Intent(this, CnnScannerActivity.class));
+    }
+
+    private void onCnnResult(ActivityResult result) {
+        if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+            String value = result.getData().getStringExtra(CnnScannerActivity.EXTRA_VALUE);
+            ManualBarcode.Result parsed = ManualBarcode.parse(value);
+            status(0);
+            session.onScanned(value, value, parsed.isValid() ? mlKitFormat(parsed.format) : Barcode.FORMAT_UNKNOWN);
+        } else if (result.getResultCode() == CnnScannerActivity.RESULT_MODEL_FAILED && !BuildConfig.CNN_ONLY) {
+            Log.i(CnnScannerActivity.TAG, "CNN model unavailable, falling back to Google Code Scanner");
+            startGoogleCodeScanner();
+        } else if (result.getResultCode() == CnnScannerActivity.RESULT_MODEL_FAILED) {
+            status(R.string.scan_failed);
+        } else {
+            status(R.string.scan_cancelled);
+        }
+    }
+
+    private static int mlKitFormat(String format) {
+        switch (format) {
+            case "EAN_8":
+                return Barcode.FORMAT_EAN_8;
+            case "UPC_A":
+                return Barcode.FORMAT_UPC_A;
+            case "UPC_E":
+                return Barcode.FORMAT_UPC_E;
+            default:
+                return Barcode.FORMAT_EAN_13;
+        }
+    }
+
+    private void startGoogleCodeScanner() {
         scanner.startScan()
                 .addOnSuccessListener(barcode -> {
                     status(0);
+                    // tagged so a phone log never counts a Google read as a CNN read
+                    Log.i(CnnScannerActivity.TAG, "source=GCS value=" + barcode.getRawValue());
                     session.onScanned(barcode.getRawValue(), barcode.getDisplayValue(), barcode.getFormat());
                 })
                 .addOnCanceledListener(() -> status(R.string.scan_cancelled))
