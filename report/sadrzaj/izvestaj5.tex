@@ -8,8 +8,8 @@ objašnjavaju upotrebljivost i vrednost aplikacije.
 
 \subsubsection{Demonstrirani tokovi korišćenja aplikacije}
 
-Prvi tok je skeniranje stranog proizvoda (slika~\ref{fig:tok-strani}). Korisnik na početnom ekranu bira skeniranje
-barkoda, a kamera očitava kod sa limenke bombona sa deklaracijom na nemačkom jeziku. Proizvod nije u katalogu, pa se
+Prvi tok je skeniranje proizvoda uveženog iz inostrantva (slika~\ref{fig:tok-strani}). Korisnik na početnom ekranu bira skeniranje
+barkoda, a kamera očitava kod sa pakovanja bombona sa deklaracijom na nemačkom jeziku. Proizvod nije u katalogu, pa se
 njegovi podaci u trenutku skeniranja preuzimaju iz \textit{online} servisa, i aplikacija za manje od sekunde prikazuje
 proizvod sa slikom, brendom, vrstom i kategorijom kojoj pripada. Ispod proizvoda nalazi se deset preporuka, svaka sa
 kratkim razlogom, na primer da je reč o sličnom proizvodu ili o nečemu drugačijem, izabranom radi raznovrsnosti. Kupac
@@ -42,8 +42,8 @@ ne po rečima, pa preporuke prirodno mešaju proizvode sa nazivima na različiti
   \label{fig:tok-strani}
 \end{figure}
 
-Drugi tok je domaći proizvod čiji se barkod unosi ručno, kao kada je barkod oštećen ili ga kamera ne može da pročita
-(slika~\ref{fig:tok-domaci}). Aplikacija proverava kontrolnu cifru još pri unosu, pa pogrešno prepisan kod ne odlazi na
+Drugi tok je domaći proizvod čiji se barkod unosi ručno, kao kada je barkod oštećen ili kamera ne može da ga pročita iz nekog razloga
+(slika~\ref{fig:tok-domaci}). Aplikacija proverava kontrolnu cifru (\textit{checksum}) još pri unosu, pa pogrešno prepisan kod ne odlazi na
 server. Proizvod je u katalogu, a preporuke obuhvataju proizvode iste vrste, slične proizvode drugih brendova i
 proizvode iz drugih kategorija, izabrane radi raznovrsnosti. Ovaj tok pokazuje osnovnu vrednost sistema, jer kupac
 odmah vidi i šta drži u ruci i koje su mu alternative na raspolaganju.
@@ -70,8 +70,7 @@ odmah vidi i šta drži u ruci i koje su mu alternative na raspolaganju.
 \end{figure}
 
 Treći tok je proizvod koji ne poznaje nijedan izvor, u primeru domaće vino (slika~\ref{fig:tok-nepoznat}). Umesto
-slepe ulice, aplikacija nudi vezu ka obrascu za dodavanje proizvoda u Open Food Facts, posle čega ga sledeće skeniranje
-pronalazi preko \textit{online} servisa.
+\enquote{slepe ulice}, aplikacija nudi vezu ka formi za dodavanje proizvoda u Open Food Facts, a kada ga moderatori skupa podataka dodaju bazu, sledeće skeniranje tog proizvoda, od strane bilo koga ko koristi aplikaciju ga pronalazi putem \textit{online} upita.
 
 \begin{figure}[!htbp]
   \centering
@@ -144,38 +143,31 @@ prikazuje da se istorija čuva samo na telefonu i briše jednim dodirom.
 
 \subsubsection{Upotrebljivost i vrednost aplikacije}
 
-Demonstrirani tokovi pokazuju da je aplikacija upotrebljiva bez ikakve pripreme. Ne traži nalog ni lične podatke, a
-odgovor stiže za manje od sekunde, jer ceo personalizovani zahtev na serveru traje 24\,ms (p95), dok ostatak vremena
-odlazi na mrežu i prikaz. Kupac nikada ne ostaje bez odgovora. Kada kamera ne može da pročita barkod, on se unosi
+Demonstrirani tokovi pokazuju da je aplikacija upotrebljiva bez ikakvog prethodnog unosa ličnih podataka ili konfigurisanja. Ne traži nalog ni lične podatke, a odgovor stiže vrlo brzo po slanju upita, jer ceo personalizovani zahtev na serveru traje 24\,ms (p95), dok ostatak vremena
+odlazi na mrežu i \textit{render}-ovanje prikaza. Kupac nikada ne ostaje bez rezultata. Kada kamera ne može da pročita barkod, on se unosi
 ručno, kada proizvod nije pri ruci, traži se po nazivu, a kada ga ne poznaje nijedan izvor, aplikacija nudi da se doda
-u otvorenu bazu. Svaka preporuka nosi kratak razlog, izračunat iz istog toka koji je preporuku i proizveo, pa korisnik
+u otvorenu bazu. Svaka preporuka nosi kratak razlog, formiran po uzoru na proces koji je datu preporuku i proizveo, pa korisnik
 razume zašto mu je nešto predloženo i lakše odlučuje da li će to i probati. Personalizacija ne zahteva nikakvo
-podešavanje, jer se profil gradi iz istorije pregleda i ocena, a ta istorija ne napušta telefon osim kao deo
-pojedinačnog upita.
+podešavanje, jer se profil gradi iz istorije pregleda i ocena. Istorija pregleda ne napušta telefon osim kao deo
+pojedinačnog, anonimnog upita.
 
-Vrednost za kupca je razumevanje proizvoda i alternativa u trenutku odluke o kupovini, što je posebno korisno za
+Vrednost koju kupac (korisnik aplikacije) dobija je razumevanje proizvoda i alternativa u trenutku odluke o kupovini, što je posebno korisno za
 uvozne proizvode sa deklaracijom na stranom jeziku i za kupce koji traže zamenu za proizvod kojeg nema na polici.
 Prodavnici ovakva aplikacija pomaže da kupac pronađe zamenu umesto da odustane od kupovine i da otkrije proizvode koje
 inače ne bi primetio. Sistem se oslanja isključivo na otvorene podatke i alate otvorenog koda, bez plaćenih servisa i
-licenci, pa je cena rada jedan server sa bazom podataka. Katalog se proširuje novim \textit{export}-om otvorenih baza i
-ponovnim pokretanjem eksperimenata, bez ručnog označavanja proizvoda, a nepoznati proizvodi se kroz aplikaciju dodaju u
-otvorenu bazu, od čega koristi ima i zajednica.
+licenci, pa je cena rada jedan server sa bazom podataka, zavisno od potražnje i skale korisničke grupe. Katalog se može lako proširiti novim \textit{export}-om otvorenih baza i ponovnim pokretanjem eksperimenata, bez ručnog označavanja proizvoda, a nepoznati proizvodi se kroz aplikaciju mogu dodati u bazu, od čega koristi ima i sama zajednica.
 
 \subsection{Provera funkcionalnosti}
 
 Funkcionalnost je proverena na više nivoa. Server ima 71 automatski test, koji pokrivaju razrešavanje proizvoda, API
-i AI \textit{pipeline}. Među njima su i testovi usklađenosti, u kojima Java implementacija mora da reprodukuje
-kontrolne primere izračunate u Python-u, od vektora jezičkog modela do konačnih lista preporuka i razloga, u granicama
-tolerancije. Pri pokretanju server proverava kontrolne sume svih datoteka paketa artefakata i odbija vektorsku bazu
-napunjenu iz druge verzije paketa. Aplikacija ima 64 jedinična testa i 11 testova korisničkog interfejsa koji se
-izvršavaju na stvarnom telefonu, uz zamenski server sa unapred zadatim odgovorima, pa pokrivaju i stanja kao što su
+i AI \textit{pipeline}. Među njima su i diferencijalni testovi, u kojima Java implementacija mora da reprodukuje primere izračunate u Python-u, počevši od generisanih vektora jezičkog modela do konačnih lista preporuka i razloga, ali u granicama
+tolerancije numeričkih izračunavanja. Pri pokretanju server proverava kontrolne sume svih datoteka iz paketa artefakata i u slučaju neslaganja odbija vektorsku bazu napunjenu iz nepoznate verzije paketa. Aplikacija ima 64 jedinična testa i 11 testova korisničkog interfejsa koji su 
+izvršavani na stvarnom klijentskom uređaju (telefonu), uz zamenski server sa unapred zadatim odgovorima, pa pokrivaju i stanja kao što su
 nepoznat proizvod, pogrešno unet barkod, nedostupan server i pretraga bez bliskih rezultata. Svaki parametar AI komponenti izabran je
-eksperimentom sa unapred postavljenim pravilom, a rezultati su zbirno prikazani u tabeli~\ref{tab:rezultati}. Na
+eksperimentom sa unapred očekivanim performansama, a rezultati su zbirno prikazani u tabeli~\ref{tab:rezultati}. Na
 kraju je ceo sistem proveren na telefonu, sa stvarnim serverom i vektorskom bazom, kroz tokove opisane u ovom
 izveštaju.
 
-Provera ima i jasna ograničenja. Relevantnost preporuka merena je na sintetičkim korisnicima i oznakama taksonomije,
-pa pokazuje da sistem radi ono što je zamišljeno, ali ne i koliko su preporuke korisne stvarnim kupcima. Upiti na
-srpskom jeziku ponekad ostaju ispod praga pretrage, jer katalog sadrži malo naziva na srpskom, a domaći proizvodi,
-iako zastupljeni mnogo više nego u izvornim bazama, čine manjinu kataloga. Barkod se za sada čita gotovim modulom,
-a zamena sopstvenim CNN čitačem opisana je u poglavlju~\ref{sec:cnn}.
+Provera ipak ima i jasna ograničenja. Relevantnost preporuka merena je na sintetičkim korisnicima i oznakama taksonomije,
+pa pokazuje da sistem radi ono što je zamišljeno na veštački stvorenim test primerima, ali ne i koliko su preporuke korisne stvarnim kupcima. Upiti na srpskom jeziku ponekad ostaju zanemarene zbog praga pretrage, jer katalog ne sadrži dovoljno naziva na srpskom, a domaći proizvodi,
+iako zastupljeni mnogo više nego u izvornim bazama, čine manjinu kataloga. Barkod se za sada čita gotovim modulom, a zamena sopstvenim CNN čitačem opisana je u poglavlju~\ref{sec:cnn}.
