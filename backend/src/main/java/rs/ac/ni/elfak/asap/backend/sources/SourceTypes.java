@@ -82,6 +82,53 @@ public final class SourceTypes {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    private static final java.util.regex.Pattern HIDDEN_ELEMENTS =
+            java.util.regex.Pattern.compile("(?is)<(script|style)\\b[^>]*>.*?</\\1\\s*>");
+    private static final java.util.regex.Pattern COMMENTS = java.util.regex.Pattern.compile("(?s)<!--.*?-->");
+    private static final java.util.regex.Pattern TAGS = java.util.regex.Pattern.compile("<[a-zA-Z/!][^>]*>");
+    private static final java.util.regex.Pattern ENTITIES =
+            java.util.regex.Pattern.compile("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|amp|lt|gt|quot|apos|nbsp);");
+    private static final java.util.regex.Pattern WHITESPACE = java.util.regex.Pattern.compile("[\\s\\u00A0]+");
+
+    /**
+     * Provider free text (e.g. UPCitemdb descriptions) can be raw HTML: drops tags, script/style contents
+     * and comments, decodes common entities and collapses whitespace. Blank results are {@code null}.
+     */
+    public static String plainText(String value) {
+        if (value == null) {
+            return null;
+        }
+        String s = value;
+        if (s.indexOf('<') >= 0) {
+            s = HIDDEN_ELEMENTS.matcher(s).replaceAll(" ");
+            s = COMMENTS.matcher(s).replaceAll(" ");
+            s = TAGS.matcher(s).replaceAll(" ");
+        }
+        if (s.indexOf('&') >= 0) {
+            s = ENTITIES.matcher(s).replaceAll(m -> java.util.regex.Matcher.quoteReplacement(decodeEntity(m.group(1))));
+        }
+        return blankToNull(WHITESPACE.matcher(s).replaceAll(" "));
+    }
+
+    private static String decodeEntity(String entity) {
+        switch (entity) {
+            case "amp": return "&";
+            case "lt": return "<";
+            case "gt": return ">";
+            case "quot": return "\"";
+            case "apos": return "'";
+            case "nbsp": return " ";
+            default:
+                break;
+        }
+        boolean hex = entity.charAt(1) == 'x' || entity.charAt(1) == 'X';
+        int cp = Integer.parseInt(entity.substring(hex ? 2 : 1), hex ? 16 : 10);
+        if (cp == 0xA0) {
+            return " ";
+        }
+        return Character.isValidCodePoint(cp) && cp != 0 ? new String(Character.toChars(cp)) : "&" + entity + ";";
+    }
+
     /** UPC-E (8 digits, number system 0/1) to UPC-A, keeping the check digit. */
     public static String upcEToUpcA(String upcE) {
         char ns = upcE.charAt(0);

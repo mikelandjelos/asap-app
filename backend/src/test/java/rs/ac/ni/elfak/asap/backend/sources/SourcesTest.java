@@ -115,6 +115,31 @@ class SourcesTest {
                 .lookup(NUTELLA, T)).isInstanceOf(Unavailable.class);
     }
 
+    @Test
+    void plainTextStripsHtmlDecodesEntitiesAndKeepsPlainText() {
+        assertThat(SourceTypes.plainText("<p class=\"MsoNormal\"><span style=\"color: var(--x, #1a2028);\">"
+                + "Easy to fill your Lamy&nbsp;fountain pen &amp; more</span></p>")).isEqualTo("Easy to fill your Lamy fountain pen & more");
+        assertThat(SourceTypes.plainText("Cleaning fluid, 5 x 170 ml (a < b)")).isEqualTo("Cleaning fluid, 5 x 170 ml (a < b)");
+        assertThat(SourceTypes.plainText("  two\n  lines  ")).isEqualTo("two lines");
+        assertThat(SourceTypes.plainText("&lt;tag&gt; &quot;q&quot; &#39;s&apos; &#233;t&#xE9; caf&eacute;"))
+                .isEqualTo("<tag> \"q\" 's' été caf&eacute;"); // unknown named entities stay as they are
+        assertThat(SourceTypes.plainText("<style>p{color:red}</style><script>x()</script>Text<br/>more<!-- c -->"))
+                .isEqualTo("Text more");
+        assertThat(SourceTypes.plainText("<p><span>&nbsp;</span></p>")).isNull();
+        assertThat(SourceTypes.plainText("   ")).isNull();
+        assertThat(SourceTypes.plainText(null)).isNull();
+    }
+
+    @Test
+    void upcItemDbDescriptionIsPlainText() {
+        FakeHttp http = new FakeHttp(u -> json(200, """
+                {"code":"OK","items":[{"title":"Lamy T10 cartridges","brand":"Lamy",
+                 "description":"<p class=\\"MsoNormal\\"><span style=\\"color: var(--x, #1a2028);\\">Easy to fill your Lamy&nbsp;fountain pen &amp; more</span></p>"}]}"""));
+        Found f = (Found) new UpcItemDbSource(http, "https://upc", 10, 10, Duration.ofMinutes(1), Clock.systemUTC())
+                .lookup(new Barcode("4014519020776", Barcode.Format.EAN_13), T);
+        assertThat(f.record().description()).isEqualTo("Easy to fill your Lamy fountain pen & more");
+    }
+
     private static ProductRouter router(FakeHttp http) {
         Clock clock = Clock.systemUTC();
         return new ProductRouter(List.of(new OpenFactsSource(http, "https://off"),

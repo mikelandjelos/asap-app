@@ -88,7 +88,7 @@ public final class OpenFactsSource implements ProductSource {
             return new Found(new SourceRecord(id(), name,
                     SourceTypes.blankToNull(brands == null ? null : brands.split(",")[0]), category, deepest,
                     SourceTypes.blankToNull(String.join(", ", labels)),
-                    SourceTypes.blankToNull(first(text(product, "generic_name"), text(product, "generic_name_en"))),
+                    SourceTypes.plainText(first(text(product, "generic_name"), text(product, "generic_name_en"))),
                     SourceTypes.allowedImage(text(product, "image_front_small_url"))));
         } catch (RuntimeException e) {
             return new Unavailable("malformed");
