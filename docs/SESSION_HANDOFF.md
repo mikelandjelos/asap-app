@@ -19,6 +19,12 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 ## Next action
 
+0. **In flight (background agent, started 20:55):** decoder experiment, notebook 09b (`ml/build_nb09b.py`, `notebooks/09b_decoders.ipynb`, results `notebooks/results/09b_decoders/`).
+   - It adds OpenCV's barcode reader, zxing-cpp `tryDenoise` / GlobalHistogram, and crop scales 1.5/2.0 to the chosen pipeline.
+   - Same rule as notebook 09: val choice within 100 ms, simpler if within 1 point, test once.
+   - Adopt on the phone only if it clearly wins and the change is small (zxing settings/scales). OpenCV on the phone only for a large gain.
+   - **Agreed for C3 (user):** add an ML Kit Barcode Scanning *reference* mode to the scanner screen (e.g. `-Pasap.reader=mlkit`, logged `source=MLKIT`). Same products, same screen and confirmation rule; ML Kit never feeds our numbers. ML Kit is not used as our decoder (it would make Google's model do the reading).
+
 1. **C3 (the user scans):**
    - build `./gradlew installDebug -Pasap.cnnOnly=true` (and `adb reverse tcp:8080 tcp:8080`);
    - scan about 15–20 products with our reader, then the same products with Google Code Scanner. The GCS comparison needs a normal build where the CNN path is bypassed; the simplest option is a temporary debug flag or ML Kit directly. Decide with the user.
