@@ -18,7 +18,7 @@ Drugi tok je proizvod sa deklaracijom na stranom jeziku. Kupac koji ne razume ne
 vrstu odgovora kao za domaći proizvod, jer jezički model proizvode poredi po značenju, a ne po rečima. Preporuke zato
 prirodno mešaju proizvode sa nazivima na različitim jezicima i pismima, kao što se vidi i na slici~\ref{fig:app-razvoj}
 iz Izveštaja~4, gde se uz domaće kekse nalazi proizvod sa nazivom brenda na ćirilici. Ako proizvod nije u katalogu,
-podaci se u trenutku skeniranja preuzimaju iz \textit{online} servisa, a ako ga ne poznaje nijedan izvor, aplikacija nudi
+podaci se u trenutku skeniranja preuzimaju iz \textit{online} servisa, kao za proizvod na slici~\ref{fig:app-demo}, a ako ga ne poznaje nijedan izvor, aplikacija nudi
 da se proizvod doda u Open Food Facts.
 
 Treći tok je pretraga po nazivu, za proizvod koji kupac nema u ruci. U isto polje u koje se ručno unosi barkod
@@ -34,23 +34,22 @@ istorija čuva samo na telefonu i briše jednim dodirom.
 
 \begin{figure}[!htbp]
   \centering
-  \begin{subfigure}{0.23\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
     \centering
     \includegraphics[width=\linewidth]{app-skeniranje.png}
     \caption{Početni ekran}
   \end{subfigure}\hfill
-  \begin{subfigure}{0.23\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
     \centering
-    % Snimak čitača barkoda: zameniti novim snimkom (barkod proizvoda u kadru).
-    \fcolorbox{gray}{gray!10}{\parbox[c][2.05\linewidth][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\scriptsize snimak čitača\\ barkoda}}
+    \includegraphics[width=\linewidth]{app-skener.png}
     \caption{\cnnhl{Čitač barkoda}}
   \end{subfigure}\hfill
-  \begin{subfigure}{0.23\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
     \centering
     \includegraphics[width=\linewidth]{app-proizvod.png}
-    \caption{Proizvod i preporuke}
+    \caption{Proizvod van kataloga}
   \end{subfigure}\hfill
-  \begin{subfigure}{0.23\linewidth}
+  \begin{subfigure}[t]{0.23\linewidth}
     \centering
     \includegraphics[width=\linewidth]{app-analitika.png}
     \caption{Analitika}
