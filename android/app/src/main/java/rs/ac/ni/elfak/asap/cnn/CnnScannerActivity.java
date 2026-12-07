@@ -42,7 +42,6 @@ public final class CnnScannerActivity extends AppCompatActivity {
     public static final String EXTRA_VALUE = "value";
     public static final int RESULT_MODEL_FAILED = 2;
     public static final String TAG = "ASAP_CNN";
-    private static final long CONFIRM_SHOW_MS = 600;
 
     private final ExecutorService analysis = Executors.newSingleThreadExecutor();
     private final ReadVote.Confirmer confirmer = new ReadVote.Confirmer();
@@ -157,8 +156,7 @@ public final class CnnScannerActivity extends AppCompatActivity {
                     confirmed, f.stage, frames, ms));
             runOnUiThread(() -> {
                 setResult(RESULT_OK, new Intent().putExtra(EXTRA_VALUE, confirmed));
-                // keep the teal "read" box visible briefly, so the user sees what was read before the screen closes
-                overlay.postDelayed(this::finish, CONFIRM_SHOW_MS);
+                finish();
             });
         }
     }
