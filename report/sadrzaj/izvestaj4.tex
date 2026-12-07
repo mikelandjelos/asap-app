@@ -120,10 +120,9 @@ kriterijum bio ispunjen.}
 
 Sve faze razvoja vođene su istim ciklusom, prikazanim na slici~\ref{fig:ciklus}. Gornja polovina ciklusa je izbor
 parametara. Uslov koji model mora da ispuni postavljan je pre eksperimenta, parametri su birani na skupu za
-podešavanje, a rezultat je jednom izmeren na odvojenom test-skupu. Odluka je donošena po unapred postavljenom
-pravilu, pa je rezultat prihvaćen i kada je odstupao od očekivanja, umesto da se pravilo naknadno prilagodi
-rezultatu. Donja polovina je ugradnja. Izabrani parametri i matrice \textit{export}-uju se kao novi verzionisan
-paket artefakata, Java implementacija se testovima usklađenosti poredi sa Python implementacijom, a svaka funkcija
+podešavanje, a rezultat je jednom izmeren na odvojenom test-skupu. Odluka o ugradnji u aplikaciju je donošena po unapred postavljenom očekivanju o kvalitetu modela. 
+Donja polovina predstavlja ugradnju AI modela i algoritama u aplikaciju. Izabrani parametri i matrice \textit{export}-uju se kao novi verzionisan
+paket artefakata, Java implementacija se diferencijalnim testovima poredi sa Python implementacijom, a svaka funkcija
 proverava se i na stvarnom telefonu, jer se deo problema, poput duplikata u preporukama, vidi tek u upotrebi. Novi
 podaci ili nalazi iz upotrebe vraćaju ciklus na početak, pa je svaka izmena podataka povlačila ponavljanje svih
 eksperimenata i novu verziju paketa. Rezultat ovakvog rada je sistem čiji je svaki parametar obrazložen merenjem,
