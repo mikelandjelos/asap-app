@@ -21,10 +21,7 @@ Read `AGENTS.md` and its startup files. The dated overview of what exists and wh
 
 0. Notebook 09b done (0d8b1e2), measured and **not shipped** (user: only our CNN + current decoders); see PLANS T-015. The ML Kit reference mode was built and removed again at the user's request. Bibliography entries for C4 are in `report/literatura.bib` (barber-eaai, barber-icpr, zharkov, yolov8, rtdetr, zxingcpp, zbar), not yet cited.
 
-1. **C3 (the user scans):**
-   - build `./gradlew installDebug -Pasap.cnnOnly=true` (and `adb reverse tcp:8080 tcp:8080`);
-   - scan about 15–20 products with our reader only (no Google comparison, user decision);
-   - from `adb logcat | grep ASAP_CNN`, report the success rate and time to value (median, p95).
+1. **C3 done:** 18/18 scans confirmed by our reader, median 0.73 s (details in PLANS T-015). The user notes that scanned products resolve through live lookups instead of the catalog — the catalog-coverage problem, to discuss next (not started).
 2. **C4:**
    - rewrite `sec:cnn` (Izveštaj 2) as prose: the localize→decode split, Zharkov's architecture, cascade and vote, protocol, results table (notebook 09 summary.json), phone results, BarBeR attribution and licence, ONNX instead of TFLite;
    - add a CNN row to `tab:rezultati` (Izv 3) and fix the read-rate figure (vote baseline, references on the same subset);
