@@ -1,8 +1,8 @@
 \izvestaj{5}{Testiranje i provera funkcionalnosti kod korisnika}
 
 Ovaj izveštaj opisuje kako se MVP predstavlja potencijalnim korisnicima i kako je proverena njegova ispravnost.
-Predstavljanje je organizovano kao demonstracija uživo kroz nekoliko \textit{use-case}-ova, koji su zatim objašnjeni na
-tri nivoa, za tehničku publiku (\textit{technical}), poslovnu publiku (\textit{business}) i prodavce (\textit{sales}).
+Predstavljanje je organizovano kao demonstracija uživo kroz nekoliko \textit{use-case}-ova, posle kojih se
+objašnjavaju upotrebljivost i vrednost aplikacije.
 
 \subsection{Prezentacija MVP potencijalnim korisnicima}
 
@@ -142,34 +142,24 @@ prikazuje da se istorija čuva samo na telefonu i briše jednim dodirom.
   \label{fig:tok-personalizacija}
 \end{figure}
 
-\subsubsection{Tehnički nivo}
+\subsubsection{Upotrebljivost i vrednost aplikacije}
 
-Za tehničku publiku demonstracija prati jedan zahtev kroz sistem. Aplikacija šalje barkod i najnoviji deo istorije
-sa telefona. Server proizvod pronalazi u katalogu ili ga preuzima iz \textit{online} servisa, a zatim njegov tekst
-pretvara u semantički vektor jezičkim modelom koji se izvršava na samom serveru i u vektor TF-IDF-a na nivou slogova.
-Vektorska baza HNSW indeksom vraća sto semantički najbližih proizvoda, koji se spajaju sa najboljim leksičkim
-kandidatima, i tek se nad tim skupom računa tačna hibridna sličnost. Ako istorija ima dovoljno proizvoda, skor se
-kombinuje sa sličnošću sa najbližim interesovanjem korisnika, zatim se sažimaju varijante, MMR bira deset raznovrsnih
-preporuka, a za svaku se iz istog toka izračunava razlog. Ceo personalizovani zahtev na serveru traje 24\,ms (p95), a
-svi parametri potiču iz jednog verzionisanog paketa artefakata, čija se verzija vraća u svakom odgovoru.
+Demonstrirani tokovi pokazuju da je aplikacija upotrebljiva bez ikakve pripreme. Ne traži nalog ni lične podatke, a
+odgovor stiže za manje od sekunde, jer ceo personalizovani zahtev na serveru traje 24\,ms (p95), dok ostatak vremena
+odlazi na mrežu i prikaz. Kupac nikada ne ostaje bez odgovora. Kada kamera ne može da pročita barkod, on se unosi
+ručno, kada proizvod nije pri ruci, traži se po nazivu, a kada ga ne poznaje nijedan izvor, aplikacija nudi da se doda
+u otvorenu bazu. Svaka preporuka nosi kratak razlog, izračunat iz istog toka koji je preporuku i proizveo, pa korisnik
+razume zašto mu je nešto predloženo i lakše odlučuje da li će to i probati. Personalizacija ne zahteva nikakvo
+podešavanje, jer se profil gradi iz istorije pregleda i ocena, a ta istorija ne napušta telefon osim kao deo
+pojedinačnog upita.
 
-\subsubsection{Poslovni nivo}
-
-Za poslovnu publiku naglasak je na vrednosti i ceni. Kupac dobija razumevanje proizvoda i alternative u trenutku
-odluke o kupovini, što je posebno korisno za uvozne proizvode sa deklaracijom na stranom jeziku i za kupce koji
-traže zamenu za proizvod kojeg nema na polici. Sistem se oslanja isključivo na otvorene podatke i alate otvorenog
-koda, bez plaćenih servisa i licenci, pa je cena rada jedan server sa bazom podataka. Katalog se proširuje novim
-\textit{export}-om otvorenih baza i ponovnim pokretanjem eksperimenata, bez ručnog označavanja proizvoda, a nepoznati
-proizvodi se kroz aplikaciju dodaju u otvorenu bazu, od čega koristi ima i zajednica. Aplikacija ne traži nalog ni
-lične podatke, što smanjuje pravne obaveze i olakšava usvajanje.
-
-\subsubsection{Prodajni nivo}
-
-Za prodajnu publiku poruka je kratka. ASAP je džepni savetnik za kupovinu, jer jedno skeniranje kaže šta je proizvod,
-čak i kada je deklaracija na nepoznatom jeziku, i predlaže deset raznovrsnih alternativa, svaku sa razlogom. Što se
-aplikacija više koristi, preporuke su bolje prilagođene korisniku, a njegovi podaci pritom ne napuštaju telefon.
+Vrednost za kupca je razumevanje proizvoda i alternativa u trenutku odluke o kupovini, što je posebno korisno za
+uvozne proizvode sa deklaracijom na stranom jeziku i za kupce koji traže zamenu za proizvod kojeg nema na polici.
 Prodavnici ovakva aplikacija pomaže da kupac pronađe zamenu umesto da odustane od kupovine i da otkrije proizvode koje
-inače ne bi primetio.
+inače ne bi primetio. Sistem se oslanja isključivo na otvorene podatke i alate otvorenog koda, bez plaćenih servisa i
+licenci, pa je cena rada jedan server sa bazom podataka. Katalog se proširuje novim \textit{export}-om otvorenih baza i
+ponovnim pokretanjem eksperimenata, bez ručnog označavanja proizvoda, a nepoznati proizvodi se kroz aplikaciju dodaju u
+otvorenu bazu, od čega koristi ima i zajednica.
 
 \subsection{Provera funkcionalnosti}
 
