@@ -1,0 +1,12 @@
+combination,n,read_%,read_fold_sd,read_per_fold_%,wrong_%,none_%,ms_mean,ms_p95,full_stage_reads_%,libraries,extra_settings,fits_time
+"A vote(zxing, zbar) [current]",5333,87.362,0.759,"[np.float64(86.95), np.float64(88.34), np.float64(86.13), np.float64(87.67), np.float64(87.73)]",0.6,12.038,43.684,85.161,2.7,2,0,True
+"B vote(zxing denoise, zbar)",5333,87.362,0.759,"[np.float64(86.95), np.float64(88.34), np.float64(86.13), np.float64(87.67), np.float64(87.73)]",0.6,12.038,43.697,85.304,2.7,2,1,True
+"C vote(zxing + GH pass, zbar)",5333,87.362,0.759,"[np.float64(86.95), np.float64(88.34), np.float64(86.13), np.float64(87.67), np.float64(87.73)]",0.6,12.038,46.581,94.109,2.7,2,1,True
+"D vote(zxing+, zbar)",5333,87.362,0.759,"[np.float64(86.95), np.float64(88.34), np.float64(86.13), np.float64(87.67), np.float64(87.73)]",0.6,12.038,46.594,94.123,2.7,2,2,True
+"E vote(zxing, zbar) +scales",5333,89.574,0.45,"[np.float64(89.86), np.float64(89.93), np.float64(89.01), np.float64(89.03), np.float64(90.02)]",0.694,9.732,51.743,128.806,2.644,2,1,True
+"F vote(zxing+, zbar) +scales",5333,89.574,0.45,"[np.float64(89.86), np.float64(89.93), np.float64(89.01), np.float64(89.03), np.float64(90.02)]",0.694,9.732,56.033,146.291,2.644,2,3,True
+"G vote(zxing, opencv)",5333,87.587,1.195,"[np.float64(87.04), np.float64(87.69), np.float64(85.94), np.float64(89.61), np.float64(87.73)]",1.294,11.119,41.481,64.221,4.857,2,0,True
+"H vote(zxing, zbar, opencv)",5333,89.668,0.946,"[np.float64(88.92), np.float64(89.65), np.float64(88.55), np.float64(91.26), np.float64(90.02)]",0.881,9.451,51.219,103.124,2.025,3,0,True
+"I vote(zxing, zbar, opencv) +scales",5333,91.487,0.692,"[np.float64(90.7), np.float64(90.95), np.float64(91.15), np.float64(92.33), np.float64(92.31)]",1.144,7.369,63.693,170.347,1.669,3,1,True
+"J vote(zxing+, zbar, opencv)",5333,89.668,0.946,"[np.float64(88.92), np.float64(89.65), np.float64(88.55), np.float64(91.26), np.float64(90.02)]",0.881,9.451,53.887,111.748,2.025,3,2,True
+"K vote(zxing+, zbar, opencv) +scales",5333,91.487,0.692,"[np.float64(90.7), np.float64(90.95), np.float64(91.15), np.float64(92.33), np.float64(92.31)]",1.144,7.369,67.658,183.864,1.669,3,3,True

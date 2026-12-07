@@ -1,0 +1,509 @@
+{
+ "env": {
+  "python": "3.13.0",
+  "torch": "2.14.1+cpu",
+  "opencv": "5.1.0",
+  "zxing-cpp": "3.2.1",
+  "pyzbar": "0.1.9",
+  "cpu_threads_per_worker": 1,
+  "workers": 6,
+  "run_utc": "2026-12-07T20:06:23Z"
+ },
+ "question": "Do more open-source decoders or settings raise the read rate within 100 ms?",
+ "sanity": {
+  "nb09_val_read_%": 87.36171010688167,
+  "recomputed_val_read_%": 87.36171010688167,
+  "diff_points": 0.0,
+  "images_same_outcome_as_nb09": 5333,
+  "n": 5333,
+  "nb09_ms_mean": 66.38490905681604,
+  "recomputed_ms_mean": 43.683879992499534
+ },
+ "setting_effect_val": {
+  "crops_where_denoise_differs_%": 0.0,
+  "crops_where_globalhistogram_differs_%": 0.0
+ },
+ "variants_alone_val": [
+  {
+   "variant": "zxing",
+   "n": 5333.0,
+   "read_%": 82.243,
+   "read_fold_sd": 0.964,
+   "wrong_%": 1.763,
+   "none_%": 15.995,
+   "ms_mean": 32.103,
+   "ms_p95": 45.308,
+   "full_stage_reads_%": 3.244
+  },
+  {
+   "variant": "zbar",
+   "n": 5333.0,
+   "read_%": 78.736,
+   "read_fold_sd": 1.192,
+   "wrong_%": 0.956,
+   "none_%": 20.308,
+   "ms_mean": 42.875,
+   "ms_p95": 79.9,
+   "full_stage_reads_%": 0.769
+  },
+  {
+   "variant": "opencv",
+   "n": 5333.0,
+   "read_%": 77.386,
+   "read_fold_sd": 1.459,
+   "wrong_%": 3.3,
+   "none_%": 19.314,
+   "ms_mean": 39.243,
+   "ms_p95": 58.279,
+   "full_stage_reads_%": 3.206
+  },
+  {
+   "variant": "zxing_dn",
+   "n": 5333.0,
+   "read_%": 82.243,
+   "read_fold_sd": 0.964,
+   "wrong_%": 1.763,
+   "none_%": 15.995,
+   "ms_mean": 32.126,
+   "ms_p95": 45.477,
+   "full_stage_reads_%": 3.244
+  },
+  {
+   "variant": "zxing_gh",
+   "n": 5333.0,
+   "read_%": 82.243,
+   "read_fold_sd": 0.964,
+   "wrong_%": 1.763,
+   "none_%": 15.995,
+   "ms_mean": 31.96,
+   "ms_p95": 45.266,
+   "full_stage_reads_%": 3.244
+  }
+ ],
+ "combinations_val": [
+  {
+   "combination": "A vote(zxing, zbar) [current]",
+   "n": 5333,
+   "read_%": 87.36171010688167,
+   "read_fold_sd": 0.7592489381407826,
+   "read_per_fold_%": [
+    86.95,
+    88.34,
+    86.13,
+    87.67,
+    87.73
+   ],
+   "wrong_%": 0.6000375023438965,
+   "none_%": 12.038252390774423,
+   "ms_mean": 43.683879992499534,
+   "ms_p95": 85.16139999999997,
+   "full_stage_reads_%": 2.7001687605475344,
+   "libraries": 2,
+   "extra_settings": 0,
+   "fits_time": true
+  },
+  {
+   "combination": "B vote(zxing denoise, zbar)",
+   "n": 5333,
+   "read_%": 87.36171010688167,
+   "read_fold_sd": 0.7592489381407826,
+   "read_per_fold_%": [
+    86.95,
+    88.34,
+    86.13,
+    87.67,
+    87.73
+   ],
+   "wrong_%": 0.6000375023438965,
+   "none_%": 12.038252390774423,
+   "ms_mean": 43.69710406900432,
+   "ms_p95": 85.30399999999999,
+   "full_stage_reads_%": 2.7001687605475344,
+   "libraries": 2,
+   "extra_settings": 1,
+   "fits_time": true
+  },
+  {
+   "combination": "C vote(zxing + GH pass, zbar)",
+   "n": 5333,
+   "read_%": 87.36171010688167,
+   "read_fold_sd": 0.7592489381407826,
+   "read_per_fold_%": [
+    86.95,
+    88.34,
+    86.13,
+    87.67,
+    87.73
+   ],
+   "wrong_%": 0.6000375023438965,
+   "none_%": 12.038252390774423,
+   "ms_mean": 46.580900618788675,
+   "ms_p95": 94.1092,
+   "full_stage_reads_%": 2.7001687605475344,
+   "libraries": 2,
+   "extra_settings": 1,
+   "fits_time": true
+  },
+  {
+   "combination": "D vote(zxing+, zbar)",
+   "n": 5333,
+   "read_%": 87.36171010688167,
+   "read_fold_sd": 0.7592489381407826,
+   "read_per_fold_%": [
+    86.95,
+    88.34,
+    86.13,
+    87.67,
+    87.73
+   ],
+   "wrong_%": 0.6000375023438965,
+   "none_%": 12.038252390774423,
+   "ms_mean": 46.59412469529346,
+   "ms_p95": 94.12259999999999,
+   "full_stage_reads_%": 2.7001687605475344,
+   "libraries": 2,
+   "extra_settings": 2,
+   "fits_time": true
+  },
+  {
+   "combination": "E vote(zxing, zbar) +scales",
+   "n": 5333,
+   "read_%": 89.5743483967748,
+   "read_fold_sd": 0.45025238293734615,
+   "read_per_fold_%": [
+    89.86,
+    89.93,
+    89.01,
+    89.03,
+    90.02
+   ],
+   "wrong_%": 0.6937933620851303,
+   "none_%": 9.73185824114007,
+   "ms_mean": 51.74300637539846,
+   "ms_p95": 128.80619999999993,
+   "full_stage_reads_%": 2.643915244702794,
+   "libraries": 2,
+   "extra_settings": 1,
+   "fits_time": true
+  },
+  {
+   "combination": "F vote(zxing+, zbar) +scales",
+   "n": 5333,
+   "read_%": 89.5743483967748,
+   "read_fold_sd": 0.45025238293734615,
+   "read_per_fold_%": [
+    89.86,
+    89.93,
+    89.01,
+    89.03,
+    90.02
+   ],
+   "wrong_%": 0.6937933620851303,
+   "none_%": 9.73185824114007,
+   "ms_mean": 56.033114757172314,
+   "ms_p95": 146.2909999999999,
+   "full_stage_reads_%": 2.643915244702794,
+   "libraries": 2,
+   "extra_settings": 3,
+   "fits_time": true
+  },
+  {
+   "combination": "G vote(zxing, opencv)",
+   "n": 5333,
+   "read_%": 87.58672417026064,
+   "read_fold_sd": 1.1946680174895008,
+   "read_per_fold_%": [
+    87.04,
+    87.69,
+    85.94,
+    89.61,
+    87.73
+   ],
+   "wrong_%": 1.2938308644290268,
+   "none_%": 11.119444965310333,
+   "ms_mean": 41.48136489780612,
+   "ms_p95": 64.22059999999996,
+   "full_stage_reads_%": 4.856553534595912,
+   "libraries": 2,
+   "extra_settings": 0,
+   "fits_time": true
+  },
+  {
+   "combination": "H vote(zxing, zbar, opencv)",
+   "n": 5333,
+   "read_%": 89.66810425651603,
+   "read_fold_sd": 0.9464348087294685,
+   "read_per_fold_%": [
+    88.92,
+    89.65,
+    88.55,
+    91.26,
+    90.02
+   ],
+   "wrong_%": 0.881305081567598,
+   "none_%": 9.45059066191637,
+   "ms_mean": 51.21895705981623,
+   "ms_p95": 103.12359999999998,
+   "full_stage_reads_%": 2.0251265704106505,
+   "libraries": 3,
+   "extra_settings": 0,
+   "fits_time": true
+  },
+  {
+   "combination": "I vote(zxing, zbar, opencv) +scales",
+   "n": 5333,
+   "read_%": 91.48696793549597,
+   "read_fold_sd": 0.6920019595585256,
+   "read_per_fold_%": [
+    90.7,
+    90.95,
+    91.15,
+    92.33,
+    92.31
+   ],
+   "wrong_%": 1.1438214888430527,
+   "none_%": 7.369210575660979,
+   "ms_mean": 63.69294355897244,
+   "ms_p95": 170.3468,
+   "full_stage_reads_%": 1.668854303393962,
+   "libraries": 3,
+   "extra_settings": 1,
+   "fits_time": true
+  },
+  {
+   "combination": "J vote(zxing+, zbar, opencv)",
+   "n": 5333,
+   "read_%": 89.66810425651603,
+   "read_fold_sd": 0.9464348087294685,
+   "read_per_fold_%": [
+    88.92,
+    89.65,
+    88.55,
+    91.26,
+    90.02
+   ],
+   "wrong_%": 0.881305081567598,
+   "none_%": 9.45059066191637,
+   "ms_mean": 53.88656778548659,
+   "ms_p95": 111.74759999999996,
+   "full_stage_reads_%": 2.0251265704106505,
+   "libraries": 3,
+   "extra_settings": 2,
+   "fits_time": true
+  },
+  {
+   "combination": "K vote(zxing+, zbar, opencv) +scales",
+   "n": 5333,
+   "read_%": 91.48696793549597,
+   "read_fold_sd": 0.6920019595585256,
+   "read_per_fold_%": [
+    90.7,
+    90.95,
+    91.15,
+    92.33,
+    92.31
+   ],
+   "wrong_%": 1.1438214888430527,
+   "none_%": 7.369210575660979,
+   "ms_mean": 67.65835364710294,
+   "ms_p95": 183.86419999999995,
+   "full_stage_reads_%": 1.668854303393962,
+   "libraries": 3,
+   "extra_settings": 3,
+   "fits_time": true
+  }
+ ],
+ "best_val": "K vote(zxing+, zbar, opencv) +scales",
+ "chosen": "I vote(zxing, zbar, opencv) +scales",
+ "chosen_val": {
+  "combination": "I vote(zxing, zbar, opencv) +scales",
+  "n": 5333,
+  "read_%": 91.48696793549597,
+  "read_fold_sd": 0.6920019595585256,
+  "read_per_fold_%": [
+   90.7,
+   90.95,
+   91.15,
+   92.33,
+   92.31
+  ],
+  "wrong_%": 1.1438214888430527,
+  "none_%": 7.369210575660979,
+  "ms_mean": 63.69294355897244,
+  "ms_p95": 170.3468,
+  "full_stage_reads_%": 1.668854303393962,
+  "libraries": 3,
+  "extra_settings": 1,
+  "fits_time": true
+ },
+ "aligned_only_val": [
+  {
+   "combination": "A vote(zxing, zbar) [current]",
+   "n": 5333,
+   "read_%": 86.78042377648603,
+   "read_fold_sd": 0.8611207402890139,
+   "read_per_fold_%": [
+    86.2,
+    87.69,
+    85.38,
+    87.28,
+    87.36
+   ],
+   "wrong_%": 0.5812863303956497,
+   "none_%": 12.63828989311832,
+   "ms_mean": 43.73658166135384,
+   "ms_p95": 84.94919999999998,
+   "full_stage_reads_%": 2.737671104444028
+  },
+  {
+   "combination": "I vote(zxing, zbar, opencv) +scales",
+   "n": 5333,
+   "read_%": 91.28070504406526,
+   "read_fold_sd": 0.6454522429021349,
+   "read_per_fold_%": [
+    90.42,
+    90.95,
+    90.97,
+    92.04,
+    92.03
+   ],
+   "wrong_%": 1.1063191449465593,
+   "none_%": 7.612975810988186,
+   "ms_mean": 62.9585370335646,
+   "ms_p95": 164.9223999999998,
+   "full_stage_reads_%": 1.8188636789799362
+  },
+  {
+   "combination": "K vote(zxing+, zbar, opencv) +scales",
+   "n": 5333,
+   "read_%": 91.28070504406526,
+   "read_fold_sd": 0.6454522429021349,
+   "read_per_fold_%": [
+    90.42,
+    90.95,
+    90.97,
+    92.04,
+    92.03
+   ],
+   "wrong_%": 1.1063191449465593,
+   "none_%": 7.612975810988186,
+   "ms_mean": 66.8372070129383,
+   "ms_p95": 180.19079999999997,
+   "full_stage_reads_%": 1.8188636789799362
+  }
+ ],
+ "test": {
+  "I vote(zxing, zbar, opencv) +scales": {
+   "n": 5333,
+   "read_%": 91.16819801237577,
+   "read_fold_sd": 0.8671684203781039,
+   "read_per_fold_%": [
+    91.21,
+    90.05,
+    91.42,
+    90.6,
+    92.62
+   ],
+   "wrong_%": 1.1625726607912994,
+   "none_%": 7.6692293268329275,
+   "ms_mean": 64.24390943183948,
+   "ms_p95": 167.89839999999967,
+   "full_stage_reads_%": 1.5750984436527282
+  },
+  "A vote(zxing, zbar) [current]": {
+   "n": 5333,
+   "read_%": 87.28670541908869,
+   "read_fold_sd": 0.7439478062705891,
+   "read_per_fold_%": [
+    87.45,
+    86.67,
+    87.97,
+    86.22,
+    88.16
+   ],
+   "wrong_%": 0.46877929870616913,
+   "none_%": 12.244515282205137,
+   "ms_mean": 43.92287999249953,
+   "ms_p95": 86.01599999999999,
+   "full_stage_reads_%": 2.6064129008063004
+  }
+ },
+ "current_val_misses": 674,
+ "misses_target_read_somewhere_by": {
+  "zxing": 160,
+  "zbar": 61,
+  "opencv": 179,
+  "zxing_dn": 160,
+  "zxing_gh": 160,
+  "any": 281
+ },
+ "recovered_val": {
+  "I vote(zxing, zbar, opencv) +scales": {
+   "recovered": 236,
+   "lost": 16,
+   "by_decoders_at_scale": {
+    "opencv @ 1.0": 38,
+    "zxing @ 1.5": 35,
+    "opencv+zxing @ 1.5": 30,
+    "opencv @ frame": 19,
+    "opencv+zxing @ 1.0": 16,
+    "zxing @ 2.0": 14,
+    "zbar @ 1.5": 14,
+    "opencv+zxing @ 2.0": 12,
+    "opencv @ 1.5": 10,
+    "opencv @ 2.0": 6,
+    "opencv+zbar @ 1.0": 5,
+    "opencv+zbar @ 1.5": 4,
+    "opencv+zbar+zxing @ 2.0": 4,
+    "zbar @ 2.0": 4,
+    "opencv+zxing @ frame": 4,
+    "opencv+zbar @ 2.0": 3,
+    "opencv @ 0.25": 3,
+    "opencv+zbar+zxing @ 1.5": 3,
+    "zbar+zxing @ 1.5": 3,
+    "zbar+zxing @ 2.0": 3,
+    "opencv+zbar+zxing @ 1.0": 2,
+    "zxing @ frame": 2,
+    "opencv+zxing @ 0.25": 1,
+    "opencv+zbar @ frame": 1
+   }
+  },
+  "K vote(zxing+, zbar, opencv) +scales": {
+   "recovered": 236,
+   "lost": 16,
+   "by_decoders_at_scale": {
+    "opencv @ 1.0": 38,
+    "zxing_dn+zxing_gh @ 1.5": 35,
+    "opencv+zxing_dn+zxing_gh @ 1.5": 30,
+    "opencv @ frame": 19,
+    "opencv+zxing_dn+zxing_gh @ 1.0": 16,
+    "zxing_dn+zxing_gh @ 2.0": 14,
+    "zbar @ 1.5": 14,
+    "opencv+zxing_dn+zxing_gh @ 2.0": 12,
+    "opencv @ 1.5": 10,
+    "opencv @ 2.0": 6,
+    "opencv+zbar @ 1.0": 5,
+    "opencv+zbar @ 1.5": 4,
+    "opencv+zbar+zxing_dn+zxing_gh @ 2.0": 4,
+    "zbar @ 2.0": 4,
+    "opencv+zxing_dn+zxing_gh @ frame": 4,
+    "opencv+zbar @ 2.0": 3,
+    "opencv @ 0.25": 3,
+    "opencv+zbar+zxing_dn+zxing_gh @ 1.5": 3,
+    "zbar+zxing_dn+zxing_gh @ 1.5": 3,
+    "zbar+zxing_dn+zxing_gh @ 2.0": 3,
+    "opencv+zbar+zxing_dn+zxing_gh @ 1.0": 2,
+    "zxing_dn+zxing_gh @ frame": 2,
+    "opencv+zxing_dn+zxing_gh @ 0.25": 1,
+    "opencv+zbar @ frame": 1
+   }
+  }
+ },
+ "android": {
+  "zxing_dn": "zxing-cpp Android 3.2.1 (already shipped): BarcodeReader.Options.setTryDenoise(boolean) exists (javap on the AAR); no size cost.",
+  "zxing_gh": "zxing-cpp Android 3.2.1 (already shipped): Options.setBinarizer(Binarizer.GLOBAL_HISTOGRAM) exists; a second readBarcodes call, no size cost.",
+  "extra_scales": "Bitmap/ByteArray upscaling in the app; no library.",
+  "opencv": "org.opencv:opencv:5.1.0 on Maven Central contains org.opencv.objdetect.BarcodeDetector; its arm64-v8a libopencv_java5.so is 32.7 MB (+ libc++_shared 1.3 MB), stored uncompressed: the ~50 MB APK would grow by ~34 MB unless OpenCV is rebuilt from source with only core/imgproc/objdetect."
+ },
+ "opencv_super_resolution": "not used: needs downloaded Caffe model files"
+}
