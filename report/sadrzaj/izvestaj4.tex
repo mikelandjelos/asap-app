@@ -36,7 +36,7 @@ mere kvaliteta rada razvijenih modela (opisanih u prethodnim poglavljima), a tak
 \subsubsection{Prve AI komponente i odluke promenjene eksperimentima}
 
 Prvi AI MVP prikazan je na slici~\ref{fig:ai-mvp}. Svaka AI komponenta najpre je ispitana eksperimentom sa unapred postavljenim očekivanjima performansi, a tek zatim \textit{export}-ovana
-i ugrađena u server. Tri prvobitne zamisli nisu \enquote{preživele} merenje perfromansi. Prva je bila da se sličnost proizvoda računa
+i ugrađena u server. Tri prvobitne zamisli nisu \enquote{preživele} merenje performansi. Prva je bila da se sličnost proizvoda računa
 samo jezičkim modelom. Na evaluaciji sam model nije bio bolji od TF-IDF-a na nivou slogova, dok
 je njihova konveksna kombinacija bila značajno bolja od obe metode, pa je usvojena hibridna sličnost
 (jednačina~\ref{eq:hibrid}). Druga je bila da se kategorije formiraju nad istim vektorima koji služe za
@@ -46,7 +46,7 @@ profil korisnika predstavi jednim prosečnim vektorom istorije. Takav profil nij
 je preporuke kada je skenirani proizvod van uobičajenih interesovanja, pa je zamenjen profilom sa više interesovanja,
 u kome se koristi samo interesovanje najbliže upitu (poglavlje~\ref{sec:personalizacija}). Isto merenje odbacilo je i
 smanjenje dimenzije vektora pomoću PCA, jer je sa manje dimenzija znatno opadalo slaganje sa listom najbližih
-proizvoda iz punog prostora, pa se PCA koristi samo za vizuelizacionu mapu (redukcija na 2 glavne kompontente, dimenzije).
+proizvoda iz punog prostora, pa se PCA koristi samo za vizuelizacionu mapu (redukcija na 2 glavne komponente, dimenzije).
 
 \begin{figure}[!htbp]
   \centering
