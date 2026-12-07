@@ -1,5 +1,108 @@
 \izvestaj{5}{Testiranje i provera funkcionalnosti kod korisnika}
-% T-014/S2: bez korisničkog testa (D-048); tehnička provera i ograničenja.
+
+Ovaj izveštaj opisuje kako se MVP predstavlja potencijalnim korisnicima i kako je proverena njegova ispravnost.
+Predstavljanje je organizovano kao demonstracija uživo kroz nekoliko tokova korišćenja, koji su zatim objašnjeni na
+tri nivoa, za tehničku, poslovnu i prodajnu publiku.
 
 \subsection{Prezentacija MVP potencijalnim korisnicima}
-\textit{(U izradi.)}
+
+\subsubsection{Tokovi demonstracije}
+
+Prvi tok je skeniranje domaćeg proizvoda. Korisnik na početnom ekranu bira skeniranje barkoda, kamera očitava kod
+(slika~\ref{fig:app-demo}), a aplikacija za manje od sekunde prikazuje proizvod sa slikom, brendom, vrstom i
+kategorijom kojoj pripada. Ispod proizvoda nalazi se deset preporuka, svaka sa kratkim razlogom, na primer da je reč
+o istoj vrsti proizvoda ili o nečemu drugačijem, izabranom radi raznovrsnosti. Ovaj tok pokazuje osnovnu vrednost
+sistema, jer kupac odmah vidi i šta drži u ruci i koje su mu alternative na raspolaganju.
+
+Drugi tok je proizvod sa deklaracijom na stranom jeziku. Kupac koji ne razume nemački ili turski naziv dobija istu
+vrstu odgovora kao za domaći proizvod, jer jezički model proizvode poredi po značenju, a ne po rečima. Preporuke zato
+prirodno mešaju proizvode sa nazivima na različitim jezicima i pismima, kao što se vidi i na slici~\ref{fig:app-razvoj}
+iz Izveštaja~4, gde se uz domaće kekse nalazi proizvod sa nazivom brenda na ćirilici. Ako proizvod nije u katalogu,
+podaci se u trenutku skeniranja preuzimaju iz \textit{online} servisa, a ako ga ne poznaje nijedan izvor, aplikacija nudi
+da se proizvod doda u Open Food Facts.
+
+Treći tok je pretraga po nazivu, za proizvod koji kupac nema u ruci. U isto polje u koje se ručno unosi barkod
+upisuje se naziv, na primer \enquote{dark chocolate}, a rezultati su rangirani hibridnom sličnošću i raznovrsni po
+brendovima. Demonstracija namerno uključuje i besmislen upit, za koji aplikacija odgovara da nema bliskih proizvoda,
+umesto da prikaže deset nasumičnih rezultata.
+
+Četvrti tok prikazuje personalizaciju. Posle nekoliko skeniranih i ocenjenih proizvoda, aplikacija obaveštava da su
+lične preporuke uključene, a preporuke za novi proizvod naginju ka kategorijama koje korisnik često pregleda, uz
+razlog \enquote{zato što ste pregledali X}. Na ekranu analitike korisnik vidi svoje najčešće kategorije, aktivnost po
+danima, izvore podataka i svoj položaj na mapi kategorija (slika~\ref{fig:app-razvoj}). Na kraju se prikazuje da se
+istorija čuva samo na telefonu i briše jednim dodirom.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-skeniranje.png}
+    \caption{Početni ekran}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.23\linewidth}
+    \centering
+    % Snimak čitača barkoda: zameniti novim snimkom (barkod proizvoda u kadru).
+    \fcolorbox{gray}{gray!10}{\parbox[c][2.05\linewidth][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\scriptsize snimak čitača\\ barkoda}}
+    \caption{\cnnhl{Čitač barkoda}}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-proizvod.png}
+    \caption{Proizvod i preporuke}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.23\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{app-analitika.png}
+    \caption{Analitika}
+  \end{subfigure}
+  \caption{Tok skeniranja u demonstraciji. Čitač barkoda je za sada gotov Google Code Scanner modul.}
+  \label{fig:app-demo}
+\end{figure}
+
+\subsubsection{Tehnički nivo}
+
+Za tehničku publiku demonstracija prati jedan zahtev kroz sistem. Aplikacija šalje barkod i najnoviji deo istorije
+sa telefona. Server proizvod pronalazi u katalogu ili ga preuzima iz \textit{online} servisa, a zatim njegov tekst
+pretvara u semantički vektor jezičkim modelom koji se izvršava na samom serveru i u vektor TF-IDF-a na nivou slogova.
+Vektorska baza HNSW indeksom vraća sto semantički najbližih proizvoda, koji se spajaju sa najboljim leksičkim
+kandidatima, i tek se nad tim skupom računa tačna hibridna sličnost. Ako istorija ima dovoljno proizvoda, skor se
+kombinuje sa sličnošću sa najbližim interesovanjem korisnika, zatim se sažimaju varijante, MMR bira deset raznovrsnih
+preporuka, a za svaku se iz istog toka izračunava razlog. Ceo personalizovani zahtev na serveru traje 24\,ms (p95), a
+svi parametri potiču iz jednog verzionisanog paketa artefakata, čija se verzija vraća u svakom odgovoru.
+
+\subsubsection{Poslovni nivo}
+
+Za poslovnu publiku naglasak je na vrednosti i ceni. Kupac dobija razumevanje proizvoda i alternative u trenutku
+odluke o kupovini, što je posebno korisno za uvozne proizvode sa deklaracijom na stranom jeziku i za kupce koji
+traže zamenu za proizvod kojeg nema na polici. Sistem se oslanja isključivo na otvorene podatke i alate otvorenog
+koda, bez plaćenih servisa i licenci, pa je cena rada jedan server sa bazom podataka. Katalog se proširuje novim
+\textit{export}-om otvorenih baza i ponovnim pokretanjem eksperimenata, bez ručnog označavanja proizvoda, a nepoznati
+proizvodi se kroz aplikaciju dodaju u otvorenu bazu, od čega koristi ima i zajednica. Aplikacija ne traži nalog ni
+lične podatke, što smanjuje pravne obaveze i olakšava usvajanje.
+
+\subsubsection{Prodajni nivo}
+
+Za prodajnu publiku poruka je kratka. ASAP je džepni savetnik za kupovinu, jer jedno skeniranje kaže šta je proizvod,
+čak i kada je deklaracija na nepoznatom jeziku, i predlaže deset raznovrsnih alternativa, svaku sa razlogom. Što se
+aplikacija više koristi, preporuke su bolje prilagođene korisniku, a njegovi podaci pritom ne napuštaju telefon.
+Prodavnici ovakva aplikacija pomaže da kupac pronađe zamenu umesto da odustane od kupovine i da otkrije proizvode koje
+inače ne bi primetio.
+
+\subsection{Provera funkcionalnosti}
+
+Funkcionalnost je proverena na više nivoa. Server ima 71 automatski test, koji pokrivaju razrešavanje proizvoda, API
+i AI \textit{pipeline}. Među njima su i testovi usklađenosti, u kojima Java implementacija mora da reprodukuje
+kontrolne primere izračunate u Python-u, od vektora jezičkog modela do konačnih lista preporuka i razloga, u granicama
+tolerancije. Pri pokretanju server proverava kontrolne sume svih datoteka paketa artefakata i odbija vektorsku bazu
+napunjenu iz druge verzije paketa. Aplikacija ima 64 jedinična testa i 11 testova korisničkog interfejsa koji se
+izvršavaju na stvarnom telefonu, uz zamenski server sa unapred zadatim odgovorima, pa pokrivaju i stanja kao što su
+nepoznat proizvod, pogrešno unet barkod, nedostupan server i pretraga bez bliskih rezultata. Svaki parametar AI komponenti izabran je
+eksperimentom sa unapred postavljenim pravilom, a rezultati su zbirno prikazani u tabeli~\ref{tab:rezultati}. Na
+kraju je ceo sistem proveren na telefonu, sa stvarnim serverom i vektorskom bazom, kroz tokove opisane u ovom
+izveštaju.
+
+Provera ima i jasna ograničenja. Relevantnost preporuka merena je na sintetičkim korisnicima i oznakama taksonomije,
+pa pokazuje da sistem radi ono što je zamišljeno, ali ne i koliko su preporuke korisne stvarnim kupcima. Upiti na
+srpskom jeziku ponekad ostaju ispod praga pretrage, jer katalog sadrži malo naziva na srpskom, a domaći proizvodi,
+iako zastupljeni mnogo više nego u izvornim bazama, čine manjinu kataloga. Barkod se za sada čita gotovim modulom,
+a zamena sopstvenim CNN čitačem opisana je u poglavlju~\ref{sec:cnn}.

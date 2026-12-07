@@ -40,7 +40,7 @@ Plan odobren 2026-11-29 (`docs/PLANS.md`); svaki podzadatak zahteva posebno odob
 - [ ] S2: Izveštaj 2 prerađen po beleškama korisnika (problem, rešenje, ciljne grupe i prednosti u pasusima, detaljan opis KAKO i ZAŠTO, CNN kao deo rešenja).
 - [ ] S3: Izveštaj 3 — tehnologije u prozi sa dijagramima (izvor naveden), skupovi podataka detaljno, verovatno i izmereni rezultati. Nacrt napisan 2026-12-06 (≈ 7 strana, budžet celog izveštaja ≤ 35 strana), čeka pregled korisnika.
 - [ ] S4: Izveštaj 4 — razvoj kroz vreme, promene odluka sa obrazloženjem (bez CNN-a). Nacrt napisan 2026-12-06, dorađen 2026-12-07 (slike faza, prvog AI MVP-a i ciklusa razvoja u TikZ-u, primer praga pretrage, tri snimka ekrana; izveštaj 33 strane), čeka pregled korisnika.
-- [ ] S5: Izveštaj 5 — prezentacija: tokovi za live demo sa snimcima ekrana, objašnjenja na tehničkom, poslovnom i prodajnom nivou.
+- [ ] S5: Izveštaj 5 — prezentacija: tokovi za live demo sa snimcima ekrana, objašnjenja na tehničkom, poslovnom i prodajnom nivou. Nacrt napisan 2026-12-07 (četiri toka, četiri snimka ekrana uključujući Google Code Scanner označen za zamenu CNN-om, tri nivoa objašnjenja, provera funkcionalnosti i ograničenja; ≈ 2,5 strane), čeka pregled korisnika.
 - [ ] S6: literatura i završni prolaz.
 
 ## T-013: vektorska baza i veći katalog — zatvoren 2026-12-05 (lean varijanta; proširenje ispod ostaje otvoreno)
