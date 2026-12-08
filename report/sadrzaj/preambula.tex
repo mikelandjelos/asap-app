@@ -12,19 +12,6 @@
 \usepackage[table]{xcolor}
 \usepackage{soulutf8}
 \sethlcolor{yellow}
-% Temporary markers (remove in the final pass): the personalization-result passages the user wants to revisit
-% (\upitnohl inline text, \upitnoblok whole paragraph, \rowcolor{yellow} for the table row).
-\newcommand{\upitnohl}[1]{\hl{#1}}
-% Temporary review markers for the CNN changes (light green; remove after the user's review): \cnnnovo inline text,
-% cnnblok environment for whole passages, \rowcolor{green!15} for table rows.
-\usepackage{tcolorbox}
-\tcbuselibrary{breakable}
-\soulregister{\cite}{7}
-\soulregister{\ref}{7}
-\newcommand{\cnnnovo}[1]{{\sethlcolor{green!20}\hl{#1}}}
-\newtcolorbox{cnnblok}{breakable, colback=green!12, colframe=green!12, boxrule=0pt, arc=0pt, left=2pt, right=2pt,
-  top=2pt, bottom=2pt, before skip=6pt, after skip=6pt}
-\newcommand{\upitnoblok}[1]{\par\noindent\colorbox{yellow}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\parindent=0pt #1}}\par}
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{tikz}
