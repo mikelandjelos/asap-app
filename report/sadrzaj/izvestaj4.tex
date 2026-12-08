@@ -110,28 +110,3 @@ i izabrano je 150 kategorija (slika~\ref{fig:k-izbor}). Ponovljeni eksperiment z
 opadanje težine starijih pregleda, koje je zatim ugrađeno u server. Zatim je uvedena vektorska baza kao prvi korak
 pretraživanja, sa podešavanjima izabranim tako da preporuke ostanu gotovo iste kao kod egzaktne linearne pretrage (upoređivanja upita sa svakim vektorom u bazi uz održavanje top-K liste).
 
-Pregledom kategorija pronađena je i greška u podacima, jer je za nekoliko stotina proizvoda kategorija bila naziv
-izvorne baze (na primer „Open Beauty Facts“) umesto vrste proizvoda. Posle ispravke, svi eksperimenti ponovljeni su još
-jednom. Hibridna sličnost se poboljšala.
-
-\subsubsection{Principi izrade}
-
-Sve faze razvoja vođene su istim ciklusom, prikazanim na slici~\ref{fig:ciklus}. Gornja polovina ciklusa je izbor
-parametara. Uslov koji model mora da ispuni postavljan je pre eksperimenta, parametri su birani na skupu za
-podešavanje, a rezultat je jednom izmeren na odvojenom test-skupu. Odluka o ugradnji u aplikaciju je donošena po unapred postavljenom očekivanju o kvalitetu modela. 
-Donja polovina predstavlja ugradnju AI modela i algoritama u aplikaciju. Izabrani parametri i matrice \textit{export}-uju se kao novi verzionisan
-paket artefakata, Java implementacija se diferencijalnim testovima poredi sa Python implementacijom, a svaka funkcija
-proverava se i na stvarnom telefonu, jer se deo problema, poput duplikata u preporukama, vidi tek u upotrebi. Novi
-podaci ili nalazi iz upotrebe vraćaju ciklus na početak, pa je svaka izmena podataka povlačila ponavljanje svih
-eksperimenata i novu verziju paketa. Rezultat ovakvog rada je sistem čiji je svaki parametar obrazložen merenjem,
-uz jasno navedena ograničenja tamo gde merenje nije bilo dovoljno.
-
-\begin{figure}[!htbp]
-  \centering
-  \input{sadrzaj/slika-ciklus}
-  \caption{Ciklus razvoja softvera zasnovanog na veštačkoj inteligenciji.}
-  \label{fig:ciklus}
-\end{figure}
-
-\subsection{Prezentacije MVP-a}
-MVP još uvek nije prezentovan predmetnom profesoru, ni drugim timovima.

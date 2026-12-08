@@ -179,7 +179,6 @@ značenjem, ne zahteva učenje i radi nad malim skupom kandidata za manje od jed
 diversifikacije pretpostavljaju podatke o ponašanju mnogo korisnika, koje sistem bez naloga i bez istorije na serveru
 namerno nema.
 
-\begin{cnnblok}
 \subsubsection{CNN čitač barkoda}
 \label{sec:cnn-model}
 
@@ -187,7 +186,7 @@ Mreža za lokalizaciju barkoda nije učena od nule, nego je izabrana među gotov
 Zagaynova \cite{zharkov} i najmanja varijanta YOLOv8 \cite{yolov8}, svaka sa tri veličine ulazne slike, dok su veća
 varijanta YOLOv8 i RT-DETR \cite{rtdetr}, prevelike i prespore za telefon, poslužile kao referenca.
 
-Izbor je donešen na osnovu ispravno pročitanih barkodova na validacionom skupu, uz ograničenje za veličinu modela do 10\,MB i vremensko ograničenje po skenu, koje sme da iznosi najviše 100\,ms po kadru na jednom jezgru procesora. Isprobana je i kaskada mreže Zharkova i YOLOv8, i bila je bolja za manje od jednog procenta, pa je izabrana
+Izbor je donešen na osnovu ispravno pročitanih barkodova na validacionom skupu, uz ograničenje za veličinu modela do 10\,MB i vremensko ograničenje od najviše 100\,ms po kadru na jednom jezgru procesora. Isprobana je i kaskada mreže Zharkova i YOLOv8, i bila je bolja za manje od jednog procenta, pa je izabrana
 jednostavnija varijanta sa jednom mrežom i ulaznom slikom od 480 piksela.
 
 Izabrana je mreža Zharkova, sa samo 42\,411 parametara (175\,KB), prikazana na slici~\ref{fig:cnn}. Prva tri konvoluciona sloja smanjuju sliku četiri
@@ -195,7 +194,6 @@ puta, a šest narednih koristi proširene (eng.\ \textit{dilated}) konvolucije s
 izlazni piksel obuhvata široku okolinu bez daljeg smanjivanja slike. Izlaz je mapa koja za svaki piksel daje
 verovatnoću pripadanja barkodu i da je taj barkod linearan (odnosno 1D, koji se čita u jednom smeru). Pikseli iznad praga spajaju se u povezane komponente, zadržavaju se one od njih koje su dovoljno velike, a svaka se uokviruje, proširuje malom marginom i iseca iz slike pune rezolucije.
 Isečci se dekodiraju redom po pouzdanosti, a ako nijedan ne da vrednost, dekodira se ceo kadar.
-\end{cnnblok}
 
 \begin{figure}[htbp]
   \centering
@@ -204,40 +202,36 @@ Isečci se dekodiraju redom po pouzdanosti, a ako nijedan ne da vrednost, dekodi
   \label{fig:cnn}
 \end{figure}
 
-\begin{cnnblok}
 Eksperimenti su pokazali da lokalizacija nije usko grlo. Referentni detektori pronalaze 99,7--99,8\,\% barkodova, ali dekoder ne uspeva da pročita svaki pronađen isečak. Zato čitač koristi dva nezavisna, proceduralna dekodera koji glasaju (odeljak~\ref{sec:cnn}). Glasanje je dodato posle prvih testova, kada se pokazalo da dekoder uz tačnu vrednost povremeno vrati i lažnu vrednost sa ispravnom kontrolnom cifrom. Problem je uočen pregledom grešaka na test-skupu. Tabela~\ref{tab:cnn} prikazuje rezultate na
 test-skupu. Izabrani čitač ispravno čita 87,3\,\% barkodova, deset procenata više od samog proceduralnog dekodera nad celim kadrom, uz
 0,47\,\% pogrešnih rezultata. Najteži su pojedini izvorni podskupovi unutar BarBeR-a, na kojima se čita 64--66\,\% barkodova.
-\end{cnnblok}
 
 \begin{table}[htbp]
   \centering
   \small
   \begin{tabular}{lrrr}
     \toprule
-    \rowcolor{green!15} Čitač & Pročitano ispravno & Pogrešno & Vreme po kadru \\
+    Čitač & Pročitano ispravno & Pogrešno & Vreme po kadru \\
     \midrule
-    \rowcolor{green!15} Ceo kadar, zxing-cpp & 77,2\,\% & 2,0\,\% & 10\,ms \\
-    \rowcolor{green!15} Ceo kadar, glasanje dva dekodera & 84,7\,\% & 0,4\,\% & 60\,ms \\
-    \rowcolor{green!15} Mreža Zharkova i glasanje (izabrano) & 87,3\,\% & 0,5\,\% & 66\,ms \\
+    Ceo kadar, zxing-cpp & 77,2\,\% & 2,0\,\% & 10\,ms \\
+    Ceo kadar, glasanje dva dekodera & 84,7\,\% & 0,4\,\% & 60\,ms \\
+    Mreža Zharkova i glasanje (izabrano) & 87,3\,\% & 0,5\,\% & 66\,ms \\
     \midrule
-    \rowcolor{green!15} \multicolumn{4}{l}{\textit{Podskup od 1\,749 slika}} \\
-    \rowcolor{green!15} YOLOv8 (srednja varijanta) i glasanje & 83,9\,\% & 0,6\,\% & 1\,482\,ms \\
-    \rowcolor{green!15} RT-DETR i glasanje & 84,1\,\% & 0,5\,\% & 3\,397\,ms \\
-    \rowcolor{green!15} Mreža Zharkova i glasanje (izabrano) & 88,2\,\% & 0,3\,\% & 65\,ms \\
+    \multicolumn{4}{l}{\textit{Podskup od 1\,749 slika}} \\
+    YOLOv8 (srednja varijanta) i glasanje & 83,9\,\% & 0,6\,\% & 1\,482\,ms \\
+    RT-DETR i glasanje & 84,1\,\% & 0,5\,\% & 3\,397\,ms \\
+    Mreža Zharkova i glasanje (izabrano) & 88,2\,\% & 0,3\,\% & 65\,ms \\
     \bottomrule
   \end{tabular}
   \caption{Čitanje EAN/UPC barkodova na test-skupu BarBeR, vreme na jednom jezgru procesora računara.}
   \label{tab:cnn}
 \end{table}
 
-\begin{cnnblok}
 Čitač barkoda (odeljak~\ref{sec:cnn}) izvršava mrežu na telefonu pomoću ONNX Runtime-a. Prvobitno je planiran
 TensorFlow Lite \cite{tflite}, ali su gotovi modeli skupa BarBeR napisani u PyTorch-u, iz kog se mreža direktno izvozi u
-format ONNX \cite{onnx}, bez prevođenja između radnih okvira, a izvezeni model daje iste izlaze kao original. Isti format već koristi i jezički model
+format ONNX \cite{onnx}, bez prevođenja između radnih okvira, a izvezeni model daje iste izlaze kao original. Isti format koristi i jezički model
 na serveru. Kadrove kamere daje biblioteka CameraX, a dekoderi zxing-cpp i ZBar dostupni su kao Android biblioteke, pa
 telefon izvršava isti \textit{pipeline} kao i eksperimenti u Python-u, sa istom verzijom dekodera zxing-cpp.
-\end{cnnblok}
 
 \subsection{Skup podataka}
 \label{sec:podaci}
@@ -323,9 +317,7 @@ inače stvarale veštačke kategorije sastavljene samo od proizvoda iste baze.
 probnih proizvoda, a spajanje podataka polje po polje iz oba izvora dalo je naziv, brend i kategoriju za sve probne
 proizvode. Odgovor Open Food Facts-a trajao je u proseku 160\,ms, a UPCitemdb-a 520\,ms.
 
-\begin{cnnblok}
 \subsubsection{Skup slika barkodova}
 \label{sec:barber}
 
-Za čitač barkoda korišćen je javni skup BarBeR \cite{barber-icpr,barber-eaai}. On sadrži 8\,748 stvarnih fotografija sa označenim položajem i vrednošću svakog barkoda, kao i modele za lokalizaciju koji su trenirani na pet različitih podela skupa. Za potrebe ovog projekta izdvojeno je 5\,333 slike sa EAN i UPC kodovima, a 14 oznaka sa pogrešnom kontrolnom cifrom izostavljeno je iz merenja. Svaki model ocenjen je samo na slikama iz dela podele koji nije video tokom učenja, kombinacija je birana na validacionom delu, a test-deo pokrenut je jednom. Skup i modeli dostupni su pod licencom CC BY-NC-SA 4.0, koja dozvoljava nekomercijalnu upotrebu uz navođenje izvora.
-\end{cnnblok}
+Za čitač barkoda korišćen je javni skup BarBeR \cite{barber-icpr,barber-eaai}. On sadrži 8\,748 stvarnih fotografija sa označenim položajem i vrednošću svakog barkoda, kao i modele za lokalizaciju koji su trenirani na pet različitih podela skupa. Za potrebe ovog projekta izdvojeno je 5\,333 slike sa EAN i UPC kodovima, a 14 oznaka sa pogrešnom kontrolnom cifrom izostavljeno je iz merenja. Svaki model ocenjen je samo na slikama iz dela podele koji nije video tokom učenja, kombinacija je birana na validacionom delu. Skup i modeli dostupni su pod licencom CC BY-NC-SA 4.0, koja dozvoljava nekomercijalnu upotrebu uz navođenje izvora.

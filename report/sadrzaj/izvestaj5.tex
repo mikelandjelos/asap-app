@@ -8,7 +8,7 @@ objašnjavaju upotrebljivost i vrednost aplikacije.
 
 \subsubsection{Demonstrirani tokovi korišćenja aplikacije}
 
-Prvi tok je skeniranje proizvoda uveženog iz inostrantva (slika~\ref{fig:tok-strani}). Korisnik na početnom ekranu bira skeniranje
+Prvi tok je skeniranje proizvoda uveženog iz inostranstva (slika~\ref{fig:tok-strani}). Korisnik na početnom ekranu bira skeniranje
 barkoda, a kamera očitava kod sa pakovanja bombona sa deklaracijom na nemačkom jeziku. Proizvod nije u katalogu, pa se
 njegovi podaci u trenutku skeniranja preuzimaju iz \textit{online} servisa, i aplikacija za manje od sekunde prikazuje
 proizvod sa slikom, brendom, vrstom i kategorijom kojoj pripada. Ispod proizvoda nalazi se deset preporuka, svaka sa
@@ -26,7 +26,7 @@ ne po rečima, pa preporuke prirodno mešaju proizvode sa nazivima na različiti
   \begin{subfigure}[t]{0.23\linewidth}
     \centering
     \includegraphics[width=\linewidth]{app-skener.png}
-    \caption{\colorbox{green!20}{CNN čitač barkoda}}
+    \caption{CNN čitač barkoda}
   \end{subfigure}\hfill
   \begin{subfigure}[t]{0.23\linewidth}
     \centering
@@ -38,7 +38,7 @@ ne po rečima, pa preporuke prirodno mešaju proizvode sa nazivima na različiti
     \includegraphics[width=\linewidth]{t1-preporuke.png}
     \caption{Preporuke}
   \end{subfigure}
-  \caption{Demonstracija toka skeniranja stranog proizvoda. \cnnnovo{Okvir na ekranu čitača označava oblast barkoda koju je pronašla mreža.}}
+  \caption{Demonstracija toka skeniranja stranog proizvoda. Okvir na ekranu čitača označava oblast barkoda koju je pronašla mreža.}
   \label{fig:tok-strani}
 \end{figure}
 
@@ -77,7 +77,7 @@ Treći tok je proizvod koji ne poznaje nijedan izvor, u primeru domaće vino (sl
   \begin{subfigure}[t]{0.23\linewidth}
     \centering
     \includegraphics[width=\linewidth]{t3-skener.png}
-    \caption{\colorbox{green!20}{CNN čitač barkoda}}
+    \caption{CNN čitač barkoda}
   \end{subfigure}\hspace{0.03\linewidth}
   \begin{subfigure}[t]{0.23\linewidth}
     \centering
@@ -161,7 +161,7 @@ licenci, pa je cena rada jedan server sa bazom podataka, zavisno od potražnje i
 
 Funkcionalnost je proverena na više nivoa. Server ima 71 automatski test, koji pokrivaju razrešavanje proizvoda, API
 i AI \textit{pipeline}. Među njima su i diferencijalni testovi, u kojima Java implementacija mora da reprodukuje primere izračunate u Python-u, počevši od generisanih vektora jezičkog modela do konačnih lista preporuka i razloga, ali u granicama
-tolerancije numeričkih izračunavanja. Pri pokretanju server proverava kontrolne sume svih datoteka iz paketa artefakata i u slučaju neslaganja odbija vektorsku bazu napunjenu iz nepoznate verzije paketa. Aplikacija ima \cnnnovo{73} jedinična testa i 11 testova korisničkog interfejsa koji su 
+tolerancije numeričkih izračunavanja. Pri pokretanju server proverava kontrolne sume svih datoteka iz paketa artefakata i u slučaju neslaganja odbija vektorsku bazu napunjenu iz nepoznate verzije paketa. Aplikacija ima 73 \textit{unit} testa i 11 testova korisničkog interfejsa koji su 
 izvršavani na stvarnom klijentskom uređaju (telefonu), uz zamenski server sa unapred zadatim odgovorima, pa pokrivaju i stanja kao što su
 nepoznat proizvod, pogrešno unet barkod, nedostupan server i pretraga bez bliskih rezultata. Svaki parametar AI komponenti izabran je
 eksperimentom sa unapred očekivanim performansama. Na
@@ -170,4 +170,4 @@ izveštaju.
 
 Provera ipak ima i jasna ograničenja. Relevantnost preporuka merena je na sintetičkim korisnicima i oznakama taksonomije,
 pa pokazuje da sistem radi ono što je zamišljeno na veštački stvorenim test primerima, ali ne i koliko su preporuke korisne stvarnim kupcima. Upiti na srpskom jeziku ponekad ostaju zanemarene zbog praga pretrage, jer katalog ne sadrži dovoljno naziva na srpskom, a domaći proizvodi,
-iako zastupljeni mnogo više nego u izvornim bazama, čine manjinu kataloga. \cnnnovo{Sopstveni CNN čitač na zahtevnom skupu BarBeR ispravno čita 87,3\,\% barkodova, manje od postavljenog cilja od 95\,\%, a glavni prostor za poboljšanje je dekodiranje sitnih i zamućenih barkodova (odeljak~\ref{sec:cnn}).}
+iako zastupljeni mnogo više nego u izvornim bazama, čine manjinu kataloga.

@@ -216,8 +216,7 @@ odmah, umesto da se pogrešan broj pošalje serveru i kupcu prikaže kao \enquot
 pomaže kada proizvod nema čitljiv barkod ili kada kupac traži nešto što nema u ruci. Kako pretraga radi i zašto ponekad
 namerno ne vraća rezultate, opisano je u odeljku~\ref{sec:pretraga}.
 
-\begin{cnnblok}
-\subsubsection{CNN čitač barkoda}
+\subsubsection{CNN-bazirani čitač barkoda}
 \label{sec:cnn}
 
 Duboko učenje za čitanje barkoda jedna je od tehnologija na kojima se projekat zasniva (Izveštaj~1). Pre razvoja sopstvenog čitača, korišćen je čitač Google Code Scanner, kao privremeno rešenje koje je omogućilo da se ostatak sistema razvije i proveri od početka do
@@ -230,13 +229,10 @@ predaje dvama nezavisnim dekoderima otvorenog koda, zxing-cpp \cite{zxingcpp} i 
 Vrednost oko koje se slažu ima prednost, jedna nesporna vrednost se prihvata, a međusobno različite vrednosti se
 odbacuju i čeka se sledeći kadar. Ako nijedna oblast ne da vrednost, dekodira se ceo kadar. Pojedinačan kadar ponekad
 daje lažnu vrednost sa ispravnom kontrolnom cifrom, pa se vrednost prihvata tek kada se ista pročita u bar dva od
-poslednjih pet kadrova, bez druge vrednosti između. Telefon obradi desetak kadrova u sekundi, pa se barkod u većini
-slučajeva pročita za manje od sekunde. Google Code Scanner zadržan je samo kao rezervni čitač, za slučaj da model ne
-može da se učita.
+poslednjih pet kadrova, bez druge vrednosti između.
 
 Mreža nije učena od nule, nego je izabrana među gotovim modelima javnog skupa slika barkodova. Skup podataka, izbor i
 arhitektura mreže i rezultati merenja opisani su u Izveštaju~3 (odeljci~\ref{sec:cnn-model} i~\ref{sec:barber}).
-\end{cnnblok}
 
 \subsubsection{Razrešavanje proizvoda}
 
