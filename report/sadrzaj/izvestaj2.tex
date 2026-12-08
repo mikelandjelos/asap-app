@@ -225,52 +225,18 @@ kraja, a u poslednjoj fazi zamenjen je sopstvenim čitačem čije je ponašanje 
 radi u dva koraka na samom telefonu. Konvoluciona neuronska mreža pronalazi barkod u kadru (\textit{frame}-u) prosleđenom od strane kamere, a klasični dekoderi čitaju vrednost i format. Razdvajanje koraka omogućava da se greške svakog mere posebno, a
 rad u okviru samog klijenta znači da slika kamere nikada ne napušta uređaj (P4) i da čitanje ne zavisi od kvaliteta veze.
 
-Umesto učenja mreže od nule, iskorišćen je javni skup BarBeR \cite{barber-icpr,barber-eaai}. 
-On sadrži 8\,748 stvarnih fotografija sa označenim položajem i vrednošću
-svakog barkoda, kao i modele za lokalizaciju koji su trenirani na pet različitih podela skupa. Za potrebe datog projekta je
-izdvojeno 5\,333 slike sa EAN i UPC kodovima. Svaki potencijalni model ocenjen je samo na slikama iz dela podele koji nije video
-tokom učenja, kombinacija je birana na validacionom delu. Kao kandidati za telefon upoređene su segmentaciona mreža Zharkova i
-Zagaynova \cite{zharkov} i najmanja varijanta YOLOv8 \cite{yolov8}, svaka sa tri veličine ulazne slike, dok su veća
-varijanta YOLOv8 i RT-DETR \cite{rtdetr}, prevelike i prespore za telefon, poslužile kao referenca.
+Mreža za svaki kadar vraća oblasti u kojima se nalaze barkodovi. Svaka oblast se iseca iz slike pune rezolucije i
+predaje dvama nezavisnim dekoderima otvorenog koda, zxing-cpp \cite{zxingcpp} i ZBar \cite{zbar}, koji glasaju.
+Vrednost oko koje se slažu ima prednost, jedna nesporna vrednost se prihvata, a međusobno različite vrednosti se
+odbacuju i čeka se sledeći kadar. Ako nijedna oblast ne da vrednost, dekodira se ceo kadar. Pojedinačan kadar ponekad
+daje lažnu vrednost sa ispravnom kontrolnom cifrom, pa se vrednost prihvata tek kada se ista pročita u bar dva od
+poslednjih pet kadrova, bez druge vrednosti između. Telefon obradi desetak kadrova u sekundi, pa se barkod u većini
+slučajeva pročita za manje od sekunde. Google Code Scanner zadržan je samo kao rezervni čitač, za slučaj da model ne
+može da se učita.
 
-Izabrana je mreža Zharkova, sa samo 42\,411 parametara (175\,KB). Prva tri konvoluciona sloja smanjuju sliku četiri
-puta, a šest narednih koristi proširene (eng.\ \textit{dilated}) konvolucije sa razmacima 1, 2, 4, 8, 16 i 1, pa svaki
-izlazni piksel obuhvata široku okolinu bez daljeg smanjivanja slike. Izlaz je mapa koja za svaki piksel daje
-verovatnoću pripadanja barkodu i da je taj barkod linearan (odnosno 1D, koji se čita u jednom smeru). Pikseli iznad praga spajaju se u povezane komponente, zadržavaju se one od njih koje su dovoljno velike, a svaka se uokviruje, proširuje malom marginom i iseca iz slike pune rezolucije.
-Isečci se dekodiraju redom po pouzdanosti, a ako nijedan ne da vrednost, dekodira se ceo kadar.
-
-Eksperimenti nad pomenutim dataset-om su pokazali da lokalizacija nije usko grlo. Referentni detektori pronalaze 99,7--99,8\,\% barkodova, ali dekoder ne uspeva da pročita svaki pronađen isečak. Zato se koriste dva nezavisna, proceduralna dekodera otvorenog koda, zxing-cpp
-\cite{zxingcpp} i ZBar \cite{zbar}, koji glasaju. Vrednost oko koje se slažu ima prednost, jedna nesporna vrednost se
-prihvata, a međusobno različite vrednosti se odbacuju i čeka se sledeći kadar. Glasanje je dodato posle prvih testova,
-kada se pokazalo da dekoder uz tačnu vrednost povremeno vrati i lažnu vrednost sa ispravnom kontrolnom cifrom. Problem
-je uočen pregledom grešaka na test-skupu.
-
-Izbor je donešen na osnovu ispravno pročitanih barkodova na validacionom skupu, uz ograničenje za veličinu modela do 10\,MB i vremensko ograničenje po skenu, koje sme da iznosi najviše 100\,ms po kadru na jednom jezgru procesora. Isprobana je i kaskada mreže Zharkova i YOLOv8, i bila je bolja za manje od jednog procenta, pa je izabrana
-jednostavnija varijanta sa jednom mrežom i ulaznom slikom od 480 piksela. Tabela~\ref{tab:cnn} prikazuje rezultate na
-test-skupu. Izabrani čitač ispravno čita 87,3\,\% barkodova, deset procenata više od samog proceduralnog dekodera nad celim kadrom, uz
-0,47\,\% pogrešnih rezultata. Najteži su pojedini izvorni podskupovi unutar BarBeR-a, na kojima se čita 64--66\,\% barkodova.
+Mreža nije učena od nule, nego je izabrana među gotovim modelima javnog skupa slika barkodova. Skup podataka, izbor i
+arhitektura mreže i rezultati merenja opisani su u Izveštaju~3 (odeljci~\ref{sec:cnn-model} i~\ref{sec:barber}).
 \end{cnnblok}
-
-\begin{table}[htbp]
-  \centering
-  \small
-  \begin{tabular}{lrrr}
-    \toprule
-    \rowcolor{green!15} Čitač & Pročitano ispravno & Pogrešno & Vreme po kadru \\
-    \midrule
-    \rowcolor{green!15} Ceo kadar, zxing-cpp & 77,2\,\% & 2,0\,\% & 10\,ms \\
-    \rowcolor{green!15} Ceo kadar, glasanje dva dekodera & 84,7\,\% & 0,4\,\% & 60\,ms \\
-    \rowcolor{green!15} Mreža Zharkova i glasanje (izabrano) & 87,3\,\% & 0,5\,\% & 66\,ms \\
-    \midrule
-    \rowcolor{green!15} \multicolumn{4}{l}{\textit{Podskup od 1\,749 slika}} \\
-    \rowcolor{green!15} YOLOv8 (srednja varijanta) i glasanje & 83,9\,\% & 0,6\,\% & 1\,482\,ms \\
-    \rowcolor{green!15} RT-DETR i glasanje & 84,1\,\% & 0,5\,\% & 3\,397\,ms \\
-    \rowcolor{green!15} Mreža Zharkova i glasanje (izabrano) & 88,2\,\% & 0,3\,\% & 65\,ms \\
-    \bottomrule
-  \end{tabular}
-  \caption{Čitanje EAN/UPC barkodova na test-skupu BarBeR, vreme na jednom jezgru procesora računara.}
-  \label{tab:cnn}
-\end{table}
 
 \subsubsection{Razrešavanje proizvoda}
 

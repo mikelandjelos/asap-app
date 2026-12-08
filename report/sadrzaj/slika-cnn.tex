@@ -1,0 +1,42 @@
+% Mreža Zharkova i Zagaynova za lokalizaciju barkoda: smanjenje rezolucije, kontekst (proširene konvolucije), izlazne mape.
+\begin{tikzpicture}[
+    node distance=0.22cm,
+    podatak/.style={draw=fTeal!60, line width=0.6pt, fill=fGlow!22, rounded corners=3pt, text=fInk,
+      align=center, font=\scriptsize, minimum height=1.1cm, text width=1.55cm},
+    sloj/.style={fill=fTeal, rounded corners=3pt, text=white, align=center, font=\tiny\bfseries,
+      minimum height=1.1cm, text width=0.82cm, inner sep=1pt},
+    izlaz/.style={fill=fInk, rounded corners=3pt, text=white, align=center, font=\tiny\bfseries,
+      minimum height=1.1cm, text width=0.82cm, inner sep=1pt},
+    tok/.style={-latex, line width=0.7pt, fInk!70},
+    traka/.style={fill=fGlow!10, draw=fGlow, rounded corners=5pt, inner sep=5pt},
+    natpis/.style={font=\scriptsize\itshape, text=fTeal, anchor=south west}
+  ]
+  \node[podatak] (ulaz) {Kadar\\480 piksela\\(3 kanala)};
+  \node[sloj, right=0.4cm of ulaz] (s1) {3$\times$3\\korak 2};
+  \node[sloj, right=of s1] (s2) {3$\times$3};
+  \node[sloj, right=of s2] (s3) {3$\times$3\\korak 2};
+  \node[sloj, right=0.4cm of s3] (k1) {3$\times$3\\$d=1$};
+  \node[sloj, right=of k1] (k2) {3$\times$3\\$d=2$};
+  \node[sloj, right=of k2] (k3) {3$\times$3\\$d=4$};
+  \node[sloj, right=of k3] (k4) {3$\times$3\\$d=8$};
+  \node[sloj, right=of k4] (k5) {3$\times$3\\$d=16$};
+  \node[sloj, right=of k5] (k6) {3$\times$3\\$d=1$};
+  \node[izlaz, right=0.4cm of k6] (z) {1$\times$1\\3 kanala};
+  \node[podatak, right=0.4cm of z, yshift=0.65cm, minimum height=0.9cm] (m1) {Barkod / pozadina\\(sigmoid)};
+  \node[podatak, right=0.4cm of z, yshift=-0.65cm, minimum height=0.9cm] (m2) {Linijski / 2D\\(softmax)};
+
+  \draw[tok] (ulaz) -- (s1);
+  \foreach \a/\b in {s1/s2, s2/s3, k1/k2, k2/k3, k3/k4, k4/k5, k5/k6} \draw[tok] (\a) -- (\b);
+  \draw[tok] (s3) -- (k1); \draw[tok] (k6) -- (z);
+  \draw[tok] (z.east) -- ++(0.15,0) |- (m1.west);
+  \draw[tok] (z.east) -- ++(0.15,0) |- (m2.west);
+
+  \begin{scope}[on background layer]
+    \node[traka, fit=(s1)(s3)] (t1) {};
+    \node[traka, fit=(k1)(k6)] (t2) {};
+  \end{scope}
+  \node[natpis] at (t1.north west) {smanjenje $\times$4};
+  \node[natpis] at (t2.north west) {kontekst, proširene konvolucije};
+  \node[font=\tiny, text=fInk, anchor=north] at ($(t1.south)!0.5!(t2.south)+(0,-0.05)$)
+    {svaki sloj: 24 kanala i ReLU \quad $d$ -- razmak proširene konvolucije};
+\end{tikzpicture}
